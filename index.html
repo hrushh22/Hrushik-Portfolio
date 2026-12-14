@@ -855,10 +855,10 @@
     <div class="line2">MEHTA</div>
   </h1>
   <p class="hero-tagline">
-    <strong>AI/ML Researcher and Engineer</strong> building at the intersection of
-    deep learning, computer vision and applied research. From neural models of RF
-    hardware at Qualcomm to autonomous systems and published NLP research, I ship
-    models that make it to production.
+    <strong>ML Engineer and Researcher</strong> building systems that get checked against
+    something real — a circuit simulator, labeled video, or a held-out A/B replay.
+    From neural RF models at Qualcomm to two-stage recommenders and fine-tuned legal LLMs,
+    I ship end-to-end ML from research to production.
   </p>
   <div class="hero-badges">
     <span class="badge badge-cyan">Computer Vision</span>
@@ -916,35 +916,28 @@
   <div class="about-grid">
     <div class="about-text reveal">
       <p>
-  I'm an <strong>MS Big Data Analytics student at San Diego State University</strong>,
-  advised by Dr. Ming-Hsiang Tsou, focused on applied machine learning and computer
-  vision research. Back in India, I completed my <strong>B.Tech in Artificial Intelligence
-  and Data Science </strong> with minors in IoT and Industry 4.0, which mostly meant I had
-  strong opinions about smart sensors before it was cool. Now I'm here, building my
-  career at the intersection of research and engineering on the Pacific Coast.
+  I'm a <strong>graduate student at San Diego State University</strong> (MS Big Data Analytics, May 2027)
+  working on both the research and the engineering side of machine learning. This summer at Qualcomm
+  I replaced RF circuit simulations that took minutes to hours with a neural network of 8,448 parameters
+  that answers in milliseconds. At SDSU I lead the computer vision work for a drone-video traffic safety
+  study and help teach graduate machine learning.
 </p>
 <p>
-  My research spans <span class="hl">RF hardware modeling</span>,
-  <span class="hl">drone-captured traffic analysis</span>,
-  <span class="hl">zero-knowledge proofs for LLM verification</span>,
-  and <span class="hl">multimodal AI</span>, published across
-  ICDAR 2025, IEEE conferences and peer-reviewed journals. I interned at
-  the Indian Institute of Technology Patna's AI-NLP-ML Research Lab and have
-  shipped production ML systems across multiple internships.
+  On my own time I build things I can measure. <span class="hl">nextplay</span> is a full
+  two-stage recommender — two-tower retrieval + FAISS ANN + DCN-v2 ranker — evaluated with a
+  pre-registered three-window protocol and a locked holdout A/B replay (26,700 users, +33% hit@10,
+  p&nbsp;=&nbsp;1.8&nbsp;×&nbsp;10⁻⁹). <span class="hl">CaseTune</span> fine-tunes Qwen3 1.7B
+  with SFT and GRPO so every extracted legal fact cites its source page, reaching 0.847 grounded F1
+  on templates the model never saw. <span class="hl">ClearCase</span> wraps that model in a
+  case-reader dashboard where every number links to the page it came from and uncitable claims are
+  hidden, not shown.
 </p>
 <p>
-  I spend most of my time making computers look at videos, fine-tuning models
-  that are already too big, and occasionally winning hackathons by staying up
-  late, most recently <strong>Best Proposal at the Snapdragon Multiverse
-  Hackathon 2026</strong>, on top of <strong>1st place at the AWS × Cal Poly
-  AI Hackathon</strong> and the <strong>Most Innovative Award at the Big Data
-  Hackathon San Diego</strong>. This past summer I sat with Qualcomm's RFFE
-  hardware team and designed neural networks that predict how real GaAs power
-  amplifiers actually behave, swapping circuit simulators for millisecond
-  inference. I've also taught a 6-DOF robotic arm to pick and place objects
-  in simulation at SDSU's MVP Lab, and built geospatial pipelines for a
-  Caltrans-funded driver-distraction study at DiCE Lab. Outside the lab,
-  you'll find me at the gym, or outside entirely, watching the sun go down.
+  I've also won <strong>Best Proposal at the Snapdragon Multiverse Hackathon 2026</strong>,
+  <strong>1st place at the AWS × Cal Poly AI Hackathon</strong>, and the
+  <strong>Most Innovative Award at Big Data Hackathon San Diego</strong>. Five publications across
+  ICDAR 2025, IEEE, and peer-reviewed journals. What ties it together: I like problems where a model
+  gets checked against something real.
 </p>
     </div>
     <div class="info-card reveal">
@@ -1000,10 +993,14 @@
       <div class="skill-cat-title">🗣️ NLP / LLMs</div>
       <div class="skill-tags">
         <span class="skill-tag">Transformers</span>
-        <span class="skill-tag">BERT</span>
-        <span class="skill-tag">GPT-2</span>
+        <span class="skill-tag">Qwen3</span>
         <span class="skill-tag">LLaMA 3</span>
         <span class="skill-tag">Mistral 7B</span>
+        <span class="skill-tag">TRL / GRPO</span>
+        <span class="skill-tag">QLoRA</span>
+        <span class="skill-tag">vLLM</span>
+        <span class="skill-tag">FAISS</span>
+        <span class="skill-tag">ONNX Runtime</span>
         <span class="skill-tag">Claude API</span>
         <span class="skill-tag">HuggingFace</span>
       </div>
@@ -1301,6 +1298,60 @@
   <div class="projects-grid">
 
     <div class="project-card reveal">
+      <div class="project-title">NEXTPLAY — TWO-STAGE RECOMMENDER SYSTEM</div>
+      <div class="collapsible proj-collapsible">
+        <div class="collapsible-inner">
+          <p class="project-desc">
+        Full recommender-system research stack on Amazon Reviews 2023 Video Games. A two-tower encoder retrieves up to 200 candidates from 1.6M items in under 0.1ms (FAISS HNSW, recall@100 ≥ 94%), a DCN-v2 cross-network ranker scores them with 16 features, and the whole forward pass runs in-browser via ONNX Runtime. Evaluated with a pre-registered three-window protocol and a locked holdout A/B replay: two-stage hit@10 +33% over SASRec (Δ = 0.0138, p = 1.8 × 10⁻⁹, 26,700 users). SASRec sequential and TIGER semantic-ID generative retrieval serve as baselines.
+      </p>
+          <div class="project-tech">
+          <span class="tech-chip">PyTorch</span>
+          <span class="tech-chip">FAISS</span>
+          <span class="tech-chip">ONNX Runtime</span>
+          <span class="tech-chip">DCN-v2</span>
+          <span class="tech-chip">SASRec</span>
+          <span class="tech-chip">TIGER</span>
+          <span class="tech-chip">Amazon Reviews 2023</span>
+        </div>
+        </div>
+      </div>
+      <div class="project-footer">
+        <button class="read-more-btn" type="button" onclick="toggleCollapsible(this)">Read more &#8595;</button>
+        <span style="display: inline-flex; flex-wrap: wrap; gap: 1rem;">
+          <a href="https://hrushh22.github.io/Nextplay" target="_blank" class="project-link">Live ↗</a>
+          <a href="https://github.com/hrushh22/Nextplay" target="_blank" class="project-link">GitHub ↗</a>
+        </span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-title">CASETUNE — LEGAL EXTRACTION WITH GRPO</div>
+      <div class="collapsible proj-collapsible">
+        <div class="collapsible-inner">
+          <p class="project-desc">
+        Fine-tunes Qwen3 1.7B and 4B so every extracted legal fact cites its source page. SFT takes the 1.7B from 0.547 to 0.837 grounded F1 on unseen templates; GRPO brings that to 0.847 — on case files every quote is on the page it cites and 99.7% of outputs parse as valid JSON. The reward function is verifiable: the value is right, the quote is on the page, and the quote states the value. Tested on document templates the model never saw in training, with case-level bootstrap confidence intervals.
+      </p>
+          <div class="project-tech">
+          <span class="tech-chip">PyTorch</span>
+          <span class="tech-chip">TRL</span>
+          <span class="tech-chip">QLoRA</span>
+          <span class="tech-chip">GRPO</span>
+          <span class="tech-chip">vLLM</span>
+          <span class="tech-chip">DVC</span>
+          <span class="tech-chip">MLflow</span>
+        </div>
+        </div>
+      </div>
+      <div class="project-footer">
+        <button class="read-more-btn" type="button" onclick="toggleCollapsible(this)">Read more &#8595;</button>
+        <span style="display: inline-flex; flex-wrap: wrap; gap: 1rem;">
+          <a href="https://hrushh22.github.io/CaseTune/" target="_blank" class="project-link">Results ↗</a>
+          <a href="https://github.com/hrushh22/CaseTune" target="_blank" class="project-link">GitHub ↗</a>
+        </span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
       <div class="project-award">⚖️ Swans Applied AI Hackathon · Law Di Gras 2026</div>
       <div class="project-title">CLEARCASE — MULTI-AGENT LEGAL AI COPILOT</div>
       <div class="collapsible proj-collapsible">
@@ -1378,26 +1429,25 @@
     </div>
 
     <div class="project-card reveal">
-      <div class="project-award">🏆 Most Innovative · Big Data Hackathon San Diego</div>
-      <div class="project-title">VOICELINK</div>
+      <div class="project-title">INFERCERT AGENT — LLM AGENT FOR JAMMING-RESILIENT COMMS</div>
       <div class="collapsible proj-collapsible">
         <div class="collapsible-inner">
           <p class="project-desc">
-        AI voice assistant helping people experiencing homelessness find shelter, food and healthcare with a single voice command. One button. One voice command. Five nearby options with addresses, hours and phone numbers - no app download, no account, no typing required.
+        Local LLM agent (Qwen3.5-4B, 4-bit, no API) that reads wireless link status and jammer type as JSON and decides which packets to re-request, matching a hand-coded rule across 8 transmission schemes and 9 jammer types with 0% invalid responses. Part of a broader system where lost packets are filled by a generative model and a LoRA-fine-tuned VLM reads the rebuilt frames to return drone position — reaching 82.3% hit rate on held-out frames, matching a CenterNet baseline.
       </p>
           <div class="project-tech">
+          <span class="tech-chip">Qwen3.5-4B</span>
+          <span class="tech-chip">LoRA</span>
+          <span class="tech-chip">mlx-lm</span>
+          <span class="tech-chip">mlx-vlm</span>
+          <span class="tech-chip">MCP</span>
           <span class="tech-chip">Python</span>
-          <span class="tech-chip">Flask</span>
-          <span class="tech-chip">LLM</span>
-          <span class="tech-chip">Speech API</span>
-          <span class="tech-chip">Streamlit</span>
-          <span class="tech-chip">Geodesic Algo</span>
         </div>
         </div>
       </div>
       <div class="project-footer">
         <button class="read-more-btn" type="button" onclick="toggleCollapsible(this)">Read more &#8595;</button>
-        <a href="https://github.com/AdithKadam/VoiceLink" target="_blank" class="project-link">GitHub ↗</a>
+        <a href="https://github.com/hrushh22/infercert-agent" target="_blank" class="project-link">GitHub ↗</a>
       </div>
     </div>
 
@@ -1549,35 +1599,35 @@
         <span class="pub-core">CORE A</span>
       </div>
       <div class="pub-title">From Conversations to Insights: A Multimodal Approach to Discussion Summarization</div>
-      <div class="pub-authors">PK Singh, N Kumar, <strong>H Mehta</strong>, S Saha &nbsp;·&nbsp; International Conference on Document Analysis and Recognition, pp. 373–391 &nbsp;·&nbsp; 2025</div>
+      <div class="pub-authors">International Conference on Document Analysis and Recognition, pp. 373–391 &nbsp;·&nbsp; 2025</div>
       <a href="https://link.springer.com/chapter/10.1007/978-3-032-04614-7_21" target="_blank" class="pub-link">View Paper ↗</a>
     </div>
 
     <div class="pub-card reveal">
       <div class="pub-venue">IEEE ICICCT 2025</div>
       <div class="pub-title">Zero-Knowledge Enhanced Adaptation Learning (ZEAL): A Framework for Verifiable Model Adaptation</div>
-      <div class="pub-authors">D Panchal, <strong>H Mehta</strong>, P Shetty, P Kanani, D Sankhe, R Kumar &nbsp;·&nbsp; International Conference on Inventive Communication and Computational Technologies &nbsp;·&nbsp; 2025</div>
+      <div class="pub-authors">International Conference on Inventive Communication and Computational Technologies &nbsp;·&nbsp; 2025</div>
       <a href="https://link.springer.com/chapter/10.1007/978-3-032-04312-2_31" target="_blank" class="pub-link">View Paper ↗</a>
     </div>
 
     <div class="pub-card reveal">
       <div class="pub-venue">Journal · Mathematical Modelling of Engineering Problems 2025</div>
       <div class="pub-title">Smart Bins, Smarter Cities: IoT-Driven Waste Collection with Real-Time Sensing and Methane Mapping</div>
-      <div class="pub-authors"><strong>H Mehta</strong>, V Deriya, D Sankhe, P Kanani, G Pandya, V Shelke &nbsp;·&nbsp; Vol. 12(6) &nbsp;·&nbsp; 2025</div>
+      <div class="pub-authors">Mathematical Modelling of Engineering Problems, Vol. 12(6) &nbsp;·&nbsp; 2025</div>
       <a href="https://www.iieta.org/journals/mmep/paper/10.18280/mmep.120626" target="_blank" class="pub-link">View Paper ↗</a>
     </div>
 
     <div class="pub-card reveal">
       <div class="pub-venue">Grenze GIJET 2025</div>
       <div class="pub-title">BotLand: Tailoring LLaMA Language Model for Customised Chat</div>
-      <div class="pub-authors">A Shah, Y Shah, <strong>H Mehta</strong>, D Panchal, S Dhekane &nbsp;·&nbsp; Grenze International Journal of Engineering &amp; Technology, Vol. 11 &nbsp;·&nbsp; 2025</div>
+      <div class="pub-authors">Grenze International Journal of Engineering &amp; Technology, Vol. 11 &nbsp;·&nbsp; 2025</div>
       <a href="https://search.ebscohost.com/login.aspx?direct=true&profile=ehost&scope=site&authtype=crawler&jrnl=23955287&AN=186855820&h=E0%2Fl%2Fj5jFm0jWaE1uFN1fse9oTKVCjPFxSoG45lwcE2N2%2F2uifeR1VyEP4fXzHvcDpMcpsXj7ZFPb7syViqTng%3D%3D&crl=c" target="_blank" class="pub-link">View Paper ↗</a>
     </div>
 
     <div class="pub-card reveal">
       <div class="pub-venue">Congress on Smart Computing Technologies 2025</div>
       <div class="pub-title">Benchmarking Large Language Models: A Comprehensive Comparison of Architectures and Their Implications</div>
-      <div class="pub-authors">A Shah, Y Shah, <strong>H Mehta</strong>, D Panchal, N Patil, D Patil &nbsp;·&nbsp; pp. 615–634 &nbsp;·&nbsp; 2025</div>
+      <div class="pub-authors">Congress on Smart Computing Technologies, pp. 615–634 &nbsp;·&nbsp; 2025</div>
       <a href="https://link.springer.com/chapter/10.1007/978-981-96-6250-0_42" target="_blank" class="pub-link">View Paper ↗</a>
     </div>
 
