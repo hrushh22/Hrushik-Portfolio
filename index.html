@@ -930,7 +930,7 @@
 </p>
 <p>
   On my own time I build things I can measure. <span class="hl">nextplay</span> is a full
-  two-stage recommender — two-tower retrieval + FAISS ANN + DCN-v2 ranker — evaluated with a
+  two-stage recommender (two-tower retrieval + FAISS ANN + DCN-v2 ranker) evaluated with a
   pre-registered three-window protocol and a locked holdout A/B replay (26,700 users, +33% hit@10,
   p&nbsp;=&nbsp;1.8&nbsp;×&nbsp;10⁻⁹). <span class="hl">CaseTune</span> fine-tunes Qwen3 1.7B
   with SFT and GRPO so every extracted legal fact cites its source page, reaching 0.847 grounded F1
@@ -1331,7 +1331,7 @@
       <div class="collapsible proj-collapsible">
         <div class="collapsible-inner">
           <p class="project-desc">
-        Fine-tunes Qwen3 1.7B and 4B so every extracted legal fact cites its source page. SFT takes the 1.7B from 0.547 to 0.837 grounded F1 on unseen templates; GRPO brings that to 0.847 — on case files every quote is on the page it cites and 99.7% of outputs parse as valid JSON. The reward function is verifiable: the value is right, the quote is on the page, and the quote states the value. Tested on document templates the model never saw in training, with case-level bootstrap confidence intervals.
+        Fine-tunes Qwen3 1.7B and 4B so every extracted legal fact cites its source page. SFT takes the 1.7B from 0.547 to 0.837 grounded F1 on unseen templates; GRPO brings that to 0.847; on case files every quote is on the page it cites and 99.7% of outputs parse as valid JSON. The reward function is verifiable: the value is right, the quote is on the page, and the quote states the value. Tested on document templates the model never saw in training, with case-level bootstrap confidence intervals.
       </p>
           <div class="project-tech">
           <span class="tech-chip">PyTorch</span>
@@ -1359,7 +1359,7 @@
       <div class="collapsible proj-collapsible">
         <div class="collapsible-inner">
           <p class="project-desc">
-        Multi-agent AI copilot that reads a personal injury case so attorneys don't have to, built from idea to live app in under 8 hours. Six AI agents read a live case from Clio and produce a 2-minute brief where every number links to its source document — if the AI can't prove a fact, it's never shown. Includes a settlement waterfall, a Case X-Ray that flags contradictions, missing evidence and settlement risk, a voice assistant that answers only from the case file, and live case-status links for medical providers that are cryptographically verified in their own browser.
+        Multi-agent AI copilot that reads a personal injury case so attorneys don't have to, built from idea to live app in under 8 hours. Six AI agents read a live case from Clio and produce a 2-minute brief where every number links to its source document; if the AI cannot prove a fact, it is never shown. Includes a settlement waterfall, a Case X-Ray that flags contradictions, missing evidence and settlement risk, a voice assistant that answers only from the case file, and live case-status links for medical providers that are cryptographically verified in their own browser.
       </p>
           <div class="project-tech">
           <span class="tech-chip">React</span>
@@ -1390,7 +1390,7 @@
       <div class="collapsible proj-collapsible">
         <div class="collapsible-inner">
           <p class="project-desc">
-        Correlates physical lab-bench telemetry (temperature, humidity, motion) with digital test/CI failures into incidents, then responds with real notifications, physical actuation (LED/buzzer) and a self-learning autonomous recovery workflow — fully simulated with zero real hardware, Jira or Slack access, one config flag from production. An LLM-powered chat panel investigates root cause on demand, grounding every answer in retrieved historical incidents.
+        Correlates physical lab-bench telemetry (temperature, humidity, motion) with digital test/CI failures into incidents, then responds with real notifications, physical actuation (LED/buzzer) and a self-learning autonomous recovery workflow, fully simulated with zero real hardware, Jira or Slack access, one config flag from production. An LLM-powered chat panel investigates root cause on demand, grounding every answer in retrieved historical incidents.
       </p>
           <div class="project-tech">
           <span class="tech-chip">Python</span>
@@ -1435,7 +1435,7 @@
       <div class="collapsible proj-collapsible">
         <div class="collapsible-inner">
           <p class="project-desc">
-        Local LLM agent (Qwen3.5-4B, 4-bit, no API) that reads wireless link status and jammer type as JSON and decides which packets to re-request, matching a hand-coded rule across 8 transmission schemes and 9 jammer types with 0% invalid responses. Part of a broader system where lost packets are filled by a generative model and a LoRA-fine-tuned VLM reads the rebuilt frames to return drone position — reaching 82.3% hit rate on held-out frames, matching a CenterNet baseline.
+        Local LLM agent (Qwen3.5-4B, 4-bit, no API) that reads wireless link status and jammer type as JSON and decides which packets to re-request, matching a hand-coded rule across 8 transmission schemes and 9 jammer types with 0% invalid responses. Part of a broader system where lost packets are filled by a generative model and a LoRA-fine-tuned VLM reads the rebuilt frames to return drone position, reaching 82.3% hit rate on held-out frames, matching a CenterNet baseline.
       </p>
           <div class="project-tech">
           <span class="tech-chip">Qwen3.5-4B</span>
