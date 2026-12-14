@@ -224,7 +224,14 @@ STILL OPEN: the two number conflicts in section 11, and whether to show a phone 
 
 ---
 
-## 11. Resume is now the source of truth — and it CONFLICTS with the old site
+## 11. Numbers: see reference/VERIFIED-NUMBERS.md
+
+**Priority order: resume and GitHub READMEs beat the old site.** All verified figures,
+with their measurement conditions, are in `reference/VERIFIED-NUMBERS.md`. Read that
+file before writing any case study. The CaseTune "conflict" below turned out to be two
+different evaluation sets, both real; nextplay had a genuine error on the old site.
+
+## 11b. Original reconciliation notes
 
 `public/resume.pdf` is in the repo. Read it. Where the resume and
 `reference/old-site.html` disagree, **the resume wins**, except where flagged below as
