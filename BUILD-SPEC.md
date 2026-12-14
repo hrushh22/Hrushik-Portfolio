@@ -218,5 +218,96 @@ Compact: LabMate, InferCert Agent, ScholarStack, PrepPal.
 
 ## 10. Open items needing Hrushik
 
-See the handoff message. Blocking: resume PDF, Qualcomm publication clearance.
-Non-blocking but high value: project screenshots, result plots, hackathon photos.
+RESOLVED: resume PDF is at public/resume.pdf. Qualcomm clearance given, see section 12.
+Hosting decided, see section 13. Assets coming later, see section 14.
+STILL OPEN: the two number conflicts in section 11, and whether to show a phone number.
+
+---
+
+## 11. Resume is now the source of truth — and it CONFLICTS with the old site
+
+`public/resume.pdf` is in the repo. Read it. Where the resume and
+`reference/old-site.html` disagree, **the resume wins**, except where flagged below as
+unresolved. Do not silently average or pick one.
+
+### Unresolved conflicts — ask Hrushik before publishing either number
+
+| Claim | Old site | Resume |
+|---|---|---|
+| CaseTune grounded F1 | 0.547 → SFT 0.837 → GRPO **0.847** | 0.552 → **0.860**, +0.308, CI [0.284, 0.331] |
+| Publication count | **5** | **6** |
+
+These are the two that matter. A recruiter with the resume and the site open in two tabs
+will see different numbers for the same experiment, which is the one thing that
+undermines an evaluation-focused portfolio. Resolve before launch.
+
+### Resolved — resume adds detail the site lacks
+
+- **Qualcomm**: baselines are GRU, LSTM, 2D CNN, GMP (site said "Dilated GRU,
+  Vector-Decomposed LSTM, 2D Conv, GMP"); model checked against **ADS reference data**;
+  simulations replaced are **Keysight ADS**.
+- **nextplay**: baselines are SASRec, **BPR and co-visitation** (site said SASRec + TIGER);
+  stats are **CUPED and bootstrap**, p < 1e-8 (site said p = 1.8e-9, Δ = 0.0138). Use the
+  resume framing, keep the site's exact p-value and delta as the precise figures.
+- **CaseTune**: scorer validated against **65 human-labeled pairs, 84.6% agreement,
+  kappa 0.69, vs 83.1% for an LLM judge**; served with vLLM on a **T4 at 2.56 req/s,
+  ~$0.0007 per case**, 4-bit ran 2.6x slower. All new — this is the single best
+  "how measured" material on the whole site. Feature it prominently.
+- **ClearCase**: has matured past the hackathon. Now **7 read-only MCP tools, signed
+  provider links, OpenTelemetry tracing, 105 pytest tests, GitHub Actions CI over 19 gold
+  cases, stage and lien accuracy 67% → 100%**. The case study should tell both arcs:
+  built in under 8 hours at the Swans Applied AI Hackathon (Law Di Gras 2026), then
+  hardened into a tested system. That arc is itself a good story.
+- **IIT Patna**: the summarizer is named **RCMS**; the six LLMs are GPT-4, Claude 3.5
+  Sonnet, LLaMA 3 8B, Mistral 7B, Phi-3, Flan-T5; served via vLLM **and TensorRT-LLM**;
+  datasets include **Hinglish**.
+- **Hum1AI**: **saved analysts 8+ hours/week**; drift detection **caught 20+ data-quality
+  issues and triggered 12 automated retraining cycles**; adds **Kubernetes** and
+  **Nsight Systems** profiling.
+- **Experience count**: the resume lists 4 roles, the site lists 7 (it adds STAR Lab,
+  DICE Lab, MVP Lab, which the resume folds into the Education block). **The site keeps
+  all 7** — that is the fuller, truer picture and supports the "7 internships" stat.
+- **Contact**: phone (619) 602-6140 — ask before putting a phone number on a public page.
+
+## 12. Qualcomm — what may be published
+
+Hrushik has cleared general publication. The constraints he gave:
+
+- **Do not name the specific circuit or device.** "A GaAs RF power amplifier" is fine.
+  No part numbers, product names, or internal project names.
+- **Do not publish proprietary data.** No real ADS measurement traces, no actual
+  characterization datasets.
+- Already-public metrics are safe (they are on the live site today): −42.69 dB NMSE,
+  8,448 parameters, ~18 dB over Parallel Hammerstein, the four parameter-matched baselines.
+
+**Therefore**: any AM-AM / AM-PM curve, ACLR spectrum or architecture figure on this site
+must be **schematic and clearly illustrative** — drawn to show the shape of the problem,
+not plotted from Qualcomm data. Label such figures "illustrative" in the caption. When in
+doubt, use an architecture diagram (TCN dilated causal convolution stack, shared backbone
+with per-condition heads) rather than a data plot. Architecture is his design; data is not.
+
+## 13. Hosting — free forever, no custom domain
+
+GitHub Pages only. No paid domain, no paid services, ever. Current live URL is
+`hrushh22.github.io/Hrushik-Portfolio/`, a **project page**, so Astro must be configured:
+
+```js
+// astro.config.mjs
+site: 'https://hrushh22.github.io',
+base: '/Hrushik-Portfolio',
+```
+
+Every internal link and asset path must respect `base` or the site breaks on Pages while
+working locally. Use Astro's `import.meta.env.BASE_URL`, never hardcoded leading slashes.
+
+*Worth raising with Hrushik later, not now:* a repo named `hrushh22.github.io` serves at
+`https://hrushh22.github.io` with no subpath, still free, and reads better on an
+application. Creating it does not touch this repo or his live link.
+
+## 14. Asset slots to leave open
+
+Hrushik will supply screenshots, result plots, an annotated STAR Lab frame and hackathon
+photos later. **Build the layouts with the image slots already in place**, using captioned
+placeholder blocks sized to the final aspect ratio, so dropping files in later is a
+one-line change and never a re-layout. Each slot gets a `TODO-ASSET:` comment naming
+exactly what goes there.
