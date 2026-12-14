@@ -1,0 +1,46 @@
+---
+slug: preppal
+title: "PrepPal — AI Interview Coach"
+domain: systems
+eyebrow: "Applied AI · Cloud · Hackathon · AWS 2025"
+summary: "AI interview coach with real-time body language analysis via Claude Vision API, resume-job matching for personalized question generation, and persistent sessions on DynamoDB."
+role: "Solo project"
+timeline: "2025"
+stack: "Next.js 15 · FastAPI · AWS Bedrock · Claude Vision API · Amazon Polly · DynamoDB"
+award: "1st Place · AWS × Cal Poly AI Hackathon 2025"
+links:
+  - { label: "GitHub", href: "https://github.com/hrushh22/SDSU-AI-Interview-Coach" }
+metrics:
+  - value: "1st Place"
+    label: "AWS × Cal Poly AI Hackathon 2025"
+    measured: "Award from AWS × Cal Poly AI Hackathon, San Diego, October 2025"
+  - value: "5-sec intervals"
+    label: "Real-time body language analysis"
+    measured: "Claude Vision API called at 5-second intervals during mock interviews to analyze posture, eye contact and presentation cues"
+problem: "Interview coaching is expensive and scheduling-limited. Generic practice platforms do not adapt questions to your resume or give feedback on non-verbal communication."
+built: "A Next.js and FastAPI application where a user uploads their resume and a job description; the system generates personalized behavioral and technical questions using resume-job matching. During the interview, Claude Vision analyzes body language at 5-second intervals. Amazon Polly synthesizes questions and feedback as speech. Sessions are persisted on DynamoDB."
+changed: "Resume-job matching generates contextually relevant questions in under 2 seconds. Real-time body language feedback runs continuously without interrupting the interview flow."
+takeaway: "Combining vision-based real-time feedback with personalized question generation in a single session required careful latency budgeting across three AWS services."
+nextSlug: "infercert-agent"
+nextTitle: "InferCert Agent"
+---
+
+## 1. What it is
+
+An AI-powered interview coach that combines personalized question generation with real-time body language analysis during mock interviews.
+
+## 2. How it works
+
+**Setup:** the user uploads a resume PDF and pastes a job description. The system uses semantic matching to identify relevant skills, experiences and gaps, then generates a question bank covering behavioral, technical and situational questions specific to the role and the user's background.
+
+**During the interview:** Claude Vision API analyzes the user's webcam feed at 5-second intervals, providing continuous feedback on posture, eye contact and presentation cues. Amazon Polly synthesizes all questions and feedback as natural-sounding speech.
+
+**Session persistence:** DynamoDB stores session state, question history and feedback across sessions so users can track improvement over time.
+
+## 3. Results
+
+Built and demonstrated at the AWS × Cal Poly AI Hackathon 2025, winning 1st place. The 5-second Vision API interval was chosen as the best trade-off between feedback freshness and API cost during the hackathon budget.
+
+## 4. What I'd do differently
+
+The body language analysis currently runs at a fixed 5-second interval regardless of session activity. An event-driven trigger (posture change detected) would reduce API calls and make the feedback more timely.

@@ -1,0 +1,53 @@
+---
+slug: star-lab
+title: "STAR Lab — Drone Traffic Safety CV"
+domain: vision
+eyebrow: "Computer Vision · Research · SDSU 2025–present"
+summary: "Leading computer vision for a campus traffic safety study: FAA-certified drone data collection, YOLO + Deep SORT over 10,000+ tracked road-user interactions, terabyte-scale video, CVAT annotation pipeline."
+role: "Computer Vision Project Lead"
+timeline: "Dec 2025 – present"
+stack: "YOLOv8 · Deep SORT · PyTorch · OpenCV · CVAT AI · Python · FFmpeg"
+award: ""
+links: []
+metrics:
+  - value: "10,000+"
+    label: "Multimodal interactions tracked"
+    measured: "Pedestrians, cyclists, vehicles and scooters tracked and classified from FAA TRUST-certified drone-captured video at SDSU campus"
+  - value: "TB-scale"
+    label: "Video datasets processed"
+    measured: "Terabyte-scale drone video dataset managed for behavioral analytics, speed distributions and conflict frequency extraction"
+problem: "Campus shared streets have no baseline data on near-miss events between pedestrians, cyclists, vehicles and scooters. Without data, safety interventions cannot be targeted or measured."
+built: "An end-to-end computer vision pipeline: FAA-certified drone data collection, CVAT AI-assisted annotation, YOLOv8 object detection, Deep SORT multi-object tracking, and statistical analysis to identify near-miss events, speed distributions and conflict frequencies."
+changed: "Established baseline metrics for shared-street interactions on the SDSU campus. Data-driven safety recommendations for infrastructure interventions are in progress."
+takeaway: "Real-world CV research means handling field data, annotation at scale, and measurement standards the domain requires, not just running a model on a benchmark."
+nextSlug: "labmate"
+nextTitle: "LabMate — Autonomous Incident Commander"
+---
+
+## 1. What it is
+
+A campus traffic safety study using drone-captured video to track multimodal road-user interactions: pedestrians, cyclists, vehicles and scooters. The goal is to identify near-miss events and safety patterns that can support data-driven decisions about shared-street design.
+
+This is ongoing research at the STAR Lab (SDSU Research Foundation), where I lead the computer vision work.
+
+## 2. How it works
+
+**Data collection:** FAA TRUST-certified drone pilots capture overhead video of campus shared streets. I am FAA TRUST certified for this work.
+
+**Annotation:** CVAT AI-assisted annotation pipeline for labeling road-user classes and interactions across tens of thousands of frames.
+
+**Detection and tracking:** YOLOv8 object detection identifies road users per frame; Deep SORT (Simple Online and Realtime Tracking) maintains identities across frames to build trajectories.
+
+**Analysis:** trajectory data feeds into statistical analysis of speed distributions, interaction frequencies, and near-miss event detection based on time-to-collision estimates.
+
+## 3. How I evaluate it
+
+Ground truth is established through human re-review of a sampled subset of annotated frames. Tracking accuracy (MOTA, MOTP) is computed on this reviewed subset. Near-miss event thresholds are defined against published traffic conflict study standards.
+
+## 4. Current status
+
+Data collection is ongoing. Baseline metrics for shared-street interactions have been established. The statistical analysis supporting safety recommendations is in progress.
+
+## 5. What is next
+
+Extending the pipeline to cover more campus locations and automating near-miss detection with a time-to-collision model that runs directly on the trajectory data.

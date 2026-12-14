@@ -1,0 +1,55 @@
+---
+interface Props {
+  title: string;
+  venue: string;
+  venueShort: string;
+  year: string | number;
+  badge?: string;
+  href: string;
+  authors?: string;
+}
+const { title, venue, venueShort, year, badge, href, authors } = Astro.props;
+---
+<article class="paper-card">
+  <div class="paper-top">
+    <span class="paper-venue">{venueShort} {year}</span>
+    {badge && <span class="paper-badge">{badge}</span>}
+  </div>
+  <h4 class="paper-title">
+    <a href={href} target="_blank" rel="noopener">{title}</a>
+  </h4>
+  {authors && <p class="paper-authors">{authors}</p>}
+  <div class="paper-venue-full">{venue}</div>
+</article>
+
+<style>
+.paper-card {
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.paper-card:last-child { border-bottom: none; }
+.paper-top { display: flex; align-items: center; gap: var(--space-3); }
+.paper-venue {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+}
+.paper-badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  background: rgba(16,185,129,0.12);
+  color: #10B981;
+  border: 1px solid rgba(16,185,129,0.25);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.paper-title { font-size: 0.95rem; font-weight: 500; line-height: 1.4; }
+.paper-title a { color: var(--text); text-decoration: none; }
+.paper-title a:hover { color: var(--accent); }
+.paper-authors { font-size: 0.75rem; color: var(--text-muted); max-width: none; }
+.paper-venue-full { font-size: 0.75rem; color: var(--text-muted); font-style: italic; }
+</style>

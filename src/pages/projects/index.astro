@@ -1,0 +1,127 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+
+const base = import.meta.env.BASE_URL;
+
+const allProjects = await getCollection('projects');
+
+const featuredSlugs = ['qualcomm-rf-model', 'nextplay', 'casetune', 'clearcase'];
+const compactSlugs  = ['star-lab', 'labmate', 'preppal', 'infercert-agent', 'scholarstack'];
+
+const featured = featuredSlugs.map(s => allProjects.find(p => p.data.slug === s)).filter(Boolean);
+const compact  = compactSlugs.map(s => allProjects.find(p => p.data.slug === s)).filter(Boolean);
+
+const domainLabels: Record<string, string> = {
+  signal: 'RF & Signal', vision: 'Computer Vision', language: 'LLMs & NLP', systems: 'Systems & ML'
+};
+---
+<Base title="Projects — Hrushik Mehta" description="Case studies in ML engineering: RF behavioral modeling, two-stage recommenders, grounded legal AI, and drone computer vision.">
+  <div class="container" style="padding-top:var(--space-16);padding-bottom:var(--space-24)">
+
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href={`${base}/`}>Home</a>
+      <span>/</span>
+      <span aria-current="page">Projects</span>
+    </nav>
+
+    <h1 class="page-title">Projects</h1>
+    <p class="page-sub">
+      End-to-end ML work, each with a ground truth it was checked against.
+      Every metric on these pages carries a "how measured" note.
+    </p>
+
+    <!-- Domain filter chips -->
+    <div class="domain-filters" role="group" aria-label="Filter by domain">
+      <button class="filter-btn is-active" data-filter="all">All</button>
+      {Object.entries(domainLabels).map(([k, v]) => (
+        <button class="filter-btn" data-filter={k}>{v}</button>
+      ))}
+    </div>
+
+    <section aria-labelledby="featured-label">
+      <div class="section-label" id="featured-label">Featured</div>
+      <div class="featured-grid" id="featuredGrid">
+        {featured.map(p => p && (
+          <div class="filter-card" data-domain={p.data.domain}>
+            <ProjectCard
+              slug={p.data.slug}
+              title={p.data.title}
+              domain={p.data.domain}
+              summary={p.data.summary}
+              metric={p.data.metrics[0]?.value}
+              metricLabel={p.data.metrics[0]?.label}
+              tags={p.data.stack ? p.data.stack.split(' · ').slice(0,4) : []}
+              links={p.data.links ?? []}
+              award={p.data.award}
+              featured={true}
+            />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section style="margin-top:var(--space-16)" aria-labelledby="more-label">
+      <div class="section-label" id="more-label">More</div>
+      <div id="compactList">
+        {compact.map(p => p && (
+          <div class="filter-card" data-domain={p.data.domain}>
+            <ProjectCard
+              slug={p.data.slug}
+              title={p.data.title}
+              domain={p.data.domain}
+              summary={p.data.summary}
+              tags={p.data.stack ? p.data.stack.split(' · ').slice(0,4) : []}
+              links={p.data.links ?? []}
+              award={p.data.award}
+              featured={false}
+            />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <div style="margin-top:var(--space-12);padding-top:var(--space-8);border-top:1px solid var(--border)">
+      <a href="https://github.com/hrushh22" class="btn btn--outline" target="_blank" rel="noopener">More on GitHub ↗</a>
+    </div>
+  </div>
+</Base>
+
+<script>
+const btns = document.querySelectorAll('.filter-btn');
+const cards = document.querySelectorAll('.filter-card');
+
+btns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const filter = btn.getAttribute('data-filter');
+    btns.forEach(b => b.classList.toggle('is-active', b === btn));
+    cards.forEach(card => {
+      const domain = card.getAttribute('data-domain');
+      (card as HTMLElement).style.display = (filter === 'all' || domain === filter) ? '' : 'none';
+    });
+  });
+});
+</script>
+
+<style>
+.breadcrumb { display: flex; gap: 0.5rem; font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: var(--space-8); }
+.breadcrumb a { color: var(--text-muted); text-decoration: none; }
+.breadcrumb a:hover { color: var(--accent); }
+.page-title { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; letter-spacing: -0.03em; margin-bottom: var(--space-4); }
+.page-sub { font-size: 1rem; color: var(--text-muted); line-height: 1.65; max-width: 56ch; margin-bottom: var(--space-10); }
+.domain-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-10); }
+.filter-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.3em 0.9em;
+  font-size: 0.8rem;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: all var(--dur) var(--ease);
+}
+.filter-btn.is-active, .filter-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+.featured-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-6); }
+@media (max-width: 768px) { .featured-grid { grid-template-columns: 1fr; } }
+</style>

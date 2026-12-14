@@ -1,0 +1,73 @@
+---
+interface Props {
+  value: string;
+  label: string;
+  measured: string;      // REQUIRED — build fails without this
+  sub?: string;
+}
+
+const { value, label, measured, sub } = Astro.props;
+
+if (!measured) {
+  throw new Error(`MetricCard for "${label}" is missing the required 'measured' prop. Every metric must state how it was measured.`);
+}
+---
+<div class="metric-card">
+  <div class="metric-value">{value}</div>
+  <div class="metric-label">{label}</div>
+  {sub && <div class="metric-sub">{sub}</div>}
+  <div class="metric-measured">
+    <span class="measured-label">how measured</span>
+    <span class="measured-text">{measured}</span>
+  </div>
+</div>
+
+<style>
+.metric-card {
+  background: var(--metric-bg);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.metric-value {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 500;
+  color: var(--metric-accent);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.metric-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--metric-text);
+  margin-top: var(--space-1);
+}
+.metric-sub {
+  font-size: 0.75rem;
+  color: var(--metric-muted);
+}
+.metric-measured {
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.measured-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--metric-muted);
+}
+.measured-text {
+  font-size: 0.75rem;
+  color: var(--metric-muted);
+  line-height: 1.4;
+}
+</style>

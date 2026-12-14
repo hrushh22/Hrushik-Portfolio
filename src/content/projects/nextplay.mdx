@@ -1,0 +1,90 @@
+---
+slug: nextplay
+title: "nextplay — Two-Stage Recommender"
+domain: systems
+eyebrow: "Applied ML · Recommender Systems · Personal Project"
+summary: "A two-stage recommender (two-tower retrieval + FAISS HNSW + DCN-v2 ranker) evaluated with a pre-registered three-window protocol and a locked holdout A/B replay over 26,700 users. +33% hit@10 over SASRec, p < 1e-8."
+role: "Solo project"
+timeline: "2025 – present"
+stack: "PyTorch · FAISS · ONNX Runtime · DCN-v2 · SASRec · Amazon Reviews 2023"
+award: ""
+links:
+  - { label: "Live demo", href: "https://hrushh22.github.io/Nextplay" }
+  - { label: "GitHub", href: "https://github.com/hrushh22/Nextplay" }
+metrics:
+  - value: "+33%"
+    label: "hit@10 over SASRec"
+    measured: "Locked one-shot holdout A/B replay, 26,700 users. Three independent tests (Welch t-test, bootstrap, CUPED-adjusted Welch) all agree: Δ hit@10 = +0.0138, p = 1.8e-9. SRM p = 0.88, no sample-ratio mismatch."
+    sub: "Δ = 0.0138, p = 1.8 × 10⁻⁹"
+  - value: "94%"
+    label: "HNSW recall@100"
+    measured: "FAISS HNSW index on the Amazon Reviews 2023 Video Games catalog. Recall@100 at < 0.1 ms per query. Measured on a separate Electronics scale track at 1.6M items."
+    sub: "< 0.1 ms per query at scale"
+  - value: "NDCG@10 0.0325"
+    label: "Two-stage holdout score"
+    measured: "Holdout window NDCG@10 (mean over users, 95% bootstrap CI [0.0310, 0.0341]). SASRec baseline: 0.0237 [0.0225, 0.0250]."
+    sub: "vs SASRec 0.0237 on same holdout"
+problem: "Recommender system benchmarks are routinely overfit: hyperparameters are tuned against the same test split the results are reported on, and there is no holdout set that was locked before any model saw it. This makes it impossible to know whether a reported improvement would hold for real users."
+built: "A two-stage pipeline: a two-tower encoder retrieves the top 200 candidates from the catalog using FAISS HNSW, then a DCN-v2 (Deep & Cross Network v2) ranker scores them on 16 features. The model runs in-browser via ONNX Runtime Web. Evaluation follows a pre-registered three-window protocol: validation for hyperparameter selection, test for system selection, holdout locked before any model runs."
+changed: "+33% hit@10 over SASRec in a one-shot locked holdout replay over 26,700 users. Three tests (Welch t-test, bootstrap, CUPED-adjusted Welch) agree, p < 1e-8. The holdout was opened exactly once."
+takeaway: "The pre-registration and locked holdout are more important than the architecture choice. If you can't distinguish signal from noise in your eval, the model improvement does not exist."
+nextSlug: "casetune"
+nextTitle: "CaseTune — Grounded Legal AI"
+---
+
+## 1. What it is
+
+A full recommender-system research stack on Amazon Reviews 2023 Video Games. The goal was not just to build a two-stage pipeline but to evaluate it in a way that would actually detect a real improvement rather than benchmark noise.
+
+The system: a two-tower encoder retrieves up to 200 candidates from the catalog using FAISS HNSW (Hierarchical Navigable Small World) approximate nearest neighbor search, then a DCN-v2 ranker scores them on 16 user-item features. The whole forward pass runs in-browser via ONNX Runtime Web.
+
+## 2. How it works
+
+**Retrieval stage** — a two-tower model encodes users and items into the same embedding space. At serving time, FAISS HNSW finds the 200 nearest items to a user's embedding in under 0.1 ms. The index was built over 1.6M items in a separate Electronics scale track (recall@100: 94%).
+
+**Ranking stage** — DCN-v2 (Deep & Cross Network v2) takes the retrieved candidates and scores them on 16 features including user history, item metadata and cross-feature interactions. The key advantage over retrieval-only is that the ranker can model fine-grained feature interactions the two-tower cannot.
+
+**Baselines:** popularity, co-visitation (pairs co-purchased within 7 days), BPR (Bayesian Personalized Ranking) matrix factorization, two-tower retrieval-only, and SASRec (a Transformer-based sequential recommender). TIGER (semantic-ID generative retrieval with RQ-VAE codebooks) is benchmarked on validation; holdout results are pending.
+
+**Important constraint:** the two-stage system ranks only the 200 retrieved candidates. Items outside the retrieved set count as misses. This caps recall and coverage (1.39% Coverage@10 vs 15.11% for SASRec), which is a real trade-off to disclose.
+
+## 3. How I evaluated it
+
+A **pre-registered three-window protocol:**
+
+1. **Validation window** (72,833 events, 52,905 users) — hyperparameter selection only. No results reported from this window.
+2. **Test window** (93,591 events, 60,672 users) — system selection. Hyperparameters frozen from validation.
+3. **Holdout window** — locked before any model ran. Opened exactly once. Code commit `4241367`, 19 settings files, no changes after the lock was written.
+
+The **A/B replay** treats SASRec as control and two-stage as treatment over 26,700 users. Three independent statistical tests:
+
+| Test | Δ hit@10 | 95% CI | p |
+|---|---|---|---|
+| Welch t-test | +0.0138 | [0.0093, 0.0183] | 1.8 × 10⁻⁹ |
+| Bootstrap | +0.0138 | [0.0093, 0.0184] | < 10⁻⁴ |
+| CUPED-adjusted Welch | +0.0138 | [0.0093, 0.0183] | 1.8 × 10⁻⁹ |
+
+SRM (Sample Ratio Mismatch) check: p = 0.88, so there is no imbalance in how users were assigned.
+
+All three tests give the same point estimate (+0.0138) and agree that two-stage lifts hit@10 by +33% over SASRec.
+
+## 4. Results
+
+Holdout window NDCG@10:
+
+| System | NDCG@10 | Coverage@10 |
+|---|---|---|
+| SASRec | 0.0237 [0.0225, 0.0250] | 15.11% |
+| **Two-stage (two-tower + DCN-v2)** | **0.0325 [0.0310, 0.0341]** | 1.39% |
+
+The coverage trade-off is real: two-stage gives narrower coverage because it only ranks retrieved candidates. For a production system, re-ranking a broader retrieval set or mixing in an explore arm would address this.
+
+Every number on this page is generated from files in `results/` and checked in CI. The results explorer at the demo link shows what each system returned on the same sources.
+
+## 5. What I'd do differently
+
+**Coverage:** the 1.39% Coverage@10 is a real weakness. A diversity-aware re-ranker or a retrieval mix would help.
+
+**TIGER baseline:** the semantic-ID generative retrieval baseline (RQ-VAE codebooks) is still running on a local GPU. Including it would complete the comparison.
+
+**Features:** the ranker uses 16 hand-engineered features. Learning feature interactions end-to-end, rather than specifying them, is worth trying once the core eval is solid.

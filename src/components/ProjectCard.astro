@@ -1,0 +1,115 @@
+---
+const base = import.meta.env.BASE_URL;
+interface Props {
+  slug: string;
+  title: string;
+  domain: string;
+  summary: string;
+  metric?: string;
+  metricLabel?: string;
+  tags: string[];
+  links?: { label: string; href: string }[];
+  featured?: boolean;
+  award?: string;
+}
+const { slug, title, domain, summary, metric, metricLabel, tags, links = [], featured = false, award } = Astro.props;
+
+const domainColors: Record<string, string> = {
+  signal: '#22D3EE', vision: '#84CC16', language: '#B4532A', systems: '#6366F1',
+};
+const accentColor = domainColors[domain] || '#0EA5E9';
+---
+{featured ? (
+  <article class="project-card project-card--featured" data-domain={domain}>
+    <div class="card-domain-bar" style={`background:${accentColor}`}></div>
+    <div class="card-body">
+      {award && <div class="card-award">{award}</div>}
+      <div class="eyebrow">{domain}</div>
+      <h3 class="card-title">
+        <a href={`${base}/projects/${slug}/`}>{title}</a>
+      </h3>
+      <p class="card-summary">{summary}</p>
+      {metric && (
+        <div class="card-metric" style={`color:${accentColor}`}>
+          <span class="metric-num">{metric}</span>
+          <span class="metric-lbl">{metricLabel}</span>
+        </div>
+      )}
+      <div class="card-tags">
+        {tags.map(t => <span class="tag">{t}</span>)}
+      </div>
+      <div class="card-links">
+        <a href={`${base}/projects/${slug}/`} class="btn btn--primary btn--sm">Case study →</a>
+        {links.map(l => <a href={l.href} class="btn btn--outline btn--sm" target="_blank" rel="noopener">{l.label} ↗</a>)}
+      </div>
+    </div>
+  </article>
+) : (
+  <article class="project-card project-card--compact" data-domain={domain}>
+    <div class="compact-left">
+      <div class="compact-dot" style={`background:${accentColor}`}></div>
+    </div>
+    <div class="compact-body">
+      <div class="compact-top">
+        <h4><a href={`${base}/projects/${slug}/`}>{title}</a></h4>
+        {award && <span class="compact-award">{award}</span>}
+      </div>
+      <p class="compact-summary">{summary}</p>
+      <div class="card-tags">
+        {tags.slice(0, 4).map(t => <span class="tag">{t}</span>)}
+        {links.map(l => <a href={l.href} class="tag tag--link" target="_blank" rel="noopener">{l.label} ↗</a>)}
+      </div>
+    </div>
+  </article>
+)}
+
+<style>
+.project-card--featured {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.project-card--featured:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.12); transform: translateY(-2px); }
+.card-domain-bar { height: 3px; }
+.card-body { padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+.card-award {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #F59E0B;
+  background: rgba(245,158,11,0.1);
+  border-radius: 4px;
+  padding: 2px 8px;
+  display: inline-block;
+  width: fit-content;
+}
+.card-title { font-size: 1.1rem; }
+.card-title a { color: var(--text); text-decoration: none; }
+.card-title a:hover { color: var(--accent); }
+.card-summary { font-size: 0.875rem; color: var(--text-muted); max-width: none; line-height: 1.6; }
+.card-metric { display: flex; flex-direction: column; gap: 2px; }
+.metric-num { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 600; line-height: 1; }
+.metric-lbl { font-size: 0.75rem; color: var(--text-muted); }
+.card-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.card-links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: auto; }
+
+/* Compact card */
+.project-card--compact {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid var(--border);
+}
+.project-card--compact:last-child { border-bottom: none; }
+.compact-left { padding-top: 6px; }
+.compact-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.compact-body { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); }
+.compact-top { display: flex; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; }
+.compact-top h4 { font-size: 0.95rem; }
+.compact-top h4 a { color: var(--text); text-decoration: none; }
+.compact-top h4 a:hover { color: var(--accent); }
+.compact-award { font-size: 0.7rem; color: #F59E0B; font-weight: 600; }
+.compact-summary { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; max-width: none; }
+.tag--link { color: var(--accent); border-color: var(--accent); }
+</style>

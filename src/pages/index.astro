@@ -1,0 +1,366 @@
+---
+import Base from '../layouts/Base.astro';
+import Timeline from '../components/Timeline.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import PaperCard from '../components/PaperCard.astro';
+import { getCollection } from 'astro:content';
+
+const base = import.meta.env.BASE_URL;
+
+const featuredSlugs = ['qualcomm-rf-model', 'nextplay', 'casetune', 'clearcase'];
+const compactSlugs = ['star-lab', 'labmate', 'preppal', 'infercert-agent', 'scholarstack'];
+
+const allProjects = await getCollection('projects');
+const featured = featuredSlugs.map(s => allProjects.find(p => p.data.slug === s)).filter(Boolean);
+const compact = compactSlugs.map(s => allProjects.find(p => p.data.slug === s)).filter(Boolean);
+
+const experience = [
+  { org: 'Qualcomm Technologies', title: 'AIML Engineering Intern', dates: 'May – Aug 2026', location: 'San Diego, CA', headline: '−42.69 dB NMSE at 8,448 params — ~18 dB over Parallel Hammerstein baseline', bullets: ['Engineered a PyTorch behavioral model of a GaAs RF power amplifier (AM-AM/AM-PM distortion, memory effects) with millisecond inference, checked against Keysight ADS reference data, replacing simulations that took minutes to hours.', 'Benchmarked four parameter-matched baselines (GRU, LSTM, 2D CNN, GMP) to select a dilated causal TCN achieving −42.69 dB NMSE at 8,448 parameters, ~18 dB better than Parallel Hammerstein.', 'Eliminated retraining with a shared backbone and per-condition linear heads, giving sub-second calibration and zero-shot generalization.'] },
+  { org: 'STAR Lab · SDSU Research Foundation', title: 'Computer Vision Project Lead', dates: 'Dec 2025 – present', location: 'San Diego, CA', headline: '10,000+ multimodal interactions tracked from FAA-certified drone video', bullets: ['Lead data collection and analysis for a campus traffic safety study using FAA TRUST-certified drone-captured video, applying YOLOv8 object detection and Deep SORT tracking.', 'Designed an end-to-end CV pipeline from data collection through CVAT AI annotation, model training and statistical analysis to identify near-miss events.', 'Manage terabyte-scale video datasets to extract behavioral insights, speed distributions and conflict frequencies.'] },
+  { org: 'DICE Lab · SDSU Research Foundation', title: 'Machine Learning Research Assistant', dates: 'Apr – Aug 2026', location: 'San Diego, CA', headline: 'ML pipeline for Caltrans-funded driver distraction study', bullets: ['Engineered automated multi-source data pipelines integrating statewide geospatial, traffic and roadway network data (Caltrans ArcGIS, HPMS, AADT, SWITRS).', 'Developed geometric feature engineering algorithms using Shapely and Pyproj to derive road curvature metrics across the California highway network.', 'Contributed to experimental design for a multimodal sensor study (eye-tracking, EEG, driving simulator).'] },
+  { org: 'MVP Lab · SDSU', title: 'Robotics Software Developer', dates: 'Aug 2025 – Jan 2026', location: 'San Diego, CA', headline: 'Autonomous pick-and-place for a 6-DOF arm in Gazebo simulation with ROS 2', bullets: ['Developed an autonomous pick-and-place system for a 6-DOF Lebai robotic arm using ROS 2 Humble and Gazebo.', 'Configured ros2_control hardware abstraction layer with JointTrajectoryController and ForwardCommandController.', 'Built a containerized robotics development environment with Docker.'] },
+  { org: 'IIT Patna — AI-NLP-ML Lab', title: 'NLP Research Intern', dates: 'Jan 2024 – Jul 2025', location: 'Remote', headline: 'ROUGE-1 +19% on QMSum; RCMS published at ICDAR 2025 (Core A)', bullets: ['Built RCMS: a BERT-encoder/GPT-2-decoder summarizer with cross-attention ablations on two novel multimodal datasets (7,130 threads each, including Hinglish), gaining ~6% ROUGE; published at ICDAR 2025.', 'Raised ROUGE-1 +19% on QMSum by building a timeline knowledge graph (REBEL, Neo4j) over 1,800+ transcripts.', 'Isolated +21% accuracy gain from Chain-of-Thought prompting by benchmarking six LLMs; served open weights via vLLM and TensorRT-LLM.'] },
+  { org: 'Hum1AI', title: 'Machine Learning Engineer Intern', dates: 'Dec 2024 – May 2025', location: 'Remote', headline: 'Saved analysts 8+ hours/week; 99.5% uptime with K-S drift detection', bullets: ['Saved analysts 8+ hours/week by LoRA fine-tuning Mistral 7B on 5K domain documents for reliable dashboard function-calling, with a RAG layer grounding answers.', 'Sustained 99.5% uptime with a production MLOps pipeline (DVC, pytest, AWS Lambda, Kubernetes) whose K-S drift detection caught 20+ data-quality issues and triggered 12 automated retraining cycles.', 'Shipped a real-time 3D avatar (STT, LLM, lip-synced TTS) on NVIDIA A10G via AWS SageMaker; Nsight Systems profiling cut deployment time 40%.'] },
+  { org: 'Apps Magnet', title: 'AI/ML Engineer Intern', dates: 'Jul – Dec 2023', location: 'Remote', headline: 'Ad-processing latency −65% (2.3 s to 0.8 s) over 100K+ daily records', bullets: ['Cut ad-processing latency 65% (2.3 s to 0.8 s) over 100K+ daily records by parallelizing API calls and adding a Redis cache.', 'Lifted summary quality +25% ROUGE for 10K+ daily articles via sentence-transformers ranking and spaCy NER.'] },
+];
+
+const papers = [
+  { title: 'Evaluation of VLMs for Cross-Modal Culinary Tasks: Food Recognition and Recipe Generation', venue: '16th IEEE ICCCNT 2025, IIT Indore', venueShort: 'IEEE ICCCNT', year: 2025, badge: 'IEEE', href: 'https://github.com/hrushh22', authors: 'D. Panchal, N. Raichada, H. Mehta, R. Kumar, P. Kanani, D. Sankhe' },
+  { title: 'From Conversations to Insights: A Multimodal Approach to Discussion Summarization', venue: 'ICDAR 2025, pp. 373-391', venueShort: 'ICDAR', year: 2025, badge: 'Core A', href: 'https://link.springer.com/chapter/10.1007/978-3-032-04312-2_31', authors: 'P.K. Singh, N. Kumar, H. Mehta, S. Saha' },
+  { title: 'Zero-Knowledge Enhanced Adaptation Learning (ZEAL): A Framework for Verifiable Model Adaptation', venue: 'IEEE ICICCT 2025', venueShort: 'IEEE ICICCT', year: 2025, badge: 'IEEE', href: 'https://link.springer.com/chapter/10.1007/978-3-032-04614-7_21', authors: 'D. Panchal, H. Mehta, P. Shetty, P. Kanani, D. Sankhe, R. Kumar' },
+  { title: 'Smart Bins, Smarter Cities: IoT-Driven Waste Collection with Real-Time Sensing and Methane Mapping', venue: 'Mathematical Modelling of Engineering Problems, Vol. 12(6)', venueShort: 'MMEP', year: 2025, badge: '', href: 'https://www.iieta.org/journals/mmep/paper/10.18280/mmep.120626', authors: 'H. Mehta et al.' },
+  { title: 'BotLand: Tailoring LLaMA Language Model for Customised Chat', venue: 'Grenze International Journal of Engineering & Technology, Vol. 11', venueShort: 'GIJET', year: 2025, badge: '', href: 'https://search.ebscohost.com/login.aspx?direct=true&profile=ehost&scope=site&authtype=crawler&jrnl=23955287&AN=186855820&h=E0%2Fl%2Fj5jFm0jWaE1uFN1fse9oTKVCjPFxSoG45lwcE2N2%2F2uifeR1VyEP4fXzHvcDpMcpsXj7ZFPb7syViqTng%3D%3D&crl=c', authors: 'A. Shah, Y. Shah, H. Mehta, D. Panchal et al.' },
+  { title: 'Benchmarking Large Language Models: A Comprehensive Comparison of Architectures and Their Implications', venue: 'Congress on Smart Computing Technologies, pp. 615-634', venueShort: 'CSCT', year: 2024, badge: '', href: 'https://link.springer.com/chapter/10.1007/978-981-96-6250-0_42', authors: 'A. Shah, Y. Shah, H. Mehta, D. Panchal et al.' },
+];
+
+const awards = [
+  { icon: '🏆', title: 'Best Proposal · Qualcomm Snapdragon Multiverse Hackathon', year: 'Aug 2026', note: 'LabMate' },
+  { icon: '🥇', title: '1st Place · AWS x Cal Poly AI Hackathon', year: 'Oct 2025', note: 'PrepPal' },
+  { icon: '💡', title: 'Most Innovative · Big Data Hackathon San Diego', year: 'Nov 2025', note: '' },
+  { icon: '🎖️', title: 'Top 10 · TSEC HACKS', year: '2024', note: '' },
+  { icon: '🚀', title: "Local People's Choice · NASA SpaceApps", year: 'Oct 2023', note: 'Thane' },
+];
+---
+<Base title="Hrushik Mehta — ML Engineer & Researcher">
+
+  <!-- HERO -->
+  <section id="hero" class="hero section">
+    <div class="container hero-inner">
+      <div class="hero-text">
+        <div class="eyebrow" style="margin-bottom:1rem">MS Big Data Analytics · San Diego State University · 2027</div>
+        <h1 class="hero-name">Hrushik<br/>Mehta</h1>
+        <p class="hero-role">ML Engineer &amp; Researcher</p>
+        <p class="hero-thesis">
+          Building systems checked against something real: a circuit simulator, labeled video, or a held-out A/B replay. From neural RF models at Qualcomm to two-stage recommenders and fine-tuned legal LLMs, end-to-end ML from research to production.
+        </p>
+        <div class="hero-chips">
+          <span class="avail-chip">Open to 2027 full-time</span>
+          <span class="domain-chip chip--signal">RF &amp; Signal</span>
+          <span class="domain-chip chip--vision">Computer Vision</span>
+          <span class="domain-chip chip--language">LLMs</span>
+          <span class="domain-chip chip--systems">Systems</span>
+        </div>
+        <div class="hero-actions">
+          <a href="#projects" class="btn btn--primary">View work</a>
+          <a href={`${base}/resume.pdf`} class="btn btn--outline" target="_blank" rel="noopener">Resume</a>
+          <a href="mailto:mehtahrushik1@gmail.com" class="btn btn--outline">Email</a>
+        </div>
+      </div>
+      <div class="hero-photo-wrap">
+        <!-- TODO-ASSET: best headshot from photo-1..5.jpg -->
+        <img src={`${base}/img/photo-1.jpg`} alt="Hrushik Mehta" class="hero-photo" width="400" height="500" loading="eager" />
+      </div>
+    </div>
+  </section>
+
+  <!-- PROOF STRIP -->
+  <div class="proof-strip">
+    <div class="container proof-inner">
+      <div class="proof-stat"><span class="proof-num">6</span><span class="proof-label">Publications</span></div>
+      <div class="proof-sep"></div>
+      <div class="proof-stat"><span class="proof-num">5</span><span class="proof-label">Hackathon Awards</span></div>
+      <div class="proof-sep"></div>
+      <div class="proof-stat"><span class="proof-num">7</span><span class="proof-label">Internships</span></div>
+      <div class="proof-sep"></div>
+      <div class="proof-stat"><span class="proof-num">2</span><span class="proof-label">Research Labs</span></div>
+    </div>
+  </div>
+
+  <!-- WHAT I DO -->
+  <section class="section--tight">
+    <div class="container">
+      <div class="section-label">What I do</div>
+      <div class="pillars">
+        <div class="pillar">
+          <div class="pillar-icon">Model</div>
+          <h3>Train models with a hard target</h3>
+          <p>Neural RF behavioral models checked against ADS waveforms. CV pipelines evaluated on annotated field data. LLMs fine-tuned with verifiable rewards. If there is no ground truth, I build one before training starts.</p>
+          <div class="pillar-proofs">
+            <a href={`${base}/projects/qualcomm-rf-model/`}>Qualcomm TCN — −42.69 dB NMSE</a>
+            <a href={`${base}/projects/casetune/`}>CaseTune — 0.860 grounded F1</a>
+          </div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-icon">Ship</div>
+          <h3>Build retrieval-to-serving pipelines</h3>
+          <p>Two-tower retrieval + FAISS HNSW + DCN-v2 ranker. ONNX Runtime Web for in-browser inference. vLLM throughput benchmarking. FastAPI services, Docker, AWS, a robot arm on a bench.</p>
+          <div class="pillar-proofs">
+            <a href={`${base}/projects/nextplay/`}>nextplay — ONNX in-browser, FAISS 1.6M items</a>
+            <a href={`${base}/projects/clearcase/`}>ClearCase — MCP server, Ed25519 signed links</a>
+          </div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-icon">Prove</div>
+          <h3>Evaluate in a way that holds</h3>
+          <p>Pre-registered three-window protocols. Locked holdout A/B replay. Bootstrap confidence intervals. Verifiable rewards with human-validated scorers. Ablations that isolate what actually worked.</p>
+          <div class="pillar-proofs">
+            <a href={`${base}/projects/nextplay/`}>nextplay — SRM check, CUPED, 3 tests agree</a>
+            <a href={`${base}/projects/casetune/`}>CaseTune — scorer validated on 65 human pairs</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOW -->
+  <div class="now-strip">
+    <div class="container now-inner">
+      <div class="section-label" style="margin-bottom:0;min-width:3rem">Now</div>
+      <div class="now-items">
+        <div class="now-item"><span class="now-dot"></span>Computer Vision Project Lead, STAR Lab — tracking multimodal road-user interactions from FAA-certified drone video</div>
+        <div class="now-item"><span class="now-dot"></span>Graduate Teaching Assistant, CS559 Machine Learning — SDSU, 60+ graduate students</div>
+        <div class="now-item"><span class="now-dot"></span>MS Big Data Analytics at SDSU, graduating Spring 2027 — open to full-time roles in ML engineering and applied AI</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECTS -->
+  <section id="projects" class="section">
+    <div class="container">
+      <div class="section-label">Selected work</div>
+      <div class="featured-grid">
+        {featured.map((p) => p && (
+          <ProjectCard
+            slug={p.data.slug}
+            title={p.data.title}
+            domain={p.data.domain}
+            summary={p.data.summary}
+            metric={p.data.metrics[0]?.value}
+            metricLabel={p.data.metrics[0]?.label}
+            tags={p.data.stack ? p.data.stack.split(' · ').slice(0,4) : []}
+            links={p.data.links ?? []}
+            award={p.data.award}
+            featured={true}
+          />
+        ))}
+      </div>
+      <div style="margin-top:3rem">
+        <div class="section-label">More projects</div>
+        <div class="compact-list">
+          {compact.map((p) => p && (
+            <ProjectCard
+              slug={p.data.slug}
+              title={p.data.title}
+              domain={p.data.domain}
+              summary={p.data.summary}
+              tags={p.data.stack ? p.data.stack.split(' · ').slice(0,4) : []}
+              links={p.data.links ?? []}
+              award={p.data.award}
+              featured={false}
+            />
+          ))}
+        </div>
+        <div style="margin-top:2rem;display:flex;gap:0.75rem;flex-wrap:wrap">
+          <a href="https://github.com/hrushh22" class="btn btn--outline" target="_blank" rel="noopener">All projects on GitHub ↗</a>
+          <a href={`${base}/projects/`} class="btn btn--outline">All case studies →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience" class="section">
+    <div class="container">
+      <div class="section-label">Experience</div>
+      <Timeline roles={experience} />
+    </div>
+  </section>
+
+  <!-- RESEARCH -->
+  <section id="research" class="section--tight">
+    <div class="container">
+      <div class="section-label">Research</div>
+      <div class="papers-list">
+        {papers.map(p => <PaperCard {...p} />)}
+      </div>
+      <div style="margin-top:2rem">
+        <a href="https://scholar.google.com/citations?user=kSepaYwAAAAJ" class="btn btn--outline" target="_blank" rel="noopener">Google Scholar ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- AWARDS -->
+  <section id="awards" class="section--tight">
+    <div class="container">
+      <div class="section-label">Recognition</div>
+      <div class="awards-list">
+        {awards.map(a => (
+          <div class="award-item">
+            <span class="award-icon">{a.icon}</span>
+            <div class="award-body">
+              <div class="award-title">{a.title}</div>
+              <div class="award-meta">{a.year}{a.note && ` · ${a.note}`}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- TEACHING -->
+  <section class="section--tight">
+    <div class="container">
+      <div class="section-label">Teaching</div>
+      <div class="teaching-list">
+        <div class="teach-item">
+          <span class="teach-org">SDSU</span>
+          <span class="teach-role">Graduate TA · CS559: Machine Learning</span>
+          <span class="teach-dates">Aug 2026 – present</span>
+          <span class="teach-note">60+ graduate students; supervised/unsupervised learning, model evaluation, neural networks</span>
+        </div>
+        <div class="teach-item">
+          <span class="teach-org">SDSU</span>
+          <span class="teach-role">Graduate TA · CS210: Data Structures &amp; Algorithms</span>
+          <span class="teach-dates">Aug – Jan 2026</span>
+          <span class="teach-note">50+ students; trees, graphs, dynamic programming, Big-O in Python</span>
+        </div>
+        <div class="teach-item">
+          <span class="teach-org">SDSU</span>
+          <span class="teach-role">Graduate TA · CS653: Data Mining</span>
+          <span class="teach-dates">Aug – Dec 2025</span>
+          <span class="teach-note">60+ graduate students; K-means, random forests, neural network capstone projects</span>
+        </div>
+        <div class="teach-item">
+          <span class="teach-org">IIT Patna</span>
+          <span class="teach-role">Research Mentor</span>
+          <span class="teach-dates">2024 – 2025</span>
+          <span class="teach-note">Mentored undergraduate researchers in NLP and multimodal AI</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section class="section--tight">
+    <div class="container">
+      <div class="section-label">Education</div>
+      <div class="edu-list">
+        <div class="edu-item">
+          <div class="edu-degree">Master of Science, Big Data Analytics</div>
+          <div class="edu-school">San Diego State University · San Diego, CA</div>
+          <div class="edu-meta">Aug 2025 – May 2027 (Expected) · Advisor: Dr. Ming-Hsiang Tsou</div>
+        </div>
+        <div class="edu-item">
+          <div class="edu-degree">B.Tech, Artificial Intelligence &amp; Data Science</div>
+          <div class="edu-school">University of Mumbai · Mumbai, India</div>
+          <div class="edu-meta">Dec 2021 – May 2025 · Minors: IoT &amp; Industry 4.0 · Advisor: Dr. Pratik Kanani</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="section">
+    <div class="container contact-inner">
+      <div class="section-label">Contact</div>
+      <h2 class="contact-heading">Let's build something great.</h2>
+      <p class="contact-sub">Open to full-time roles starting 2027 in ML engineering, deep learning and applied AI, including forward-deployed roles where I build next to the people who use the model.</p>
+      <div class="contact-links">
+        <a href="mailto:mehtahrushik1@gmail.com" class="btn btn--primary">mehtahrushik1@gmail.com</a>
+        <a href="https://linkedin.com/in/hrushik-mehta-668a9221b/" class="btn btn--outline" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/hrushh22" class="btn btn--outline" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://scholar.google.com/citations?user=kSepaYwAAAAJ" class="btn btn--outline" target="_blank" rel="noopener">Scholar</a>
+      </div>
+    </div>
+  </section>
+
+</Base>
+
+<style>
+.hero { padding-top: var(--space-16); }
+.hero-inner { display: grid; grid-template-columns: 1fr 360px; gap: var(--space-16); align-items: center; }
+.hero-name { font-size: clamp(3.5rem, 8vw, 6rem); font-weight: 800; letter-spacing: -0.04em; line-height: 0.95; margin-bottom: var(--space-4); }
+.hero-role { font-size: 1.125rem; font-weight: 500; color: var(--accent); margin-bottom: var(--space-6); font-family: var(--font-mono); letter-spacing: 0.03em; }
+.hero-thesis { font-size: 1.0625rem; line-height: 1.7; color: var(--text-muted); max-width: 56ch; margin-bottom: var(--space-6); }
+.hero-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-8); }
+.domain-chip { font-family: var(--font-mono); font-size: 0.7rem; padding: 0.25em 0.75em; border-radius: 999px; border: 1px solid; font-weight: 500; }
+.chip--signal  { color: #22D3EE; border-color: #22D3EE; background: rgba(34,211,238,0.08); }
+.chip--vision  { color: #84CC16; border-color: #84CC16; background: rgba(132,204,22,0.08); }
+.chip--language{ color: #B4532A; border-color: #B4532A; background: rgba(180,83,42,0.08); }
+.chip--systems { color: #6366F1; border-color: #6366F1; background: rgba(99,102,241,0.08); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.hero-photo-wrap { border-radius: 16px; overflow: hidden; aspect-ratio: 4/5; }
+.hero-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.proof-strip { background: var(--bg-alt); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: var(--space-8) 0; margin: var(--space-12) 0 0; }
+.proof-inner { display: flex; align-items: center; justify-content: center; gap: var(--space-8); flex-wrap: wrap; }
+.proof-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.proof-num { font-family: var(--font-mono); font-size: 2rem; font-weight: 700; color: var(--accent); line-height: 1; }
+.proof-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
+.proof-sep { width: 1px; height: 32px; background: var(--border); }
+
+.pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
+.pillar { display: flex; flex-direction: column; gap: var(--space-3); }
+.pillar-icon { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+.pillar h3 { font-size: 1rem; }
+.pillar p { font-size: 0.875rem; color: var(--text-muted); line-height: 1.65; max-width: none; }
+.pillar-proofs { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-2); }
+.pillar-proofs a { font-size: 0.75rem; color: var(--accent); font-family: var(--font-mono); text-decoration: none; }
+.pillar-proofs a:hover { text-decoration: underline; }
+
+.now-strip { background: var(--bg-alt); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: var(--space-6) 0; }
+.now-inner { display: flex; gap: var(--space-8); align-items: flex-start; flex-wrap: wrap; }
+.now-items { display: flex; flex-direction: column; gap: var(--space-3); flex: 1; }
+.now-item { display: flex; align-items: flex-start; gap: var(--space-3); font-size: 0.875rem; color: var(--text-muted); line-height: 1.5; }
+.now-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex-shrink: 0; }
+
+.featured-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-6); }
+
+.awards-list { display: flex; flex-direction: column; }
+.award-item { display: flex; gap: var(--space-4); align-items: flex-start; padding: var(--space-4) 0; border-bottom: 1px solid var(--border); }
+.award-item:last-child { border-bottom: none; }
+.award-icon { font-size: 1.25rem; flex-shrink: 0; }
+.award-title { font-size: 0.95rem; font-weight: 600; }
+.award-meta { font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px; }
+
+.teaching-list { display: flex; flex-direction: column; }
+.teach-item { display: grid; grid-template-columns: 60px 1fr auto; row-gap: 2px; column-gap: var(--space-4); padding: var(--space-4) 0; border-bottom: 1px solid var(--border); align-items: baseline; }
+.teach-item:last-child { border-bottom: none; }
+.teach-org { font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent); font-weight: 600; }
+.teach-role { font-size: 0.875rem; font-weight: 500; }
+.teach-dates { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; }
+.teach-note { grid-column: 2; font-size: 0.8rem; color: var(--text-muted); }
+
+.edu-list { display: flex; flex-direction: column; gap: var(--space-6); }
+.edu-degree { font-size: 1rem; font-weight: 600; }
+.edu-school { font-size: 0.875rem; color: var(--text-muted); margin-top: 2px; }
+.edu-meta { font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px; }
+
+.contact-inner { max-width: 56ch; }
+.contact-heading { font-size: 2rem; margin-bottom: var(--space-4); }
+.contact-sub { font-size: 1rem; color: var(--text-muted); margin-bottom: var(--space-8); line-height: 1.65; }
+.contact-links { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+@media (max-width: 900px) {
+  .hero-inner { grid-template-columns: 1fr; }
+  .hero-photo-wrap { max-width: 320px; }
+  .featured-grid { grid-template-columns: 1fr; }
+  .pillars { grid-template-columns: 1fr; gap: var(--space-6); }
+}
+@media (max-width: 600px) {
+  .proof-sep { display: none; }
+  .teach-item { grid-template-columns: 1fr auto; }
+  .teach-org { grid-column: 1; }
+  .teach-note { grid-column: 1 / -1; }
+}
+</style>

@@ -1,0 +1,48 @@
+---
+slug: labmate
+title: "LabMate — Autonomous Lab Incident Commander"
+domain: systems
+eyebrow: "LLM Agents · IoT · Hackathon · Qualcomm Snapdragon 2026"
+summary: "Correlates physical lab bench telemetry (temperature, humidity, motion) with digital test/CI failures into incidents, then responds with real notifications, physical actuation and self-learning autonomous recovery."
+role: "Solo project"
+timeline: "2026"
+stack: "Python · LLM Agents · RAG · IoT Simulation · FastAPI · Voice"
+award: "Best Proposal · Qualcomm Snapdragon Multiverse Hackathon 2026"
+links:
+  - { label: "GitHub", href: "https://github.com/hrushh22/LabMate" }
+metrics:
+  - value: "Best Proposal"
+    label: "Qualcomm Snapdragon Multiverse Hackathon 2026"
+    measured: "Award from Qualcomm's Snapdragon Multiverse Hackathon 2026, San Diego"
+problem: "Lab bench failures in hardware labs are hard to diagnose because physical state (temperature, humidity, bench motion) and digital state (test failures, CI runs) are tracked in separate systems. Correlating them manually is slow."
+built: "Four agents: a telemetry correlator links physical sensor events to CI/test failures; an incident classifier routes incidents by severity; a response agent sends notifications and actuates physical outputs (LED, buzzer); a recovery agent stores resolved incidents and learns from them. Fully simulated with one config flag from production."
+changed: "Correlates physical and digital failures into actionable incidents automatically. LLM-powered chat answers root-cause questions grounding every answer in retrieved historical incidents. Fully simulated with no real hardware, Jira or Slack access required."
+takeaway: "The simulation-first architecture meant the demo ran offline at the hackathon, which made the difference in reliability."
+nextSlug: "preppal"
+nextTitle: "PrepPal — AI Interview Coach"
+---
+
+## 1. What it is
+
+An autonomous incident commander for hardware labs. It correlates physical bench telemetry (temperature, humidity, motion) with digital test and CI failures, classifies incidents by severity, responds with notifications and physical actuation, and builds a self-learning recovery library.
+
+Built and demonstrated in a fully simulated environment: no real hardware, Jira, or Slack access required. One config flag switches to production.
+
+## 2. How it works
+
+Four agents run on a shared event bus:
+
+- **Correlator:** matches physical sensor anomalies (temperature spikes, vibration, power fluctuations) to concurrent test failures using time-window correlation
+- **Classifier:** routes incidents by severity and type, triggering appropriate response workflows
+- **Responder:** sends notifications (Slack/email mock), actuates physical outputs (LED and buzzer simulation), and creates follow-up tasks
+- **Recovery agent:** stores resolved incidents with their root causes in a vector store; retrieves similar past incidents for new failure patterns
+
+An LLM-powered chat interface lets engineers query root cause, with every answer grounded in retrieved historical incidents.
+
+## 3. Results
+
+Demonstrated zero-hardware operation at the hackathon. The simulation accurately reproduced the incident correlation and response workflows that would run in production.
+
+## 4. What I'd do differently
+
+The correlation window is currently fixed. An adaptive window based on sensor type and historical correlation latency would reduce false positives from unrelated concurrent events.

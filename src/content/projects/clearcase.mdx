@@ -1,0 +1,95 @@
+---
+slug: clearcase
+title: "ClearCase — Case Digest Dashboard"
+domain: language
+eyebrow: "Applied AI · Multi-Agent · Legal Tech · Hackathon to Production"
+summary: "Built in under 8 hours at the Swans Applied AI Hackathon (Law Di Gras 2026), then hardened into a tested system. Reads a Clio case read-only, OCRs 660 pages, and produces a cited 90-second digest where every number links to its source page."
+role: "Solo project"
+timeline: "2026"
+stack: "React · TypeScript · FastAPI · Multi-LLM Agents · Groq · Whisper · RapidOCR · Ed25519 · Docker · OpenTelemetry"
+award: "Swans Applied AI Hackathon — Law Di Gras 2026"
+links:
+  - { label: "Live demo", href: "https://hrushh22.github.io/ClearCase/" }
+  - { label: "GitHub", href: "https://github.com/hrushh22/ClearCase" }
+metrics:
+  - value: "100%"
+    label: "Planted issues found (28/28)"
+    measured: "19 gold cases, 105 pytest tests, GitHub Actions CI. Explicitly stated planted issues found: 28 of 28. Unplanned findings: 0."
+    sub: "0 unplanned findings"
+  - value: "94%"
+    label: "Key facts with an exact source quote"
+    measured: "19-case gold test set. Percentage of key facts extracted with a verifiable quote from the source document."
+  - value: "67% to 100%"
+    label: "Stage and lien accuracy after rule fixes"
+    measured: "Stage accuracy before and after rule fixes on the 19-case gold test set. Lien accuracy: also 67% to 100%."
+  - value: "2.2% to 0.1%"
+    label: "OCR character error on office scans"
+    measured: "RapidOCR character error rate on office-quality scans before and after disabling a misbehaving line-angle classifier."
+problem: "Personal-injury attorneys spend hours reading case files before each review. Medical records, lien letters, insurance policies and task notes are scattered across a Clio matter as dozens of PDFs, many of them scans. There is no fast way to get a cited summary of what the case says, what is missing and what the settlement numbers look like."
+built: "A React/TypeScript and FastAPI dashboard that reads one matter from Clio Manage read-only, OCRs scans with RapidOCR, extracts facts with multi-LLM agents, and produces a cited digest an attorney can review in about 90 seconds. Every figure on screen opens the note or exact PDF page it came from, with the supporting text highlighted, including inside scans. Provider links are signed with Ed25519 and verified in the provider's browser. Built from idea to working demo in under 8 hours at a hackathon, then hardened with 105 pytest tests and a 19-case gold evaluation suite."
+changed: "Stage and lien accuracy both 67% to 100% after rule fixes the eval exposed. OCR error rate 2.2% to 0.1%. 28/28 planted issues found, 0 unplanned findings. 94% of key facts have an exact source quote. Retrieval: 94% of paraphrased holdout questions answered, sending 26 items instead of 34."
+takeaway: "Building it in 8 hours proved the idea. 105 tests and a 19-case gold eval proved it works. The two arcs belong together: speed is not a substitute for rigor, but rigor without a shipped demo is invisible."
+nextSlug: "star-lab"
+nextTitle: "STAR Lab — Drone Traffic Safety"
+---
+
+## 1. What it is
+
+A case digest for personal-injury law firms. It reads one Clio Manage matter read-only, processes roughly 200 records and 660 pages of documents (most of them scans), and produces a dashboard an attorney can absorb in about 90 seconds.
+
+Every number, date and sentence on screen opens the note, email, task or exact PDF page it came from, with the supporting text highlighted, including inside scans. If the AI cannot prove a fact from the available file, the fact is never shown.
+
+**Two arcs:** built in under 8 hours at the Swans Applied AI Hackathon (Law Di Gras 2026), then hardened into a tested system.
+
+## 2. How it works
+
+**Ingestion:** Clio API (GET only, read-only). Documents stored in SQLite with SHA-256 content hashing for deduplication and cache-fast re-runs.
+
+**Document processing:** PDF text layer where available; RapidOCR with bounding boxes for scans. Cached by SHA-256.
+
+**Extraction agents:** structured Clio fields converted to facts in code; notes, emails and PDF pages processed by an LLM extraction agent that returns structured JSON with source citations. A verifier agent checks each citation against the source.
+
+**Dashboard:**
+- Snapshot: client, matter, stage, incident date, statute of limitations, last client contact date
+- Two KPIs: estimated case value and insurance coverage
+- Settlement waterfall with a slider, per-lien "negotiate down" controls. Fee percentage, reductions and payment order are labeled adjustable assumptions with a reset button.
+- Stage tracker with evidence sources
+- Timeline with time travel: drag a slider to see the case as of any date, from persisted facts, without calling an LLM
+- Case X-Ray: evidence graph, contradiction inspector, evidence gap detector, injury map
+
+**Provider sharing:** an attorney approves a subset of case information per provider. Approved items are signed with Ed25519. The provider's browser verifies each signature against the firm's public key. The server enforces the allowlist; nothing is filtered in the browser. Links expire and can be revoked.
+
+**Assistants:** answer only from verified facts with numbered citations. The provider assistant can only answer from claims the attorney explicitly approved for that link.
+
+> ClearCase evaluates consistency and evidence completeness within the available file. It does not determine legal truth, predict case outcomes or replace attorney judgment.
+
+## 3. How I evaluated it
+
+**Gold test set:** 19 manually constructed cases with planted issues and known ground truth.
+
+**CI pipeline:** 105 pytest tests, GitHub Actions. Every push is gated.
+
+| Metric | Value |
+|---|---|
+| Explicitly stated planted issues found | 100% (28/28) |
+| Unplanned findings | 0 |
+| Key facts with exact source quote | 94% |
+| Stage accuracy | 67% to 100% (rule fixes) |
+| Lien accuracy | 67% to 100% (rule fixes) |
+| OCR char error on office scans | 2.2% to 0.1% |
+| Retrieval on paraphrased holdout questions | 94% (up from 88%) |
+| Items sent to model | 26 (down from 34) |
+
+**Hardest test case:** a denied prior injury contradicted only by an old faxed record. Detected in 1 of 3 cases; 3 of 3 with perfect OCR input.
+
+## 4. What changed between hackathon and production
+
+The evaluation exposed concrete bugs: stage and lien classification rules had edge cases that only appeared on gold cases the original demo had not seen. Fixing them took stage accuracy from 67% to 100%. The OCR classifier bug (2.2% to 0.1% character error) was invisible without measuring against ground truth text.
+
+Retrieval improved by switching from word-overlap to semantic retrieval, answering 94% of paraphrased holdout questions while reducing context sent to the model from 34 items to 26.
+
+## 5. What I'd do differently
+
+The settlement waterfall adjustments are user-controlled assumptions, correctly labeled. A calibrated prior from settlement databases would make initial estimates more useful.
+
+The hardest test case (denied prior injury from a faxed record) requires near-perfect OCR. A document quality classifier followed by a human-review flag for low-confidence OCR pages would handle this more reliably.

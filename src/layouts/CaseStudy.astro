@@ -1,0 +1,291 @@
+---
+import Base from './Base.astro';
+import MetricCard from '../components/MetricCard.astro';
+import AtAGlance from '../components/AtAGlance.astro';
+
+interface Metric {
+  value: string;
+  label: string;
+  measured: string;
+  sub?: string;
+}
+
+interface Props {
+  title: string;
+  domain: 'signal' | 'vision' | 'language' | 'systems';
+  eyebrow: string;
+  summary: string;
+  role?: string;
+  timeline?: string;
+  stack?: string;
+  links?: { label: string; href: string }[];
+  metrics: Metric[];
+  problem: string;
+  built: string;
+  changed: string;
+  takeaway?: string;
+  nextSlug?: string;
+  nextTitle?: string;
+  award?: string;
+}
+
+const {
+  title, domain, eyebrow, summary, role, timeline, stack,
+  links = [], metrics, problem, built, changed,
+  takeaway, nextSlug, nextTitle, award,
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL;
+---
+<Base title={`${title} — Hrushik Mehta`} description={summary} domain={domain}>
+  <div class="cs-page domain-bg-pattern" data-domain={domain}>
+    <!-- Hero header -->
+    <header class="cs-header">
+      <div class="container">
+        <nav class="cs-breadcrumb" aria-label="Breadcrumb">
+          <a href={`${base}/`}>Home</a>
+          <span aria-hidden="true">/</span>
+          <a href={`${base}/projects/`}>Projects</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{title}</span>
+        </nav>
+        <div class="cs-eyebrow eyebrow">{eyebrow}</div>
+        {award && <div class="cs-award">🏆 {award}</div>}
+        <h1 class="cs-title">{title}</h1>
+        <p class="cs-summary">{summary}</p>
+        <div class="cs-meta">
+          {role && <div class="cs-meta-item"><span class="cs-meta-label">Role</span><span>{role}</span></div>}
+          {timeline && <div class="cs-meta-item"><span class="cs-meta-label">Timeline</span><span>{timeline}</span></div>}
+          {stack && <div class="cs-meta-item"><span class="cs-meta-label">Stack</span><span class="cs-stack">{stack}</span></div>}
+        </div>
+        {links.length > 0 && (
+          <div class="cs-links">
+            {links.map(l => (
+              <a href={l.href} class="btn btn--outline btn--sm" target={l.href.startsWith('http') ? '_blank' : undefined} rel={l.href.startsWith('http') ? 'noopener' : undefined}>
+                {l.label} {l.href.startsWith('http') ? '↗' : '→'}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    </header>
+
+    <div class="cs-body container">
+      <!-- At a glance -->
+      <AtAGlance problem={problem} built={built} changed={changed} />
+
+      <!-- Metrics -->
+      <section class="cs-metrics-section" aria-label="Results">
+        <div class="section-label">Headline results</div>
+        <div class="metrics-grid">
+          {metrics.map(m => <MetricCard {...m} />)}
+        </div>
+      </section>
+
+      <hr class="rule" />
+
+      <!-- Reading mode toggle -->
+      <div class="reading-mode-bar">
+        <span class="reading-mode-label">Reading mode</span>
+        <div class="reading-mode-btns" role="group" aria-label="Reading mode">
+          <button class="rm-btn is-active" data-mode="brief">Brief · 90 sec</button>
+          <button class="rm-btn" data-mode="full">Full story</button>
+        </div>
+      </div>
+
+      <!-- Full case study content -->
+      <article class="cs-content" data-reading-mode="full">
+        <slot />
+      </article>
+
+      <!-- Brief (auto-generated from first section of slot) -->
+      <div class="cs-brief" data-reading-mode="brief" hidden>
+        <p class="brief-intro">{summary}</p>
+        <p class="brief-results">Key result: {metrics[0]?.value} — {metrics[0]?.label}.</p>
+        {takeaway && <blockquote class="brief-takeaway">{takeaway}</blockquote>}
+        <p class="brief-cta"><button class="rm-btn" data-mode="full" style="display:inline-flex">Read the full story →</button></p>
+      </div>
+
+      {takeaway && (
+        <div class="cs-takeaway">
+          <div class="eyebrow">Takeaway</div>
+          <blockquote class="takeaway-text">{takeaway}</blockquote>
+        </div>
+      )}
+
+      {nextSlug && (
+        <div class="cs-next">
+          <a href={`${base}/projects/${nextSlug}/`} class="next-link">
+            <span class="next-label">Next project</span>
+            <span class="next-title">{nextTitle} →</span>
+          </a>
+        </div>
+      )}
+    </div>
+  </div>
+</Base>
+
+<script>
+// Reading mode toggle
+const btns = document.querySelectorAll('.rm-btn');
+const full = document.querySelector('[data-reading-mode="full"]') as HTMLElement | null;
+const brief = document.querySelector('[data-reading-mode="brief"]') as HTMLElement | null;
+
+btns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const mode = btn.getAttribute('data-mode');
+    btns.forEach(b => b.classList.toggle('is-active', b.getAttribute('data-mode') === mode));
+    if (full) full.hidden = mode === 'brief';
+    if (brief) brief.hidden = mode !== 'brief';
+  });
+});
+</script>
+
+<style>
+.cs-page { min-height: 100vh; }
+
+.cs-header {
+  padding: var(--space-16) 0 var(--space-12);
+  border-bottom: 1px solid var(--border);
+}
+.cs-breadcrumb {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: var(--space-6);
+  font-family: var(--font-mono);
+}
+.cs-breadcrumb a { color: var(--text-muted); text-decoration: none; }
+.cs-breadcrumb a:hover { color: var(--accent); }
+.cs-eyebrow { margin-bottom: var(--space-3); }
+.cs-award {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #F59E0B;
+  margin-bottom: var(--space-3);
+}
+.cs-title {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin-bottom: var(--space-4);
+  max-width: 20ch;
+}
+.cs-summary {
+  font-size: 1.125rem;
+  color: var(--text-muted);
+  line-height: 1.65;
+  max-width: 60ch;
+  margin-bottom: var(--space-6);
+}
+.cs-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+.cs-meta-item { display: flex; flex-direction: column; gap: 2px; }
+.cs-meta-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.cs-meta-item > span:last-child { font-size: 0.875rem; color: var(--text); }
+.cs-stack { font-family: var(--font-mono); font-size: 0.8rem !important; }
+.cs-links { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+.cs-body { padding-top: var(--space-12); padding-bottom: var(--space-24); }
+
+.cs-metrics-section { margin-bottom: var(--space-12); }
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-4);
+}
+
+.reading-mode-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+.reading-mode-label { font-size: 0.8rem; color: var(--text-muted); }
+.reading-mode-btns { display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.rm-btn {
+  background: none;
+  border: none;
+  padding: 0.4em 0.9em;
+  font-size: 0.8rem;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: all var(--dur) var(--ease);
+}
+.rm-btn.is-active, .rm-btn:hover { background: var(--accent); color: white; }
+
+/* Case study prose */
+.cs-content h2 {
+  font-size: 1.25rem;
+  margin-top: var(--space-12);
+  margin-bottom: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  color: var(--text);
+}
+.cs-content h3 { font-size: 1.05rem; margin-top: var(--space-8); margin-bottom: var(--space-3); }
+.cs-content p { font-size: 0.9375rem; line-height: 1.75; color: var(--text-muted); margin-bottom: var(--space-4); }
+.cs-content ul, .cs-content ol {
+  padding-left: 1.5em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+.cs-content li { font-size: 0.9rem; color: var(--text-muted); line-height: 1.65; }
+.cs-content strong { color: var(--text); font-weight: 600; }
+.cs-content code { font-size: 0.85em; }
+.cs-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--space-6) 0;
+  font-size: 0.85rem;
+}
+.cs-content th, .cs-content td {
+  text-align: left;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.cs-content th {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.cs-brief { padding: var(--space-8) 0; }
+.brief-intro, .brief-results { font-size: 1rem; line-height: 1.7; color: var(--text-muted); margin-bottom: var(--space-4); }
+.brief-takeaway, .takeaway-text {
+  font-size: 1.0625rem;
+  font-style: italic;
+  color: var(--text);
+  border-left: 3px solid var(--accent);
+  padding-left: var(--space-4);
+  margin: var(--space-6) 0;
+  max-width: 60ch;
+}
+
+.cs-takeaway { margin-top: var(--space-12); padding-top: var(--space-8); border-top: 1px solid var(--border); }
+.cs-next {
+  margin-top: var(--space-12);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border);
+}
+.next-link { text-decoration: none; display: flex; flex-direction: column; gap: var(--space-1); }
+.next-label { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+.next-title { font-size: 1.125rem; font-weight: 600; color: var(--accent); }
+.next-title:hover { text-decoration: underline; }
+</style>

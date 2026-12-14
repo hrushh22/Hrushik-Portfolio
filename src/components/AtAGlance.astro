@@ -1,0 +1,52 @@
+---
+interface Props {
+  problem: string;
+  built: string;
+  changed: string;
+}
+const { problem, built, changed } = Astro.props;
+---
+<div class="at-a-glance">
+  <div class="glance-col">
+    <div class="glance-label">The problem</div>
+    <p class="glance-text">{problem}</p>
+  </div>
+  <div class="glance-col">
+    <div class="glance-label">What I built</div>
+    <p class="glance-text">{built}</p>
+  </div>
+  <div class="glance-col">
+    <div class="glance-label">What changed</div>
+    <p class="glance-text">{changed}</p>
+  </div>
+</div>
+
+<style>
+.at-a-glance {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-6);
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: var(--space-8);
+  margin: var(--space-12) 0;
+}
+.glance-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: var(--space-3);
+}
+.glance-text {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  max-width: none;
+}
+@media (max-width: 640px) {
+  .at-a-glance { grid-template-columns: 1fr; gap: var(--space-6); }
+}
+</style>

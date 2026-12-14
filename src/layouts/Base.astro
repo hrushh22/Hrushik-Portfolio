@@ -1,0 +1,271 @@
+---
+import '../styles/base.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  domain?: string;
+  ogImage?: string;
+}
+
+const {
+  title = 'Hrushik Mehta — ML Engineer & Researcher',
+  description = 'ML Engineer and Researcher building systems checked against something real: a circuit simulator, labeled video, or a held-out A/B replay.',
+  domain,
+  ogImage,
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+---
+<!DOCTYPE html>
+<html lang="en" data-domain={domain}>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content={description} />
+  <title>{title}</title>
+  <link rel="canonical" href={canonicalUrl} />
+  <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+  <!-- Open Graph -->
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={canonicalUrl} />
+  {ogImage && <meta property="og:image" content={ogImage} />}
+  <!-- Theme init: avoid flash of wrong theme -->
+  <script is:inline>
+    (function() {
+      const stored = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = stored || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <nav class="site-nav" aria-label="Primary">
+    <div class="container nav-inner">
+      <a href={`${base}/`} class="nav-logo" aria-label="Hrushik Mehta home">
+        <span class="nav-logo-text">HM</span>
+      </a>
+      <ul class="nav-links" role="list">
+        <li><a href={`${base}/#experience`}>Experience</a></li>
+        <li><a href={`${base}/projects/`}>Projects</a></li>
+        <li><a href={`${base}/#research`}>Research</a></li>
+        <li><a href={`${base}/#contact`}>Contact</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href={`${base}/resume.pdf`} class="btn btn--outline btn--sm" target="_blank" rel="noopener">Resume</a>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button class="nav-mobile-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="nav-mobile-menu" id="navMobile" aria-hidden="true">
+      <ul role="list">
+        <li><a href={`${base}/#experience`}>Experience</a></li>
+        <li><a href={`${base}/projects/`}>Projects</a></li>
+        <li><a href={`${base}/#research`}>Research</a></li>
+        <li><a href={`${base}/#contact`}>Contact</a></li>
+        <li><a href={`${base}/resume.pdf`} target="_blank" rel="noopener">Resume ↗</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main id="main">
+    <slot />
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-name">Hrushik Mehta</span>
+      <div class="footer-links">
+        <a href="mailto:mehtahrushik1@gmail.com">Email</a>
+        <a href="https://linkedin.com/in/hrushik-mehta-668a9221b/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/hrushh22" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://scholar.google.com/citations?user=kSepaYwAAAAJ" target="_blank" rel="noopener">Scholar</a>
+      </div>
+      <span class="footer-note">San Diego, CA · Open to 2027 roles</span>
+    </div>
+  </footer>
+</body>
+</html>
+
+<script>
+  // Theme toggle
+  const toggle = document.getElementById('themeToggle');
+  toggle?.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+  });
+
+  // Mobile nav
+  const navToggle = document.getElementById('navToggle');
+  const navMobile = document.getElementById('navMobile');
+  navToggle?.addEventListener('click', () => {
+    const open = navMobile?.getAttribute('aria-hidden') === 'true';
+    navMobile?.setAttribute('aria-hidden', open ? 'false' : 'true');
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    navToggle.classList.toggle('is-open', open);
+  });
+  navMobile?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    navMobile.setAttribute('aria-hidden', 'true');
+    navToggle?.setAttribute('aria-expanded', 'false');
+    navToggle?.classList.remove('is-open');
+  }));
+
+  // Active nav highlight on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= (s as HTMLElement).offsetTop - 120) current = s.id; });
+    navLinks.forEach(a => {
+      const href = a.getAttribute('href') || '';
+      a.classList.toggle('is-active', href.endsWith('#' + current));
+    });
+  }, { passive: true });
+</script>
+
+<style>
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+.nav-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: 60px;
+}
+.nav-logo {
+  flex-shrink: 0;
+  text-decoration: none;
+}
+.nav-logo-text {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.05em;
+}
+.nav-links {
+  display: flex;
+  list-style: none;
+  gap: var(--space-6);
+  margin: 0;
+}
+.nav-links a {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color var(--dur) var(--ease);
+}
+.nav-links a:hover, .nav-links a.is-active { color: var(--accent); }
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+.btn--sm { padding: 0.4em 0.9em; font-size: 0.8rem; }
+
+.theme-toggle {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  cursor: pointer;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.icon-sun, .icon-moon { display: none; }
+[data-theme="dark"] .icon-moon { display: block; }
+[data-theme="light"] .icon-sun,
+:root:not([data-theme]) .icon-sun { display: block; }
+
+.nav-mobile-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  cursor: pointer;
+}
+.nav-mobile-toggle span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: var(--text);
+  transition: all var(--dur) var(--ease);
+  border-radius: 2px;
+}
+.nav-mobile-toggle.is-open span:nth-child(1) { transform: rotate(45deg) translate(4px, 4px); }
+.nav-mobile-toggle.is-open span:nth-child(2) { opacity: 0; }
+.nav-mobile-toggle.is-open span:nth-child(3) { transform: rotate(-45deg) translate(4px, -4px); }
+
+.nav-mobile-menu {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 200ms var(--ease);
+}
+.nav-mobile-menu[aria-hidden="false"] { max-height: 300px; }
+.nav-mobile-menu ul { list-style: none; padding: var(--space-4) var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+.nav-mobile-menu a { font-size: 1rem; color: var(--text); font-weight: 500; text-decoration: none; }
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: var(--space-8) 0;
+  margin-top: var(--space-24);
+}
+.footer-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+}
+.footer-name { font-weight: 600; font-size: 0.875rem; }
+.footer-links {
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+.footer-links a { font-size: 0.8rem; color: var(--text-muted); text-decoration: none; }
+.footer-links a:hover { color: var(--accent); }
+.footer-note { font-size: 0.75rem; color: var(--text-muted); margin-left: auto; }
+
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .nav-mobile-toggle { display: flex; }
+  .footer-inner { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+  .footer-note { margin-left: 0; }
+}
+</style>

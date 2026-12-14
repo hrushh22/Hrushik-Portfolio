@@ -1,0 +1,39 @@
+---
+slug: scholarstack
+title: "ScholarStack — RAG Resume Generator"
+domain: systems
+eyebrow: "RAG · NLP · Applied AI"
+summary: "Turns a job posting into a reference resume with cited sources, using retrieval over 27,000 resume chunks and O*NET occupation profiles. Scored on precision@k and groundedness against TF-IDF and LLM-only baselines."
+role: "Solo project"
+timeline: "2025"
+stack: "Python · FAISS · LangChain · OpenAI · O*NET API · Streamlit"
+award: ""
+links:
+  - { label: "GitHub", href: "https://github.com/hrushh22/ScholarStack" }
+metrics:
+  - value: "27,000+"
+    label: "Resume chunks indexed"
+    measured: "FAISS index over 27,000 resume chunks from public datasets, plus O*NET occupation profiles for job-skill mapping"
+problem: "Writing a targeted resume for each job application requires manually mapping skills from a job posting to past experience. Generic templates do not cite sources or explain why each section is included."
+built: "A retrieval pipeline over 27,000 resume chunks and O*NET occupation profiles. Given a job posting, it retrieves the most relevant experience snippets, structures them into a resume format, and cites every inserted section to its source chunk and O*NET skill mapping."
+changed: "Precision@k and groundedness measured against TF-IDF and LLM-only baselines. Retrieved approach outperforms LLM-only on groundedness (every section has a traceable source) and matches TF-IDF on precision@k while adding semantic flexibility."
+takeaway: "Groundedness (can you trace every claim to a source?) is a better metric for a resume generator than fluency alone, because an uncited claim that sounds good is still a liability."
+nextSlug: ""
+nextTitle: ""
+---
+
+## 1. What it is
+
+A retrieval-augmented resume generator. Given a job posting, it retrieves the most relevant resume chunks from a 27,000-chunk FAISS index, maps required skills to O*NET occupation profiles, and assembles a targeted resume where every section is cited to its source.
+
+## 2. How it works
+
+**Retrieval:** FAISS dense retrieval over 27,000 resume chunks, with an O*NET overlay that maps job-posting skill requirements to standardized occupation skill descriptors for more precise matching.
+
+**Assembly:** retrieved chunks are ranked by relevance and structured into resume sections. Each section carries a citation to the source chunk and the O*NET skill it addresses.
+
+**Evaluation:** precision@k and groundedness measured against two baselines: TF-IDF retrieval (same assembly pipeline) and LLM-only generation (no retrieval).
+
+## 3. Results
+
+Retrieval-augmented approach outperforms LLM-only on groundedness. Every section in the retrieved output has a traceable source; LLM-only output has no citations by construction. Precision@k is comparable to TF-IDF while adding semantic flexibility (synonym matching, paraphrase retrieval).

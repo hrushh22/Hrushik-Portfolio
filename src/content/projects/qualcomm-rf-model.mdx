@@ -1,0 +1,80 @@
+---
+slug: qualcomm-rf-model
+title: "Neural RF Power Amplifier Model"
+domain: signal
+eyebrow: "Signal Processing · Internship · Qualcomm 2026"
+summary: "A dilated Temporal Convolutional Network that replaces Keysight ADS circuit simulations taking minutes to hours with millisecond inference, achieving −42.69 dB NMSE at only 8,448 parameters."
+role: "AIML Engineering Intern"
+timeline: "May 2026 – Aug 2026"
+stack: "PyTorch · TCN · Signal Processing · Python"
+award: ""
+links:
+  - { label: "GitHub", href: "https://github.com/hrushh22" }
+metrics:
+  - value: "−42.69 dB"
+    label: "NMSE on held-out waveform"
+    measured: "Normalized Mean Squared Error on a held-out ADS reference waveform, parameter-matched against 4 baseline architectures"
+    sub: "vs −24.7 dB for Parallel Hammerstein baseline"
+  - value: "~18 dB"
+    label: "Improvement over classical baseline"
+    measured: "NMSE gap between the TCN and the Parallel Hammerstein model, same held-out waveform"
+  - value: "8,448"
+    label: "Model parameters"
+    measured: "Total learnable parameters in the final TCN; all baselines are parameter-matched to this count"
+  - value: "<1 ms"
+    label: "Inference latency"
+    measured: "Single-pass forward inference on CPU, replacing simulations that took minutes to hours in Keysight ADS"
+problem: "RF circuit simulations for a GaAs power amplifier took minutes to hours in Keysight ADS (Advanced Design System). Every tweak to supply voltage, signal bandwidth, input power, carrier frequency or signal type required a full re-run. That is too slow for fast design iteration."
+built: "A dilated causal Temporal Convolutional Network (TCN) in PyTorch that learns the amplifier's nonlinear dynamics, including AM-AM and AM-PM distortion and memory effects, from ADS reference data. A shared backbone with per-condition linear heads enables zero-shot generalization across unseen operating conditions."
+changed: "Millisecond inference replacing minutes-to-hours simulation. Sub-second single-file calibration for new operating conditions, with no full model retraining. −42.69 dB NMSE at 8,448 parameters, ~18 dB better than the Parallel Hammerstein baseline."
+takeaway: "A 8,448-parameter TCN learned what a physics-based model took hours to compute. The shared backbone with per-condition heads is the idea that made generalization work without retraining."
+nextSlug: "nextplay"
+nextTitle: "nextplay — Two-Stage Recommender"
+---
+
+## 1. What it is
+
+RF power amplifiers (PAs) distort signals in nonlinear ways that depend on their operating history, not just the current input. Traditional behavioral modeling captures this with hand-tuned physics equations. High-fidelity simulation in Keysight ADS (Advanced Design System) is accurate but slow: a single sweep of conditions could take minutes to hours, making design-iteration loops painful.
+
+The goal was a data-driven replacement: a neural model trained on ADS reference data that could run in milliseconds and generalize to operating conditions it had never seen.
+
+## 2. How it works
+
+The model is a **dilated causal Temporal Convolutional Network (TCN)**. Dilated causal convolutions expand the receptive field exponentially with depth without introducing future leakage, which matters for modeling memory-dependent nonlinear dynamics.
+
+The final architecture has a **shared backbone** that learns a general representation of the amplifier's behavior, with **per-condition linear heads** that specialize to a specific combination of supply voltage, signal bandwidth, input power, carrier frequency, and signal type. This design allows the model to generalize to unseen condition combinations by composing a shared embedding with a small, fast-to-fit head rather than retraining the full network.
+
+**Benchmarking:** Four parameter-matched baselines were evaluated on the same held-out ADS reference waveform:
+- Dilated Gated Recurrent Unit (GRU)
+- Vector-decomposed Long Short-Term Memory (LSTM)
+- 2D Convolutional network
+- Generalized Memory Polynomial (GMP), the classical physics-based baseline
+
+Each baseline was matched to the TCN's parameter count of 8,448. Evaluation metrics were NMSE (Normalized Mean Squared Error), ACLR (Adjacent Channel Leakage Ratio), and EVM (Error Vector Magnitude), standard RF characterization metrics.
+
+## 3. How I evaluated it
+
+The primary metric is **NMSE on a held-out ADS reference waveform**. No test data touched the model during training or hyperparameter selection.
+
+Generalization was tested by evaluating the shared-backbone model on operating conditions it had not been trained on, measuring whether it could interpolate across supply voltage, bandwidth and input power without a full retrain. Zero-shot calibration was timed: how long does it take to fit a new per-condition head from a single input file?
+
+> **Qualcomm clearance note:** Published numbers are from the live portfolio and are cleared for public disclosure. No internal circuit names, device identifiers, or raw ADS measurement traces are shown here. Any figure in this case study that shows waveform shapes or architecture diagrams is schematic and illustrative, not plotted from proprietary data.
+
+## 4. Results
+
+| Metric | TCN (8,448 params) | Parallel Hammerstein baseline |
+|---|---|---|
+| NMSE | **−42.69 dB** | ~−24.7 dB |
+| Improvement | **~18 dB** | — |
+| Inference latency | **< 1 ms** | minutes to hours (simulation) |
+| Calibration | **sub-second** | full retrain required |
+
+The TCN was the best-performing architecture across all three RF metrics (NMSE, ACLR, EVM) among the four parameter-matched baselines.
+
+The shared-backbone design eliminated retraining for new conditions: fitting a new per-condition head from a single calibration file takes under a second.
+
+## 5. What I'd do differently
+
+The per-condition heads are linear, which is fast but may underfit complex operating regimes. A small nonlinear head (one hidden layer) would be worth testing at the cost of a few thousand additional parameters.
+
+The current benchmark covers a fixed set of condition combinations. A more principled active-learning sweep would identify which conditions contribute the most to the backbone's representation, potentially reducing the amount of ADS simulation data needed to train a generalizable model.

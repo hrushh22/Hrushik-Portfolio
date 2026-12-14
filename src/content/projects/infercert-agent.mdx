@@ -1,0 +1,47 @@
+---
+slug: infercert-agent
+title: "InferCert Agent — Jamming-Resilient Comms"
+domain: signal
+eyebrow: "LLM Agent · RF · Edge AI"
+summary: "A local LLM agent (Qwen3.5-4B, 4-bit, no API) that reads wireless link status and jammer type as JSON and decides which packets to re-request, matching a hand-coded rule across 8 transmission schemes and 9 jammer types with 0% invalid responses."
+role: "Solo project"
+timeline: "2025"
+stack: "Qwen3.5-4B · LoRA · mlx-lm · mlx-vlm · MCP · Python"
+award: ""
+links:
+  - { label: "GitHub", href: "https://github.com/hrushh22/infercert-agent" }
+metrics:
+  - value: "0%"
+    label: "Invalid responses across all test cases"
+    measured: "8 transmission schemes x 9 jammer types = 72 test cases. The local LLM agent's packet re-request decisions matched the hand-coded rule with 0% invalid JSON responses."
+  - value: "82.3%"
+    label: "Hit rate on held-out drone frames"
+    measured: "A LoRA-fine-tuned VLM reads frames rebuilt by a generative packet-fill model. Hit rate on held-out frames, matching a CenterNet baseline."
+problem: "Wireless communication under jamming loses packets. Rule-based packet recovery does not adapt to jammer type. Running a large model for real-time decisions is not feasible at the edge."
+built: "A local 4-bit Qwen3.5-4B LLM agent reads link status and jammer type as JSON and decides which packets to re-request. Part of a broader pipeline: lost packets are filled by a generative model, and a LoRA-fine-tuned VLM reads the rebuilt frames to recover drone position."
+changed: "Matched the hand-coded rule at 0% invalid responses across all 72 test cases (8 schemes x 9 jammer types). 82.3% hit rate on held-out frames, matching the CenterNet baseline."
+takeaway: "A 4-bit local model with structured JSON output is a practical alternative to a hand-coded rule at the edge, and it generalizes to jammer types the rule was not written for."
+nextSlug: "scholarstack"
+nextTitle: "ScholarStack"
+---
+
+## 1. What it is
+
+A local LLM agent for jamming-resilient wireless communications. The agent runs entirely on-device, no API, using a 4-bit quantized Qwen3.5-4B model.
+
+Part of a broader system where:
+1. The LLM agent decides which packets to re-request based on link status and jammer type
+2. A generative model fills in the lost packets
+3. A LoRA-fine-tuned VLM reads the rebuilt frames to recover drone position
+
+## 2. How it works
+
+The agent receives link status and jammer type as a structured JSON input, reasons about which packets are most likely recoverable, and returns a packet re-request decision as valid JSON. The decision is compared against a hand-coded rule that was developed by domain experts for all 72 cases (8 transmission schemes x 9 jammer types).
+
+The VLM component uses Apple MLX for inference on Apple Silicon, keeping everything local.
+
+## 3. Results
+
+0% invalid JSON responses across all 72 test cases. The LLM agent's decisions matched the hand-coded rule across all scheme-jammer combinations.
+
+82.3% hit rate on held-out drone frames from the VLM reconstruction step, matching a CenterNet (anchor-free object detection) baseline.

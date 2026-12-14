@@ -1,0 +1,136 @@
+---
+interface Role {
+  org: string;
+  title: string;
+  dates: string;
+  location: string;
+  headline: string;         // one metric or achievement
+  bullets: string[];
+  domain?: string;
+}
+interface Props {
+  roles: Role[];
+}
+const { roles } = Astro.props;
+---
+<div class="timeline">
+  {roles.map((role, i) => (
+    <div class="timeline-item" id={`role-${i}`}>
+      <div class="timeline-connector">
+        <div class="timeline-dot"></div>
+        {i < roles.length - 1 && <div class="timeline-line"></div>}
+      </div>
+      <div class="timeline-content">
+        <button
+          class="timeline-header"
+          aria-expanded="false"
+          aria-controls={`role-body-${i}`}
+          data-timeline-toggle
+        >
+          <div class="timeline-meta">
+            <span class="timeline-org">{role.org}</span>
+            <span class="timeline-sep">·</span>
+            <span class="timeline-title">{role.title}</span>
+          </div>
+          <div class="timeline-right">
+            <span class="timeline-dates">{role.dates}</span>
+            <span class="timeline-chevron" aria-hidden="true">▸</span>
+          </div>
+        </button>
+        <div class="timeline-headline">{role.headline}</div>
+        <div class="timeline-body" id={`role-body-${i}`} hidden>
+          <div class="timeline-loc">{role.location}</div>
+          <ul class="timeline-bullets">
+            {role.bullets.map(b => <li>{b}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  ))}
+</div>
+
+<script>
+document.querySelectorAll('[data-timeline-toggle]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const expanded = btn.getAttribute('aria-expanded') === 'true';
+    const bodyId = btn.getAttribute('aria-controls');
+    const body = bodyId ? document.getElementById(bodyId) : null;
+    if (!body) return;
+    btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+    body.hidden = expanded;
+    btn.querySelector('.timeline-chevron')?.classList.toggle('is-open', !expanded);
+  });
+});
+</script>
+
+<style>
+.timeline { display: flex; flex-direction: column; }
+.timeline-item { display: flex; gap: var(--space-5); }
+.timeline-connector { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; padding-top: 18px; }
+.timeline-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--bg); flex-shrink: 0;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.timeline-line { flex: 1; width: 1px; background: var(--border); margin: 6px 0; min-height: 24px; }
+.timeline-content { flex: 1; padding-bottom: var(--space-6); }
+.timeline-header {
+  width: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0;
+  text-align: left;
+}
+.timeline-header:hover .timeline-org { color: var(--accent); }
+.timeline-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
+.timeline-org { font-size: 0.95rem; font-weight: 600; color: var(--text); }
+.timeline-sep { color: var(--text-muted); }
+.timeline-title { font-size: 0.875rem; color: var(--text-muted); }
+.timeline-right { display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0; }
+.timeline-dates { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; }
+.timeline-chevron {
+  color: var(--text-muted); font-size: 0.65rem;
+  transition: transform var(--dur) var(--ease);
+  display: inline-block;
+}
+.timeline-chevron.is-open { transform: rotate(90deg); }
+.timeline-headline {
+  font-size: 0.8rem;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  margin-top: var(--space-2);
+  padding-left: 0;
+}
+.timeline-loc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: var(--space-3);
+  font-family: var(--font-mono);
+}
+.timeline-body { margin-top: var(--space-4); }
+.timeline-bullets {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.timeline-bullets li {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  line-height: 1.65;
+  padding-left: 1.25em;
+  position: relative;
+}
+.timeline-bullets li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+</style>
