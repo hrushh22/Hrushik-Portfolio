@@ -11,6 +11,19 @@ Reference material already prepared in this branch:
 
 ---
 
+## 0. Toolchain
+
+Node was installed via nvm (no Homebrew on this Mac): **node v26.15.0, npm 11.21.3**.
+nvm is not on PATH by default and shell state does not persist between tool calls, so
+**prefix every node/npm/astro command** with:
+
+```
+export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"
+```
+
+Scaffold with `npm create astro@latest -- --template minimal --no-install --no-git`
+into a temp dir, then move files in, so Astro does not try to re-init git on this branch.
+
 ## 1. The thesis
 
 Hrushik's own hero line is already the strongest organizing idea he has:
