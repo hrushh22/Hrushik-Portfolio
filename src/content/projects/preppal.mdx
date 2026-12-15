@@ -25,47 +25,31 @@ nextSlug: "infercert-agent"
 nextTitle: "InferCert Agent"
 ---
 
-<AgentFlow
+<ArchGraph
   caption="One session, end to end"
   note="Built for a hackathon. Mostly a scripted pipeline, with no autonomous decision-making agent."
-  layers={[
-    {
-      title: "Setup",
-      nodes: [
-        { id: "user", label: "Resume and job description", kind: "user", sub: "upload",
-          detail: "The user uploads a resume PDF and pastes a job description. Everything personalized in the session starts from these two inputs." },
-      ],
-    },
-    {
-      title: "Question generation",
-      nodes: [
-        { id: "match", label: "Resume-job matching", kind: "model", sub: "semantic",
-          detail: "Semantic matching finds relevant skills, experience and gaps, then generates behavioral, technical and situational questions for the role. It transforms input into questions but does not decide what happens next." },
-      ],
-    },
-    {
-      title: "Live interview",
-      nodes: [
-        { id: "polly", label: "Amazon Polly", kind: "tool", sub: "speech",
-          detail: "Deterministic text to speech. It speaks each question and the feedback so the session feels like a conversation." },
-        { id: "vision", label: "Claude Vision", kind: "model", sub: "every 5 s",
-          detail: "Samples the webcam feed every 5 seconds and comments on posture, eye contact and presentation cues. The interval is a fixed timer, so this is analysis on a schedule, not an agent choosing when to look." },
-      ],
-    },
-    {
-      title: "Persistence",
-      nodes: [
-        { id: "ddb", label: "DynamoDB", kind: "data", sub: "session state",
-          detail: "Keeps session state, question history and feedback outside the request cycle so users can track improvement across sessions." },
-      ],
-    },
-    {
-      title: "Output",
-      nodes: [
-        { id: "out", label: "Spoken questions and feedback", kind: "out",
-          detail: "What the user experiences: personalized questions read aloud and body language feedback during the answer." },
-      ],
-    },
+  nodes={[
+    { id: "user", label: "Resume + job desc", kind: "user", sub: "upload", col: 0, row: 1,
+      detail: "The user uploads a resume PDF and pastes a job description. Everything personalized in the session starts from these two inputs." },
+    { id: "match", label: "Resume-job match", kind: "model", sub: "semantic", col: 1, row: 1,
+      detail: "Semantic matching finds relevant skills, experience and gaps, then generates behavioral, technical and situational questions for the role. It transforms input into questions but does not decide what happens next." },
+    { id: "polly", label: "Amazon Polly", kind: "tool", sub: "speech", col: 2, row: 0,
+      detail: "Deterministic text to speech. It speaks each question and the feedback so the session feels like a conversation." },
+    { id: "vision", label: "Claude Vision", kind: "model", sub: "every 5 s", col: 2, row: 2,
+      detail: "Samples the webcam feed every 5 seconds and comments on posture, eye contact and presentation cues. The interval is a fixed timer, so this is analysis on a schedule, not an agent choosing when to look." },
+    { id: "ddb", label: "DynamoDB", kind: "data", sub: "session state", col: 2, row: 1,
+      detail: "Keeps session state, question history and feedback outside the request cycle so users can track improvement across sessions." },
+    { id: "out", label: "Spoken feedback", kind: "out", col: 3, row: 1,
+      detail: "What the user experiences: personalized questions read aloud and body language feedback during the answer." },
+  ]}
+  edges={[
+    { from: "user", to: "match" },
+    { from: "match", to: "polly" },
+    { from: "match", to: "ddb" },
+    { from: "match", to: "vision" },
+    { from: "polly", to: "out" },
+    { from: "ddb", to: "out" },
+    { from: "vision", to: "out" },
   ]}
 />
 

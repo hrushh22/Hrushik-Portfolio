@@ -36,10 +36,34 @@ nextTitle: "CaseTune — Grounded Legal AI"
   caption="Two-stage recommender, Video Games catalog"
   steps={[
     { label: "Full catalog", count: "all items", width: 100, detail: "Every item in the Amazon Reviews 2023 Video Games catalog is a candidate for every user." },
-    { label: "Two-tower retrieval", count: "top 200", width: 42, detail: "Users and items are embedded in one space, and a FAISS HNSW index returns the 200 nearest items. Fast, but coarse." },
+    { label: "Two-tower encoder", count: "top 200", width: 42, detail: "Users and items are embedded in one space, and a FAISS HNSW index returns the 200 nearest items. Fast, but coarse." },
     { label: "DCN-v2 ranker", count: "top 10", width: 14, detail: "A Deep & Cross Network v2 scores the 200 candidates on 16 user-item features and keeps the best 10." },
   ]}
   note="The ranker only sees the 200 retrieved items. Anything retrieval misses is a miss for the whole system."
+/>
+
+<ArchGraph
+  caption="Two stages: retrieve, then rank"
+  note="The ranker only sees the 200 retrieved items. Anything retrieval misses is a miss for the whole system."
+  nodes={[
+    { id: "catalog", label: "Video Games items", kind: "data", sub: "Amazon Reviews 2023", col: 0, row: 1,
+      detail: "Every item in the Amazon Reviews 2023 Video Games catalog is a candidate for every user." },
+    { id: "tower", label: "Two-tower encoder", kind: "model", sub: "stage 1", col: 1, row: 0,
+      detail: "Users and items are embedded in one space so that nearby vectors mean likely interest. Fast, but coarse." },
+    { id: "index", label: "FAISS HNSW index", kind: "data", sub: "top 200", col: 1, row: 2,
+      detail: "A FAISS HNSW index returns the 200 items nearest to the user embedding." },
+    { id: "ranker", label: "DCN-v2 ranker", kind: "model", sub: "stage 2", col: 2, row: 1,
+      detail: "A Deep & Cross Network v2 scores the 200 candidates on 16 user-item features and keeps the best 10." },
+    { id: "out", label: "Ranked results", kind: "out", sub: "top 10", col: 3, row: 1,
+      detail: "The 10 highest-scoring items are shown to the user." },
+  ]}
+  edges={[
+    { from: "catalog", to: "tower" },
+    { from: "catalog", to: "index" },
+    { from: "tower", to: "index" },
+    { from: "index", to: "ranker" },
+    { from: "ranker", to: "out" },
+  ]}
 />
 
 Recommenders decide what you see next, and teams routinely report gains that came from tuning against the same data they report on. This project asks a narrower question than "can I build a good recommender": can I show an improvement that would survive contact with unseen users?

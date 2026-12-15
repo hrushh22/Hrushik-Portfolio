@@ -43,31 +43,24 @@ compress and harmonics appear. Predicting that distortion is what lets designers
 correct for it, and until now it meant a circuit simulation that ran for minutes
 to hours per operating condition.
 
-<SystemMap
+<ArchGraph
   caption="Architecture"
-  stages={[
-    {
-      label: "ADS reference data",
-      sub: "ground truth",
-      detail: "Keysight ADS circuit simulations provide input/output waveform pairs across supply voltage, bandwidth, input power, carrier frequency and signal type. This is the ground truth the network is trained and scored against.",
-    },
-    {
-      label: "Dilated TCN backbone",
-      sub: "shared",
-      detail: "A causal temporal convolutional network with exponentially dilated kernels. The dilation gives it a wide receptive field cheaply, which is what captures the amplifier's memory effects. The output depends not just on the current sample but on recent signal history.",
-    },
-    {
-      label: "Per-condition head",
-      sub: "linear",
-      detail: "One small linear head per operating condition sits on the shared backbone. This is the design decision that mattered most: a new condition needs only a new head fitted from a single calibration file, not a full retrain of the network.",
-    },
-    {
-      label: "Predicted waveform",
-      sub: "< 1 ms",
-      detail: "A single forward pass on CPU replaces the simulation. Scored by NMSE, plus ACLR and EVM, the standard RF characterization metrics, against a held-out ADS waveform the model never saw.",
-    },
-  ]}
   note="General description only. No device parameters or proprietary data are shown."
+  nodes={[
+    { id: "ads", label: "ADS reference data", kind: "data", sub: "ground truth", col: 0, row: 1,
+      detail: "Keysight ADS circuit simulations provide input/output waveform pairs across supply voltage, bandwidth, input power, carrier frequency and signal type. This is the ground truth the network is trained and scored against." },
+    { id: "tcn", label: "Dilated TCN", kind: "model", sub: "shared backbone", col: 1, row: 1,
+      detail: "A causal temporal convolutional network with exponentially dilated kernels. The dilation gives it a wide receptive field cheaply, which is what captures the amplifier's memory effects. The output depends not just on the current sample but on recent signal history." },
+    { id: "heads", label: "Per-condition head", kind: "model", sub: "linear", col: 2, row: 1,
+      detail: "One small linear head per operating condition sits on the shared backbone. This is the design decision that mattered most: a new condition needs only a new head fitted from a single calibration file, not a full retrain of the network." },
+    { id: "out", label: "Predicted waveform", kind: "out", sub: "< 1 ms", col: 3, row: 1,
+      detail: "A single forward pass on CPU replaces the simulation. Scored by NMSE, plus ACLR and EVM, the standard RF characterization metrics, against a held-out ADS waveform the model never saw." },
+  ]}
+  edges={[
+    { from: "ads", to: "tcn" },
+    { from: "tcn", to: "heads" },
+    { from: "heads", to: "out" },
+  ]}
 />
 
 ## The hard part

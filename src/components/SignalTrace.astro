@@ -90,7 +90,7 @@ const scopes = [
   font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--space-4);
 }
-.trace-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--space-4); align-items: center; }
+.trace-grid { max-width:780px; margin-inline:auto; display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--space-4); align-items: center; }
 @media (max-width: 680px) {
   .trace-grid { grid-template-columns: 1fr; }
   .trace-arrow { flex-direction: row !important; }

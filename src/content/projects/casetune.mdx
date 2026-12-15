@@ -48,49 +48,32 @@ nextTitle: "ClearCase — Case Digest Dashboard"
 
 Law firms want facts pulled from case files, but sending client records to an external API is often a non-starter. A small model that runs on-premises solves privacy, but its output is only useful if an attorney can verify each fact without rereading the file. So every field has to point to the page and quote that supports it.
 
-<AgentFlow
+<ArchGraph
   caption="Training pipeline"
   note="Training stages and a scorer, not agents. Nothing here makes autonomous decisions."
-  layers={[
-    {
-      title: "Base",
-      nodes: [
-        { id: "base", label: "Base model", kind: "model", sub: "Qwen3 1.7B / 4B",
-          detail: "Small open models that can run on a single GPU, on-premises." },
-      ],
-    },
-    {
-      title: "Supervised",
-      nodes: [
-        { id: "examples", label: "Case-file examples", kind: "data", sub: "training set",
-          detail: "Examples of case-file extraction that teach the JSON format and the habit of quoting a source page." },
-        { id: "sft", label: "SFT", kind: "model", sub: "QLoRA",
-          detail: "Supervised fine-tuning on the examples. It did most of the work, reaching 0.837 grounded F1 on the full unseen-template test set." },
-      ],
-    },
-    {
-      title: "Reinforcement",
-      nodes: [
-        { id: "grpo", label: "GRPO", kind: "model", sub: "RL",
-          detail: "Reinforcement learning against a reward that only pays out when the value is correct, the quote is on the cited page, and the quote states the value. It added +0.010 over SFT alone." },
-      ],
-    },
-    {
-      title: "Reward",
-      nodes: [
-        { id: "scorer", label: "Verifiable scorer", kind: "tool", sub: "fuzzy match",
-          detail: "A rule-based scorer, not a neural judge. It computes the reward mechanically and cannot be argued with." },
-        { id: "labels", label: "Human-labeled pairs", kind: "data", sub: "65 pairs",
-          detail: "65 value pairs labeled blind by a person. The scorer agreed on 84.6% (Cohen's kappa 0.69) before it was trusted as a training signal." },
-      ],
-    },
-    {
-      title: "Result",
-      nodes: [
-        { id: "result", label: "Grounded extraction", kind: "out", sub: "0.860 F1",
-          detail: "Every extracted field carries the page and quote that support it. Grounded F1 reached 0.860 on the 12-case subset." },
-      ],
-    },
+  nodes={[
+    { id: "examples", label: "Case-file examples", kind: "data", sub: "training set", col: 0, row: 0,
+      detail: "Examples of case-file extraction that teach the JSON format and the habit of quoting a source page." },
+    { id: "base", label: "Base model", kind: "model", sub: "Qwen3 1.7B / 4B", col: 0, row: 1,
+      detail: "Small open models that can run on a single GPU, on-premises." },
+    { id: "sft", label: "SFT", kind: "model", sub: "QLoRA", col: 1, row: 1,
+      detail: "Supervised fine-tuning on the examples. It did most of the work, reaching 0.837 grounded F1 on the full unseen-template test set." },
+    { id: "labels", label: "Human labels", kind: "data", sub: "65 pairs", col: 1, row: 2,
+      detail: "65 value pairs labeled blind by a person. The scorer agreed on 84.6% (Cohen's kappa 0.69) before it was trusted as a training signal." },
+    { id: "grpo", label: "GRPO", kind: "model", sub: "RL", col: 2, row: 1,
+      detail: "Reinforcement learning against a reward that only pays out when the value is correct, the quote is on the cited page, and the quote states the value. It added +0.010 over SFT alone." },
+    { id: "scorer", label: "Verifiable scorer", kind: "tool", sub: "fuzzy match", col: 2, row: 2,
+      detail: "A rule-based scorer, not a neural judge. It computes the reward mechanically and cannot be argued with." },
+    { id: "result", label: "Grounded fields", kind: "out", sub: "0.860 F1", col: 3, row: 1,
+      detail: "Every extracted field carries the page and quote that support it. Grounded F1 reached 0.860 on the 12-case subset." },
+  ]}
+  edges={[
+    { from: "base", to: "sft" },
+    { from: "examples", to: "sft" },
+    { from: "sft", to: "grpo" },
+    { from: "labels", to: "scorer" },
+    { from: "scorer", to: "grpo" },
+    { from: "grpo", to: "result" },
   ]}
 />
 

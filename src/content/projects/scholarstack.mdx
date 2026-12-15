@@ -22,45 +22,27 @@ nextSlug: ""
 nextTitle: ""
 ---
 
-<AgentFlow
+<ArchGraph
   caption="Retrieval-augmented generation flow"
   note="Evaluated against TF-IDF retrieval and LLM-only generation."
-  layers={[
-    {
-      title: "Input",
-      nodes: [
-        { id: "posting", label: "Job posting", kind: "user", sub: "pasted text",
-          detail: "The user pastes a job posting. Required skills are extracted from it." },
-      ],
-    },
-    {
-      title: "Skill mapping",
-      nodes: [
-        { id: "onet", label: "O*NET API", kind: "tool", sub: "occupation profiles",
-          detail: "Maps the posting's skill requirements to standardized O*NET occupation descriptors, giving retrieval a shared vocabulary beyond the posting's exact words." },
-      ],
-    },
-    {
-      title: "Retrieval",
-      nodes: [
-        { id: "faiss", label: "FAISS index", kind: "data", sub: "27K chunks",
-          detail: "Dense retrieval over 27,000 resume chunks from public datasets returns the most relevant experience snippets." },
-      ],
-    },
-    {
-      title: "Generation",
-      nodes: [
-        { id: "gen", label: "Resume generator", kind: "model", sub: "grounded",
-          detail: "A language model structures the retrieved chunks into resume sections. It writes from retrieved text rather than free-form, which is what keeps every claim traceable. It is a fixed pipeline step, not an agent." },
-      ],
-    },
-    {
-      title: "Output",
-      nodes: [
-        { id: "resume", label: "Cited resume", kind: "out", sub: "Streamlit",
-          detail: "Each section cites its source chunk and the O*NET skill it addresses, so every claim can be traced back." },
-      ],
-    },
+  nodes={[
+    { id: "posting", label: "Job posting", kind: "user", sub: "pasted text", col: 0, row: 1,
+      detail: "The user pastes a job posting. Required skills are extracted from it." },
+    { id: "onet", label: "O*NET API", kind: "tool", sub: "occupation profiles", col: 1, row: 0,
+      detail: "Maps the posting's skill requirements to standardized O*NET occupation descriptors, giving retrieval a shared vocabulary beyond the posting's exact words." },
+    { id: "faiss", label: "FAISS index", kind: "data", sub: "27K chunks", col: 1, row: 2,
+      detail: "Dense retrieval over 27,000 resume chunks from public datasets returns the most relevant experience snippets." },
+    { id: "gen", label: "Resume generator", kind: "model", sub: "grounded", col: 2, row: 1,
+      detail: "A language model structures the retrieved chunks into resume sections. It writes from retrieved text rather than free-form, which is what keeps every claim traceable. It is a fixed pipeline step, not an agent." },
+    { id: "resume", label: "Cited resume", kind: "out", sub: "Streamlit", col: 3, row: 1,
+      detail: "Each section cites its source chunk and the O*NET skill it addresses, so every claim can be traced back." },
+  ]}
+  edges={[
+    { from: "posting", to: "onet" },
+    { from: "posting", to: "faiss" },
+    { from: "onet", to: "faiss" },
+    { from: "faiss", to: "gen" },
+    { from: "gen", to: "resume" },
   ]}
 />
 

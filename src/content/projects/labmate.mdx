@@ -22,49 +22,32 @@ nextSlug: "preppal"
 nextTitle: "PrepPal — AI Interview Coach"
 ---
 
-<AgentFlow
+<ArchGraph
   caption="Four agents on a shared event bus"
   note="Fully simulated. No real hardware, Jira or Slack is involved."
-  layers={[
-    {
-      title: "Signals in",
-      nodes: [
-        { id: "sensors", label: "Bench telemetry", kind: "data", sub: "simulated",
-          detail: "Simulated temperature, humidity and motion readings from the lab bench, standing in for real sensors." },
-        { id: "ci", label: "Test and CI failures", kind: "data", sub: "simulated",
-          detail: "Simulated test and CI failure events, the digital side of the story that has to be lined up with the physical readings." },
-      ],
-    },
-    {
-      title: "Correlate",
-      nodes: [
-        { id: "correlator", label: "Telemetry correlator", kind: "agent", sub: "time window",
-          detail: "Responsible for linking physical sensor anomalies, such as a temperature spike or vibration, to test and CI failures that land in the same time window. Its output is a candidate incident." },
-      ],
-    },
-    {
-      title: "Triage",
-      nodes: [
-        { id: "classifier", label: "Incident classifier", kind: "agent", sub: "severity routing",
-          detail: "Responsible for deciding how serious each incident is and what type it is, then routing it to the matching response workflow before anything acts." },
-      ],
-    },
-    {
-      title: "Respond",
-      nodes: [
-        { id: "responder", label: "Response agent", kind: "agent", sub: "notify + actuate",
-          detail: "Responsible for acting on the incident: sending mock Slack and email notifications, driving the simulated LED and buzzer, and creating follow-up tasks." },
-      ],
-    },
-    {
-      title: "Learn",
-      nodes: [
-        { id: "recovery", label: "Recovery agent", kind: "agent", sub: "learns from incidents",
-          detail: "Responsible for storing resolved incidents with their root causes and retrieving similar past incidents when a new failure pattern appears." },
-        { id: "memory", label: "Incident memory", kind: "data", sub: "vector store",
-          detail: "The vector store of resolved incidents. It also grounds the chat interface, so root-cause answers cite retrieved history instead of guessing." },
-      ],
-    },
+  nodes={[
+    { id: "sensors", label: "Bench telemetry", kind: "data", sub: "simulated", col: 0, row: 0,
+      detail: "Simulated temperature, humidity and motion readings from the lab bench, standing in for real sensors." },
+    { id: "ci", label: "CI failures", kind: "data", sub: "simulated", col: 0, row: 1,
+      detail: "Simulated test and CI failure events, the digital side of the story that has to be lined up with the physical readings." },
+    { id: "correlator", label: "Correlator", kind: "agent", sub: "time window", col: 1, row: 0,
+      detail: "Responsible for linking physical sensor anomalies, such as a temperature spike or vibration, to test and CI failures that land in the same time window. Its output is a candidate incident." },
+    { id: "classifier", label: "Classifier", kind: "agent", sub: "severity routing", col: 2, row: 0,
+      detail: "Responsible for deciding how serious each incident is and what type it is, then routing it to the matching response workflow before anything acts." },
+    { id: "responder", label: "Response agent", kind: "agent", sub: "notify + actuate", col: 3, row: 0,
+      detail: "Responsible for acting on the incident: sending mock Slack and email notifications, driving the simulated LED and buzzer, and creating follow-up tasks." },
+    { id: "recovery", label: "Recovery agent", kind: "agent", sub: "learns from incidents", col: 3, row: 1,
+      detail: "Responsible for storing resolved incidents with their root causes and retrieving similar past incidents when a new failure pattern appears." },
+    { id: "memory", label: "Incident memory", kind: "data", sub: "vector store", col: 3, row: 2,
+      detail: "The vector store of resolved incidents. It also grounds the chat interface, so root-cause answers cite retrieved history instead of guessing." },
+  ]}
+  edges={[
+    { from: "sensors", to: "correlator" },
+    { from: "ci", to: "correlator" },
+    { from: "correlator", to: "classifier" },
+    { from: "classifier", to: "responder" },
+    { from: "responder", to: "recovery" },
+    { from: "recovery", to: "memory" },
   ]}
 />
 

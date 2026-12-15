@@ -1,0 +1,198 @@
+---
+/* Compact interactive architecture graph.
+   Click a node to trace where its information goes. */
+type Kind = 'user' | 'agent' | 'model' | 'tool' | 'data' | 'out';
+interface GNode { id: string; label: string; kind: Kind; sub?: string; detail: string; col: number; row: number; }
+interface GEdge { from: string; to: string; label?: string; }
+interface Props { nodes: GNode[]; edges: GEdge[]; caption?: string; note?: string; }
+const { nodes, edges, caption = 'Architecture', note } = Astro.props;
+
+const NW = 150, NH = 50, CG = 62, RG = 20;
+const maxCol = Math.max(...nodes.map(n => n.col));
+const maxRow = Math.max(...nodes.map(n => n.row));
+const W = (maxCol + 1) * NW + maxCol * CG;
+const H = (maxRow + 1) * NH + maxRow * RG;
+
+const X = (c: number) => c * (NW + CG);
+const Y = (r: number) => r * (NH + RG);
+const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+
+function edgePath(e: GEdge) {
+  const a = byId[e.from], b = byId[e.to];
+  if (!a || !b) return '';
+  if (b.col > a.col) {
+    const x1 = X(a.col) + NW, y1 = Y(a.row) + NH / 2;
+    const x2 = X(b.col),      y2 = Y(b.row) + NH / 2;
+    const mx = (x1 + x2) / 2;
+    return `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+  }
+  if (b.col === a.col) {
+    const x1 = X(a.col) + NW / 2, y1 = Y(a.row) + (b.row > a.row ? NH : 0);
+    const x2 = X(b.col) + NW / 2, y2 = Y(b.row) + (b.row > a.row ? 0 : NH);
+    return `M${x1},${y1} L${x2},${y2}`;
+  }
+  // feedback edge, loop under
+  const x1 = X(a.col), y1 = Y(a.row) + NH / 2;
+  const x2 = X(b.col) + NW, y2 = Y(b.row) + NH / 2;
+  const dip = Math.max(y1, y2) + NH;
+  return `M${x1},${y1} C${x1 - 40},${dip} ${x2 + 40},${dip} ${x2},${y2}`;
+}
+
+const kindLabel: Record<Kind, string> = {
+  user: 'input', agent: 'AI agent', model: 'model', tool: 'tool', data: 'data', out: 'output',
+};
+const kindsUsed = [...new Set(nodes.map(n => n.kind))];
+const agentCount = nodes.filter(n => n.kind === 'agent').length;
+const sendsTo = (id: string) => edges.filter(e => e.from === id).map(e => byId[e.to]?.label).filter(Boolean);
+const getsFrom = (id: string) => edges.filter(e => e.to === id).map(e => byId[e.from]?.label).filter(Boolean);
+---
+<figure class="ag">
+  <div class="ag-head">
+    <figcaption class="ag-cap">{caption}</figcaption>
+    <div class="ag-right">
+      {agentCount > 0 && <span class="ag-count">{agentCount} AI {agentCount === 1 ? 'agent' : 'agents'}</span>}
+      <span class="ag-hint">click a node to trace its path</span>
+    </div>
+  </div>
+
+  <div class="ag-legend">
+    {kindsUsed.map(k => <span class="ag-key"><i class={`ag-sw ag-sw--${k}`}></i>{kindLabel[k]}</span>)}
+  </div>
+
+  <div class="ag-canvas">
+    <svg viewBox={`-2 -2 ${W + 4} ${H + NH + 4}`} role="img" aria-label={`${caption} diagram`}>
+      <defs>
+        <marker id="agArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0,1 L7,4 L0,7 z" class="ag-arrow"/>
+        </marker>
+      </defs>
+
+      <g class="ag-edges">
+        {edges.map(e => (
+          <g class="ag-edge" data-from={e.from} data-to={e.to}>
+            <path class="ag-wire" d={edgePath(e)} marker-end="url(#agArrow)"/>
+            <path class="ag-dash" d={edgePath(e)}/>
+          </g>
+        ))}
+      </g>
+
+      <g class="ag-nodes">
+        {nodes.map(n => (
+          <g class={`ag-node ag-node--${n.kind}`} data-id={n.id}
+             transform={`translate(${X(n.col)},${Y(n.row)})`} tabindex="0" role="button"
+             aria-label={`${n.label}, ${kindLabel[n.kind]}`}>
+            <rect class="ag-box" width={NW} height={NH} rx="7"/>
+            <rect class="ag-strip" width="4" height={NH} rx="2"/>
+            <text class="ag-kindt" x="13" y="16">{kindLabel[n.kind]}</text>
+            <text class="ag-labelt" x="13" y="31">{n.label}</text>
+            {n.sub && <text class="ag-subt" x="13" y="43">{n.sub}</text>}
+            {n.kind === 'agent' && <circle class="ag-blip" cx={NW - 11} cy="12" r="3.5"/>}
+          </g>
+        ))}
+      </g>
+    </svg>
+  </div>
+
+  <div class="ag-detail" aria-live="polite">
+    {nodes.map((n, i) => (
+      <div class={`ag-d${i === 0 ? ' is-on' : ''}`} data-id={n.id}>
+        <p class="ag-dtop"><span class={`ag-dk ag-dk--${n.kind}`}>{kindLabel[n.kind]}</span><strong>{n.label}</strong></p>
+        <p class="ag-dtext">{n.detail}</p>
+        <p class="ag-dflow">
+          {getsFrom(n.id).length > 0 && <span><b>in</b> {getsFrom(n.id).join(', ')}</span>}
+          {sendsTo(n.id).length > 0 && <span><b>out</b> {sendsTo(n.id).join(', ')}</span>}
+        </p>
+      </div>
+    ))}
+  </div>
+  {note && <p class="ag-note">{note}</p>}
+</figure>
+
+<style>
+.ag { margin:var(--space-6) 0; padding:var(--space-4) var(--space-5,1.25rem); border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+.ag-head { display:flex; align-items:baseline; justify-content:space-between; gap:var(--space-3); flex-wrap:wrap; }
+.ag-cap { font-family:var(--font-mono); font-size:.65rem; letter-spacing:.1em; text-transform:uppercase; color:var(--text-muted); }
+.ag-right { display:flex; align-items:center; gap:var(--space-3); }
+.ag-count { font-family:var(--font-mono); font-size:.6rem; color:var(--accent); border:1px solid var(--accent); border-radius:999px; padding:.1em .55em; }
+.ag-hint { font-size:.62rem; color:var(--text-muted); font-style:italic; }
+.ag-legend { display:flex; flex-wrap:wrap; gap:var(--space-3); margin:var(--space-2) 0 var(--space-3); }
+.ag-key { display:flex; align-items:center; gap:4px; font-family:var(--font-mono); font-size:.55rem; text-transform:uppercase; color:var(--text-muted); }
+.ag-sw { width:8px; height:8px; border-radius:2px; }
+.ag-sw--user{background:#94A3B8} .ag-sw--agent{background:#F59E0B} .ag-sw--model{background:var(--accent)}
+.ag-sw--tool{background:#A78BFA} .ag-sw--data{background:#64748B} .ag-sw--out{background:#84CC16}
+
+.ag-canvas { overflow-x:auto; }
+.ag-canvas svg { display:block; width:100%; min-width:33rem; height:auto; }
+
+.ag-wire { fill:none; stroke:var(--border); stroke-width:1.4; transition:stroke .25s, opacity .25s; }
+.ag-arrow { fill:var(--border); transition:fill .25s; }
+.ag-dash { fill:none; stroke:var(--accent); stroke-width:1.6; stroke-dasharray:5 7; opacity:0; }
+.ag-edge.is-live .ag-wire { stroke:var(--accent); }
+.ag-edge.is-live .ag-dash { opacity:1; animation:ag-run .9s linear infinite; }
+@keyframes ag-run { to { stroke-dashoffset:-24 } }
+.ag.has-sel .ag-edge:not(.is-live) { opacity:.22; }
+
+.ag-node { cursor:pointer; outline:none; }
+.ag-box { fill:var(--bg-alt); stroke:var(--border); stroke-width:1; transition:stroke .2s, fill .2s; }
+.ag-node:hover .ag-box, .ag-node:focus-visible .ag-box { stroke:var(--accent); }
+.ag-node.is-sel .ag-box { fill:var(--accent-bg); stroke:var(--accent); stroke-width:1.8; }
+.ag.has-sel .ag-node:not(.is-sel):not(.is-near) { opacity:.3; }
+.ag-node.is-near .ag-box { stroke:var(--accent); }
+.ag-strip{fill:var(--border)}
+.ag-node--user .ag-strip{fill:#94A3B8} .ag-node--agent .ag-strip{fill:#F59E0B}
+.ag-node--model .ag-strip{fill:var(--accent)} .ag-node--tool .ag-strip{fill:#A78BFA}
+.ag-node--data .ag-strip{fill:#64748B} .ag-node--out .ag-strip{fill:#84CC16}
+.ag-kindt { font-family:var(--font-mono); font-size:7px; letter-spacing:.09em; text-transform:uppercase; fill:var(--text-muted); }
+.ag-labelt { font-size:11px; font-weight:650; fill:var(--text); }
+.ag-subt { font-family:var(--font-mono); font-size:7.5px; fill:var(--accent); }
+.ag-blip { fill:#F59E0B; animation:ag-blip 1.8s ease-in-out infinite; }
+@keyframes ag-blip { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+.ag-detail { margin-top:var(--space-3); padding-top:var(--space-3); border-top:1px solid var(--border); min-height:4.6rem; }
+.ag-d { display:none; }
+.ag-d.is-on { display:block; animation:ag-fade .25s var(--ease); }
+@keyframes ag-fade { from{opacity:0;transform:translateY(3px)} to{opacity:1;transform:none} }
+.ag-dtop { margin:0 0 3px; display:flex; align-items:center; gap:var(--space-2); font-size:.85rem; color:var(--text); }
+.ag-dk { font-family:var(--font-mono); font-size:.52rem; text-transform:uppercase; letter-spacing:.07em; padding:.14em .45em; border-radius:3px; color:#fff; }
+.ag-dk--user{background:#94A3B8} .ag-dk--agent{background:#F59E0B} .ag-dk--model{background:var(--accent)}
+.ag-dk--tool{background:#A78BFA} .ag-dk--data{background:#64748B} .ag-dk--out{background:#84CC16}
+.ag-dtext { margin:0; font-size:.82rem; line-height:1.55; color:var(--text-muted); max-width:66ch; }
+.ag-dflow { margin:5px 0 0; display:flex; flex-wrap:wrap; gap:var(--space-3); font-family:var(--font-mono); font-size:.64rem; color:var(--text-muted); }
+.ag-dflow b { color:var(--accent); font-weight:700; margin-right:3px; }
+.ag-note { margin-top:var(--space-3); font-size:.68rem; color:var(--text-muted); font-style:italic; }
+@media (prefers-reduced-motion:reduce){ .ag-dash,.ag-blip{animation:none} }
+</style>
+
+<script>
+document.querySelectorAll('.ag').forEach(fig => {
+  const nodes = fig.querySelectorAll('.ag-node');
+  const edges = fig.querySelectorAll('.ag-edge');
+  const dets  = fig.querySelectorAll('.ag-d');
+
+  const select = (id) => {
+    fig.classList.add('has-sel');
+    const near = new Set();
+    edges.forEach(e => {
+      const f = e.getAttribute('data-from'), t = e.getAttribute('data-to');
+      const live = f === id || t === id;
+      e.classList.toggle('is-live', live);
+      if (live) { near.add(f); near.add(t); }
+    });
+    nodes.forEach(n => {
+      const nid = n.getAttribute('data-id');
+      n.classList.toggle('is-sel', nid === id);
+      n.classList.toggle('is-near', nid !== id && near.has(nid));
+    });
+    dets.forEach(d => d.classList.toggle('is-on', d.getAttribute('data-id') === id));
+  };
+
+  nodes.forEach(n => {
+    const pick = () => select(n.getAttribute('data-id'));
+    n.addEventListener('click', pick);
+    n.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); }
+    });
+  });
+  if (nodes[0]) select(nodes[0].getAttribute('data-id'));
+});
+</script>

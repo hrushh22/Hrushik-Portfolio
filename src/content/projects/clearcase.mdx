@@ -33,53 +33,40 @@ nextSlug: "star-lab"
 nextTitle: "STAR Lab — Drone Traffic Safety"
 ---
 
-<AgentFlow
+<ArchGraph
   caption="How a case becomes a cited digest"
   note="ClearCase checks consistency and completeness within the file. It does not decide legal truth or predict outcomes."
-  layers={[
-    {
-      title: "Case file",
-      nodes: [
-        { id: "clio", label: "Clio matter", kind: "data", sub: "~200 records, 660 pages",
-          detail: "One matter with its notes, emails and PDFs, many of them scans. It is only ever read, never written to." },
-      ],
-    },
-    {
-      title: "Ingest",
-      nodes: [
-        { id: "ingest", label: "Read-only ingest", kind: "tool", sub: "GET only",
-          detail: "Pulls the matter with GET requests only and caches everything by content hash. Structured Clio fields become facts in plain code." },
-        { id: "ocr", label: "RapidOCR", kind: "model", sub: "scans to text",
-          detail: "Turns scanned pages into text. Disabling a misbehaving line-angle classifier cut character error on office scans from 2.2% to 0.1%." },
-        { id: "retrieval", label: "Semantic retrieval", kind: "model", sub: "paraphrase-aware",
-          detail: "Replaced word-overlap retrieval. It answered 94% of paraphrased holdout questions while sending 26 items to the model instead of 34." },
-      ],
-    },
-    {
-      title: "Agents",
-      nodes: [
-        { id: "extract", label: "Extraction agents", kind: "agent", sub: "structured JSON",
-          detail: "LLM agents turn notes, emails and pages into facts, each carrying a source citation." },
-        { id: "verify", label: "Verifier", kind: "agent", sub: "second agent",
-          detail: "A second agent checks every citation against the source. If a fact cannot be proven from the file, it is never shown." },
-      ],
-    },
-    {
-      title: "Evaluation",
-      nodes: [
-        { id: "gold", label: "Gold evaluation set", kind: "data", sub: "19 gold cases",
-          detail: "19 hand-built cases with planted issues and known answers, run in CI with 105 pytest tests. It exposed the stage and lien bugs that the demo hid." },
-      ],
-    },
-    {
-      title: "Delivery",
-      nodes: [
-        { id: "links", label: "Signed provider links", kind: "tool", sub: "Ed25519",
-          detail: "An attorney approves a subset of facts per provider. Each is signed, verified in the provider's own browser, and the server enforces the allowlist. Links expire and can be revoked." },
-        { id: "digest", label: "Cited dashboard", kind: "out", sub: "~90 seconds",
-          detail: "Every figure opens the exact PDF page or note it came from, with the supporting text highlighted, including inside scans." },
-      ],
-    },
+  nodes={[
+    { id: "clio", label: "Clio matter", kind: "data", sub: "~200 records", col: 0, row: 1,
+      detail: "One matter with its notes, emails and PDFs (660 pages), many of them scans. It is only ever read, never written to." },
+    { id: "ingest", label: "Read-only ingest", kind: "tool", sub: "GET only", col: 1, row: 0,
+      detail: "Pulls the matter with GET requests only and caches everything by content hash. Structured Clio fields become facts in plain code." },
+    { id: "ocr", label: "RapidOCR", kind: "model", sub: "scans to text", col: 1, row: 1,
+      detail: "Turns scanned pages into text. Disabling a misbehaving line-angle classifier cut character error on office scans from 2.2% to 0.1%." },
+    { id: "retrieval", label: "Semantic retrieval", kind: "model", sub: "paraphrase-aware", col: 1, row: 2,
+      detail: "Replaced word-overlap retrieval. It answered 94% of paraphrased holdout questions while sending 26 items to the model instead of 34." },
+    { id: "extract", label: "Extraction agents", kind: "agent", sub: "structured JSON", col: 2, row: 0,
+      detail: "LLM agents turn notes, emails and pages into facts, each carrying a source citation." },
+    { id: "verify", label: "Verifier", kind: "agent", sub: "second agent", col: 2, row: 1,
+      detail: "A second agent checks every citation against the source. If a fact cannot be proven from the file, it is never shown." },
+    { id: "gold", label: "Gold eval set", kind: "data", sub: "19 gold cases", col: 2, row: 2,
+      detail: "19 hand-built cases with planted issues and known answers, run in CI with 105 pytest tests. It exposed the stage and lien bugs that the demo hid." },
+    { id: "links", label: "Signed links", kind: "tool", sub: "Ed25519", col: 3, row: 0,
+      detail: "An attorney approves a subset of facts per provider. Each is signed, verified in the provider's own browser, and the server enforces the allowlist. Links expire and can be revoked." },
+    { id: "digest", label: "Cited dashboard", kind: "out", sub: "~90 seconds", col: 3, row: 1,
+      detail: "Every figure opens the exact PDF page or note it came from, with the supporting text highlighted, including inside scans." },
+  ]}
+  edges={[
+    { from: "clio", to: "ingest" },
+    { from: "clio", to: "ocr" },
+    { from: "clio", to: "retrieval" },
+    { from: "ingest", to: "extract" },
+    { from: "ocr", to: "extract" },
+    { from: "retrieval", to: "extract" },
+    { from: "extract", to: "verify" },
+    { from: "gold", to: "verify" },
+    { from: "verify", to: "links" },
+    { from: "verify", to: "digest" },
   ]}
 />
 

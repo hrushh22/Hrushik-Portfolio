@@ -1,0 +1,32 @@
+---
+interface Props { src: string; speed?: number; label?: string; }
+const { src, speed = 38, label = 'Tools and technologies I work with' } = Astro.props;
+---
+<div class="tt" role="img" aria-label={label}>
+  <div class="tt-track" style={`--sp:${speed}s`}>
+    <img src={src} alt="" aria-hidden="true" class="tt-run" />
+    <img src={src} alt="" aria-hidden="true" class="tt-run" />
+    <img src={src} alt="" aria-hidden="true" class="tt-run" />
+  </div>
+</div>
+
+<style>
+.tt {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  /* fade the ends so icons slide in and out instead of popping */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.tt-track { display: flex; width: max-content; animation: tt-roll var(--sp, 38s) linear infinite; }
+.tt:hover .tt-track { animation-play-state: paused; }
+.tt-run { display: block; height: 42px; width: auto; padding-right: 26px; }
+/* three copies, shift by exactly one copy for a seamless loop */
+@keyframes tt-roll { from { transform: translateX(0) } to { transform: translateX(-33.3333%) } }
+@media (prefers-reduced-motion: reduce) { .tt-track { animation: none } }
+@media (max-width: 640px) { .tt-run { height: 34px; padding-right: 18px; } }
+</style>

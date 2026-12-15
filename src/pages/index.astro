@@ -4,6 +4,7 @@ import Timeline from '../components/Timeline.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import PaperCard from '../components/PaperCard.astro';
 import PhotoCarousel from '../components/PhotoCarousel.astro';
+import ToolTicker from '../components/ToolTicker.astro';
 import { getCollection } from 'astro:content';
 
 const base = import.meta.env.BASE_URL;
@@ -308,6 +309,11 @@ const awards = [
         <a href="https://scholar.google.com/citations?user=kSepaYwAAAAJ" class="btn btn--outline" target="_blank" rel="noopener">Scholar</a>
       </div>
     </div>
+
+    <div class="toolstrip">
+      <div class="container"><span class="toolstrip-label">Tools I work with</span></div>
+      <ToolTicker src={`${base}/img/tools.svg`} />
+    </div>
   </section>
 
 </Base>
@@ -394,5 +400,16 @@ const awards = [
   .teach-item { grid-template-columns: 1fr auto; }
   .teach-org { grid-column: 1; }
   .teach-note { grid-column: 1 / -1; }
+}
+
+.toolstrip { margin-top: var(--space-16); }
+.toolstrip-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: var(--space-3);
 }
 </style>
