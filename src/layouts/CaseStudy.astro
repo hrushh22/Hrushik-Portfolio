@@ -18,7 +18,7 @@ interface Props {
   role?: string;
   timeline?: string;
   stack?: string;
-  links?: { label: string; href: string }[];
+  links?: { label: string; href?: string }[];
   metrics: Metric[];
   problem: string;
   built: string;
@@ -61,9 +61,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         {links.length > 0 && (
           <div class="cs-links">
             {links.map(l => (
-              <a href={l.href} class="btn btn--outline btn--sm" target={l.href.startsWith('http') ? '_blank' : undefined} rel={l.href.startsWith('http') ? 'noopener' : undefined}>
-                {l.label} {l.href.startsWith('http') ? '↗' : '→'}
-              </a>
+              l.href ? (
+                <a href={l.href} class="btn btn--outline btn--sm" target={l.href.startsWith('http') ? '_blank' : undefined} rel={l.href.startsWith('http') ? 'noopener' : undefined}>
+                  {l.label} {l.href.startsWith('http') ? '↗' : '→'}
+                </a>
+              ) : (
+                <span class="cs-link-note">{l.label}</span>
+              )
             ))}
           </div>
         )}
@@ -196,7 +200,8 @@ btns.forEach(btn => {
 }
 .cs-meta-item > span:last-child { font-size: 0.875rem; color: var(--text); }
 .cs-stack { font-family: var(--font-mono); font-size: 0.8rem !important; }
-.cs-links { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.cs-links { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.cs-link-note { font-size: 0.85rem; color: var(--text-dim); font-style: italic; }
 
 .cs-body { padding-top: var(--space-12); padding-bottom: var(--space-24); }
 

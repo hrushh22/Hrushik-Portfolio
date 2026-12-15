@@ -10,7 +10,7 @@ const metricSchema = z.object({
 
 const linkSchema = z.object({
   label: z.string(),
-  href: z.string(),
+  href: z.string().optional(),
 });
 
 const projects = defineCollection({

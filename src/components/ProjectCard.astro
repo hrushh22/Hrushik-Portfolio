@@ -8,7 +8,7 @@ interface Props {
   metric?: string;
   metricLabel?: string;
   tags: string[];
-  links?: { label: string; href: string }[];
+  links?: { label: string; href?: string }[];
   featured?: boolean;
   award?: string;
 }
@@ -41,7 +41,9 @@ const accentColor = domainVars[domain] || 'var(--accent)';
       </div>
       <div class="card-links">
         <a href={`${base}/projects/${slug}/`} class="btn btn--primary btn--sm">Case study →</a>
-        {links.map(l => <a href={l.href} class="btn btn--outline btn--sm" target="_blank" rel="noopener">{l.label} ↗</a>)}
+        {links.map(l => l.href
+          ? <a href={l.href} class="btn btn--outline btn--sm" target="_blank" rel="noopener">{l.label} ↗</a>
+          : <span class="card-link-note">{l.label}</span>)}
       </div>
     </div>
   </article>
@@ -58,13 +60,17 @@ const accentColor = domainVars[domain] || 'var(--accent)';
       <p class="compact-summary">{summary}</p>
       <div class="card-tags">
         {tags.slice(0, 4).map(t => <span class="tag">{t}</span>)}
-        {links.map(l => <a href={l.href} class="tag tag--link" target="_blank" rel="noopener">{l.label} ↗</a>)}
+        {links.map(l => l.href
+          ? <a href={l.href} class="tag tag--link" target="_blank" rel="noopener">{l.label} ↗</a>
+          : <span class="tag tag--note">{l.label}</span>)}
       </div>
     </div>
   </article>
 )}
 
 <style>
+.card-link-note { font-size: 0.85rem; color: var(--text-dim); font-style: italic; align-self: center; }
+.tag--note { font-style: italic; opacity: 0.75; }
 .project-card--featured {
   background: var(--surface);
   border: 1px solid var(--border);
