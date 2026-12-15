@@ -29,11 +29,11 @@ const experience = [
 const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
 
 const labs = [
-  { lab: 'STAR Lab', inst: 'San Diego State University', pi: 'Dr. Arash Jahangiri', href: 'https://ccee.sdsu.edu/people/arash-jahangiri' },
-  { lab: 'DICE Lab', inst: 'San Diego State University', pi: 'Dr. Reza Akhavian', href: 'https://dice.sdsu.edu/reza-akhavian/' },
-  { lab: 'MVP Lab', inst: 'San Diego State University', pi: 'Dr. Xiaobai Liu', href: 'https://cs.sdsu.edu/people/xiaobai-liu/' },
-  { lab: 'Wireless Research Lab', inst: 'San Diego State University', pi: 'Dr. Tharm Ratnarajah', href: 'https://electrical.sdsu.edu/people/tharm-ratnarajah' },
-  { lab: 'AI-NLP-ML Lab', inst: 'IIT Patna', pi: 'Dr. Sriparna Saha', href: 'https://www.iitp.ac.in/~sriparna/' },
+  { lab: 'STAR Lab', full: 'Smart Transportation Analytics Research', abbr: 'STAR', inst: 'San Diego State University', pi: 'Dr. Arash Jahangiri', href: 'https://ccee.sdsu.edu/people/arash-jahangiri' },
+  { lab: 'DiCE Lab', full: 'Data-informed Construction Engineering', abbr: 'DiCE', inst: 'San Diego State University', pi: 'Dr. Reza Akhavian', href: 'https://dice.sdsu.edu/reza-akhavian/' },
+  { lab: 'MVP Lab', full: 'Multimedia, Vision, and Perception', abbr: 'MVP', inst: 'San Diego State University', pi: 'Dr. Xiaobai Liu', href: 'https://cs.sdsu.edu/people/xiaobai-liu/' },
+  { lab: 'Wireless Research Lab', abbr: 'WRL', inst: 'San Diego State University', pi: 'Dr. Tharm Ratnarajah', href: 'https://electrical.sdsu.edu/people/tharm-ratnarajah' },
+  { lab: 'AI-NLP-ML Lab', abbr: 'AI', inst: 'IIT Patna', pi: 'Dr. Sriparna Saha', href: 'https://www.iitp.ac.in/~sriparna/' },
 ];
 
 const papers = [
@@ -204,8 +204,13 @@ const awards = [
       <div class="labs-grid">
         {labs.map(l => (
           <div class="lab-card">
-            <div class="lab-name">{l.lab}</div>
-            <div class="lab-inst">{l.inst}</div>
+            <div class="lab-top">
+              <span class="lab-badge" aria-hidden="true">{l.abbr}</span>
+              <div class="lab-heads">
+                <div class="lab-name">{l.full ?? l.lab}</div>
+                <div class="lab-inst">{l.full ? `${l.lab} · ${l.inst}` : l.inst}</div>
+              </div>
+            </div>
             <a class="lab-pi" href={l.href} target="_blank" rel="noopener">{l.pi} ↗</a>
           </div>
         ))}
@@ -334,9 +339,20 @@ const awards = [
 .hero-photo-wrap { width: 100%; }
 
 .labs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-4); }
-.lab-card { display: flex; flex-direction: column; gap: 4px; padding: var(--space-4); border: 1px solid var(--border); border-radius: 12px; background: var(--bg-alt); }
-.lab-name { font-size: 0.95rem; font-weight: 600; }
-.lab-inst { font-size: 0.75rem; color: var(--text-muted); }
+.lab-card { display: flex; flex-direction: column; gap: 4px; padding: var(--space-4); border: 1px solid var(--border); border-radius: 12px; background: var(--bg-alt); transition: border-color var(--dur) var(--ease); }
+.lab-card:hover { border-color: var(--accent); }
+.lab-top { display: flex; gap: var(--space-3); align-items: flex-start; }
+.lab-badge {
+  flex: 0 0 auto; display: grid; place-items: center;
+  min-width: 2.6rem; height: 2.6rem; padding: 0 .4rem;
+  border-radius: 8px; background: var(--accent-bg);
+  border: 1px solid var(--accent);
+  font-family: var(--font-mono); font-size: .62rem; font-weight: 700;
+  letter-spacing: .04em; color: var(--accent);
+}
+.lab-heads { min-width: 0; }
+.lab-name { font-size: 0.9rem; font-weight: 650; line-height: 1.3; }
+.lab-inst { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
 .lab-pi { margin-top: var(--space-2); font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); text-decoration: none; }
 .lab-pi:hover { text-decoration: underline; }
 
