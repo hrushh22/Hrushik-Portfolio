@@ -1,6 +1,6 @@
 ---
 slug: casetune
-title: "CaseTune — Grounded Legal Extraction"
+title: "CaseTune: Grounded Legal Extraction"
 domain: language
 eyebrow: "LLM Fine-tuning · Applied AI · Personal Project"
 summary: "Fine-tunes Qwen3 1.7B with SFT then GRPO so every extracted legal fact cites its source page. Grounded field F1 from 0.552 (untrained 4B baseline) to 0.860 on unseen case types, with a verifiable scorer validated against 65 human-labeled pairs."
@@ -33,7 +33,7 @@ built: "Post-trained Qwen3 1.7B and 4B with SFT (Supervised Fine-Tuning), then G
 changed: "Grounded F1 from 0.552 (untrained 4B, 3 examples) to 0.860 (1.7B SFT + GRPO) on 12 held-out cases. 99.7% of SFT outputs are valid JSON. Every source quote in case-source outputs is on the page it cites. Cost: $0.0007 per case at 2.56 req/s on a T4."
 takeaway: "The 1.7B model fine-tuned better than the 4B. SFT did most of the work. GRPO added +0.010, and the grounding reward made no measurable difference. The scorer, validated against human labels, is as reliable as an LLM judge at a fraction of the cost."
 nextSlug: "clearcase"
-nextTitle: "ClearCase — Case Digest Dashboard"
+nextTitle: "ClearCase: Case Digest Dashboard"
 ---
 
 <CitationFlow

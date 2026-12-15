@@ -17,13 +17,13 @@ const featured = featuredSlugs.map(s => allProjects.find(p => p.data.slug === s)
 const compact = compactSlugs.map(s => allProjects.find(p => p.data.slug === s)).filter(Boolean);
 
 const experience = [
-  { org: 'Qualcomm Technologies', title: 'AIML Engineering Intern', dates: 'May – Aug 2026', location: 'San Diego, CA', headline: '−42.69 dB NMSE at 8,448 params — ~18 dB over Parallel Hammerstein baseline', bullets: ['Engineered a PyTorch behavioral model of a GaAs RF power amplifier (AM-AM/AM-PM distortion, memory effects) with millisecond inference, checked against Keysight ADS reference data, replacing simulations that took minutes to hours.', 'Benchmarked four parameter-matched baselines (GRU, LSTM, 2D CNN, GMP) to select a dilated causal TCN achieving −42.69 dB NMSE at 8,448 parameters, ~18 dB better than Parallel Hammerstein.', 'Eliminated retraining with a shared backbone and per-condition linear heads, giving sub-second calibration and zero-shot generalization.'] },
-  { org: 'STAR Lab · SDSU Research Foundation', title: 'Computer Vision Project Lead', dates: 'Dec 2025 – present', location: 'San Diego, CA', headline: '10,000+ multimodal interactions tracked from FAA-certified drone video', bullets: ['Lead data collection and analysis for a campus traffic safety study using FAA TRUST-certified drone-captured video, applying YOLOv8 object detection and Deep SORT tracking.', 'Designed an end-to-end CV pipeline from data collection through CVAT AI annotation, model training and statistical analysis to identify near-miss events.', 'Manage terabyte-scale video datasets to extract behavioral insights, speed distributions and conflict frequencies.'] },
-  { org: 'DICE Lab · SDSU Research Foundation', title: 'Machine Learning Research Assistant', dates: 'Apr – Aug 2026', location: 'San Diego, CA', headline: 'ML pipeline for Caltrans-funded driver distraction study', bullets: ['Engineered automated multi-source data pipelines integrating statewide geospatial, traffic and roadway network data (Caltrans ArcGIS, HPMS, AADT, SWITRS).', 'Developed geometric feature engineering algorithms using Shapely and Pyproj to derive road curvature metrics across the California highway network.', 'Contributed to experimental design for a multimodal sensor study (eye-tracking, EEG, driving simulator).'] },
-  { org: 'MVP Lab · SDSU', title: 'Robotics Software Developer', dates: 'Aug 2025 – Jan 2026', location: 'San Diego, CA', headline: 'Autonomous pick-and-place for a 6-DOF arm in Gazebo simulation with ROS 2', bullets: ['Developed an autonomous pick-and-place system for a 6-DOF Lebai robotic arm using ROS 2 Humble and Gazebo.', 'Configured ros2_control hardware abstraction layer with JointTrajectoryController and ForwardCommandController.', 'Built a containerized robotics development environment with Docker.'] },
-  { org: 'IIT Patna — AI-NLP-ML Lab', title: 'NLP Research Intern', dates: 'Jan 2024 – Jul 2025', location: 'Remote', headline: 'ROUGE-1 +19% on QMSum; RCMS published at ICDAR 2025 (Core A)', bullets: ['Built RCMS: a BERT-encoder/GPT-2-decoder summarizer with cross-attention ablations on two novel multimodal datasets (7,130 threads each, including Hinglish), gaining ~6% ROUGE; published at ICDAR 2025.', 'Raised ROUGE-1 +19% on QMSum by building a timeline knowledge graph (REBEL, Neo4j) over 1,800+ transcripts.', 'Isolated +21% accuracy gain from Chain-of-Thought prompting by benchmarking six LLMs; served open weights via vLLM and TensorRT-LLM.'] },
-  { org: 'Hum1AI', title: 'Machine Learning Engineer Intern', dates: 'Dec 2024 – May 2025', location: 'Remote', headline: 'Saved analysts 8+ hours/week; 99.5% uptime with K-S drift detection', bullets: ['Saved analysts 8+ hours/week by LoRA fine-tuning Mistral 7B on 5K domain documents for reliable dashboard function-calling, with a RAG layer grounding answers.', 'Sustained 99.5% uptime with a production MLOps pipeline (DVC, pytest, AWS Lambda, Kubernetes) whose K-S drift detection caught 20+ data-quality issues and triggered 12 automated retraining cycles.', 'Shipped a real-time 3D avatar (STT, LLM, lip-synced TTS) on NVIDIA A10G via AWS SageMaker; Nsight Systems profiling cut deployment time 40%.'] },
-  { org: 'Apps Magnet', title: 'AI/ML Engineer Intern', dates: 'Jul – Dec 2023', location: 'Remote', headline: 'Ad-processing latency −65% (2.3 s to 0.8 s) over 100K+ daily records', bullets: ['Cut ad-processing latency 65% (2.3 s to 0.8 s) over 100K+ daily records by parallelizing API calls and adding a Redis cache.', 'Lifted summary quality +25% ROUGE for 10K+ daily articles via sentence-transformers ranking and spaCy NER.'] },
+  { org: 'Qualcomm Technologies', title: 'AIML Engineering Intern', dates: 'May - Aug 2026', location: 'San Diego, CA', headline: '−42.69 dB NMSE at 8,448 params, ~18 dB over Parallel Hammerstein baseline', bullets: ['Engineered a PyTorch behavioral model of a GaAs RF power amplifier (AM-AM/AM-PM distortion, memory effects) with millisecond inference, checked against Keysight ADS reference data, replacing simulations that took minutes to hours.', 'Benchmarked four parameter-matched baselines (GRU, LSTM, 2D CNN, GMP) to select a dilated causal TCN achieving −42.69 dB NMSE at 8,448 parameters, ~18 dB better than Parallel Hammerstein.', 'Eliminated retraining with a shared backbone and per-condition linear heads, giving sub-second calibration and zero-shot generalization.'] },
+  { org: 'STAR Lab · SDSU Research Foundation', title: 'Computer Vision Project Lead', dates: 'Dec 2025 - present', location: 'San Diego, CA', headline: '10,000+ multimodal interactions tracked from FAA-certified drone video', bullets: ['Lead data collection and analysis for a campus traffic safety study using FAA TRUST-certified drone-captured video, applying YOLOv8 object detection and Deep SORT tracking.', 'Designed an end-to-end CV pipeline from data collection through CVAT AI annotation, model training and statistical analysis to identify near-miss events.', 'Manage terabyte-scale video datasets to extract behavioral insights, speed distributions and conflict frequencies.'] },
+  { org: 'DICE Lab · SDSU Research Foundation', title: 'Machine Learning Research Assistant', dates: 'Apr - Aug 2026', location: 'San Diego, CA', headline: 'ML pipeline for Caltrans-funded driver distraction study', bullets: ['Engineered automated multi-source data pipelines integrating statewide geospatial, traffic and roadway network data (Caltrans ArcGIS, HPMS, AADT, SWITRS).', 'Developed geometric feature engineering algorithms using Shapely and Pyproj to derive road curvature metrics across the California highway network.', 'Contributed to experimental design for a multimodal sensor study (eye-tracking, EEG, driving simulator).'] },
+  { org: 'MVP Lab · SDSU', title: 'Robotics Software Developer', dates: 'Aug 2025 - Jan 2026', location: 'San Diego, CA', headline: 'Autonomous pick-and-place for a 6-DOF arm in Gazebo simulation with ROS 2', bullets: ['Developed an autonomous pick-and-place system for a 6-DOF Lebai robotic arm using ROS 2 Humble and Gazebo.', 'Configured ros2_control hardware abstraction layer with JointTrajectoryController and ForwardCommandController.', 'Built a containerized robotics development environment with Docker.'] },
+  { org: 'IIT Patna · AI-NLP-ML Lab', title: 'NLP Research Intern', dates: 'Jan 2024 - Jul 2025', location: 'Remote', headline: 'ROUGE-1 +19% on QMSum; RCMS published at ICDAR 2025 (Core A)', bullets: ['Built RCMS: a BERT-encoder/GPT-2-decoder summarizer with cross-attention ablations on two novel multimodal datasets (7,130 threads each, including Hinglish), gaining ~6% ROUGE; published at ICDAR 2025.', 'Raised ROUGE-1 +19% on QMSum by building a timeline knowledge graph (REBEL, Neo4j) over 1,800+ transcripts.', 'Isolated +21% accuracy gain from Chain-of-Thought prompting by benchmarking six LLMs; served open weights via vLLM and TensorRT-LLM.'] },
+  { org: 'Hum1AI', title: 'Machine Learning Engineer Intern', dates: 'Dec 2024 - May 2025', location: 'Remote', headline: 'Saved analysts 8+ hours/week; 99.5% uptime with K-S drift detection', bullets: ['Saved analysts 8+ hours/week by LoRA fine-tuning Mistral 7B on 5K domain documents for reliable dashboard function-calling, with a RAG layer grounding answers.', 'Sustained 99.5% uptime with a production MLOps pipeline (DVC, pytest, AWS Lambda, Kubernetes) whose K-S drift detection caught 20+ data-quality issues and triggered 12 automated retraining cycles.', 'Shipped a real-time 3D avatar (STT, LLM, lip-synced TTS) on NVIDIA A10G via AWS SageMaker; Nsight Systems profiling cut deployment time 40%.'] },
+  { org: 'Apps Magnet', title: 'AI/ML Engineer Intern', dates: 'Jul - Dec 2023', location: 'Remote', headline: 'Ad-processing latency −65% (2.3 s to 0.8 s) over 100K+ daily records', bullets: ['Cut ad-processing latency 65% (2.3 s to 0.8 s) over 100K+ daily records by parallelizing API calls and adding a Redis cache.', 'Lifted summary quality +25% ROUGE for 10K+ daily articles via sentence-transformers ranking and spaCy NER.'] },
 ];
 
 const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
@@ -52,7 +52,7 @@ const awards = [
   { icon: '🚀', title: "Local People's Choice · NASA SpaceApps", year: 'Oct 2023', note: 'Thane' },
 ];
 ---
-<Base title="Hrushik Mehta — ML Engineer & Researcher">
+<Base title="Hrushik Mehta · ML Engineer & Researcher">
 
   <!-- HERO -->
   <section id="hero" class="hero section">
@@ -106,8 +106,8 @@ const awards = [
           <h3>Train models with a hard target</h3>
           <p>Neural RF behavioral models checked against ADS waveforms. CV pipelines evaluated on annotated field data. LLMs fine-tuned with verifiable rewards. If there is no ground truth, I build one before training starts.</p>
           <div class="pillar-proofs">
-            <a href={`${base}/projects/qualcomm-rf-model/`}>Qualcomm TCN — −42.69 dB NMSE</a>
-            <a href={`${base}/projects/casetune/`}>CaseTune — 0.860 grounded F1</a>
+            <a href={`${base}/projects/qualcomm-rf-model/`}>Qualcomm TCN · −42.69 dB NMSE</a>
+            <a href={`${base}/projects/casetune/`}>CaseTune · 0.860 grounded F1</a>
           </div>
         </div>
         <div class="pillar">
@@ -115,8 +115,8 @@ const awards = [
           <h3>Build retrieval-to-serving pipelines</h3>
           <p>Two-tower retrieval + FAISS HNSW + DCN-v2 ranker. ONNX Runtime Web for in-browser inference. vLLM throughput benchmarking. FastAPI services, Docker, AWS, a robot arm on a bench.</p>
           <div class="pillar-proofs">
-            <a href={`${base}/projects/nextplay/`}>nextplay — ONNX in-browser, FAISS 1.6M items</a>
-            <a href={`${base}/projects/clearcase/`}>ClearCase — MCP server, Ed25519 signed links</a>
+            <a href={`${base}/projects/nextplay/`}>nextplay · ONNX in-browser, FAISS 1.6M items</a>
+            <a href={`${base}/projects/clearcase/`}>ClearCase · MCP server, Ed25519 signed links</a>
           </div>
         </div>
         <div class="pillar">
@@ -124,8 +124,8 @@ const awards = [
           <h3>Evaluate in a way that holds</h3>
           <p>Pre-registered three-window protocols. Locked holdout A/B replay. Bootstrap confidence intervals. Verifiable rewards with human-validated scorers. Ablations that isolate what actually worked.</p>
           <div class="pillar-proofs">
-            <a href={`${base}/projects/nextplay/`}>nextplay — SRM check, CUPED, 3 tests agree</a>
-            <a href={`${base}/projects/casetune/`}>CaseTune — scorer validated on 65 human pairs</a>
+            <a href={`${base}/projects/nextplay/`}>nextplay · SRM check, CUPED, 3 tests agree</a>
+            <a href={`${base}/projects/casetune/`}>CaseTune · scorer validated on 65 human pairs</a>
           </div>
         </div>
       </div>
@@ -137,9 +137,9 @@ const awards = [
     <div class="container now-inner">
       <div class="section-label" style="margin-bottom:0;min-width:3rem">Now</div>
       <div class="now-items">
-        <div class="now-item"><span class="now-dot"></span>Computer Vision Project Lead, STAR Lab — tracking multimodal road-user interactions from FAA-certified drone video</div>
-        <div class="now-item"><span class="now-dot"></span>Graduate Teaching Assistant, CS559 Machine Learning — SDSU, 60+ graduate students</div>
-        <div class="now-item"><span class="now-dot"></span>MS Big Data Analytics at SDSU, graduating Spring 2027 — open to full-time roles in ML engineering and applied AI</div>
+        <div class="now-item"><span class="now-dot"></span>Computer Vision Project Lead, STAR Lab, tracking multimodal road-user interactions from FAA-certified drone video</div>
+        <div class="now-item"><span class="now-dot"></span>Graduate Teaching Assistant, CS559 Machine Learning at SDSU, 60+ graduate students</div>
+        <div class="now-item"><span class="now-dot"></span>MS Big Data Analytics at SDSU, graduating Spring 2027, open to full-time roles in ML engineering and applied AI</div>
       </div>
     </div>
   </div>
@@ -256,25 +256,25 @@ const awards = [
         <div class="teach-item">
           <span class="teach-org">SDSU</span>
           <span class="teach-role">Graduate TA · CS559: Machine Learning</span>
-          <span class="teach-dates">Aug 2026 – present</span>
+          <span class="teach-dates">Aug 2026 - present</span>
           <span class="teach-note">60+ graduate students; supervised/unsupervised learning, model evaluation, neural networks</span>
         </div>
         <div class="teach-item">
           <span class="teach-org">SDSU</span>
           <span class="teach-role">Graduate TA · CS210: Data Structures &amp; Algorithms</span>
-          <span class="teach-dates">Aug – Jan 2026</span>
+          <span class="teach-dates">Aug - Jan 2026</span>
           <span class="teach-note">50+ students; trees, graphs, dynamic programming, Big-O in Python</span>
         </div>
         <div class="teach-item">
           <span class="teach-org">SDSU</span>
           <span class="teach-role">Graduate TA · CS653: Data Mining</span>
-          <span class="teach-dates">Aug – Dec 2025</span>
+          <span class="teach-dates">Aug - Dec 2025</span>
           <span class="teach-note">60+ graduate students; K-means, random forests, neural network capstone projects</span>
         </div>
         <div class="teach-item">
           <span class="teach-org">IIT Patna</span>
           <span class="teach-role">Research Mentor</span>
-          <span class="teach-dates">2024 – 2025</span>
+          <span class="teach-dates">2024 - 2025</span>
           <span class="teach-note">Mentored undergraduate researchers in NLP and multimodal AI</span>
         </div>
       </div>
@@ -289,12 +289,12 @@ const awards = [
         <div class="edu-item">
           <div class="edu-degree">Master of Science, Big Data Analytics</div>
           <div class="edu-school">San Diego State University · San Diego, CA</div>
-          <div class="edu-meta">Aug 2025 – May 2027 (Expected) · Advisor: Dr. Ming-Hsiang Tsou</div>
+          <div class="edu-meta">Aug 2025 - May 2027 (Expected) · Advisor: Dr. Ming-Hsiang Tsou</div>
         </div>
         <div class="edu-item">
           <div class="edu-degree">B.Tech, Artificial Intelligence &amp; Data Science</div>
           <div class="edu-school">University of Mumbai · Mumbai, India</div>
-          <div class="edu-meta">Dec 2021 – May 2025 · Minors: IoT &amp; Industry 4.0 · Advisor: Dr. Pratik Kanani</div>
+          <div class="edu-meta">Dec 2021 - May 2025 · Minors: IoT &amp; Industry 4.0 · Advisor: Dr. Pratik Kanani</div>
         </div>
       </div>
     </div>

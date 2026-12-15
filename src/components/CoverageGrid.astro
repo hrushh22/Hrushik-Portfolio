@@ -23,7 +23,7 @@ const total = rows.length * cols.length;
           <span
             class="cov-cell"
             style={`--d:${(ri * cols.length + ci) * 22}ms`}
-            title={`${r} × ${c} — valid`}
+            title={`${r} × ${c}: valid`}
           ></span>
         ))}
       </div>
@@ -31,7 +31,7 @@ const total = rows.length * cols.length;
   </div>
   <div class="cov-legend">
     <span class="cov-swatch"></span>
-    <span><strong>{total}</strong> / {total} — {legend}</span>
+    <span><strong>{total}</strong> / {total} {legend}</span>
   </div>
   {note && <p class="cov-note">{note}</p>}
 </figure>

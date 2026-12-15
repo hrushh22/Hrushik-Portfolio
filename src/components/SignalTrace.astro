@@ -1,13 +1,13 @@
 ---
-/* Live oscilloscope. Schematic only — not measured data. */
+/* Live oscilloscope. Schematic only, not measured data. */
 interface Props {
   leftLabel?: string;
   rightLabel?: string;
   caption?: string;
 }
 const {
-  leftLabel = 'Amplifier output — compressed',
-  rightLabel = 'TCN prediction — linearized',
+  leftLabel = 'Amplifier output, compressed',
+  rightLabel = 'TCN prediction, linearized',
   caption = 'What the model learns',
 } = Astro.props;
 
@@ -122,7 +122,7 @@ const scopes = [
 .scope svg { display: block; width: 100%; height: auto; }
 .grid line { stroke: #1A2430; stroke-width: 0.3; }
 
-/* continuous scroll — the trace never stops */
+/* continuous scroll, the trace never stops */
 .scroller { animation: scope-scroll 7s linear infinite; }
 @keyframes scope-scroll { from { transform: translateX(0) } to { transform: translateX(-110px) } }
 

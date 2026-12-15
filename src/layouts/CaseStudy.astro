@@ -37,7 +37,7 @@ const {
 
 const base = import.meta.env.BASE_URL;
 ---
-<Base title={`${title} — Hrushik Mehta`} description={summary} domain={domain}>
+<Base title={`${title} · Hrushik Mehta`} description={summary} domain={domain}>
   <div class="cs-page domain-bg-pattern">
     <!-- Hero header -->
     <header class="cs-header">
@@ -101,7 +101,7 @@ const base = import.meta.env.BASE_URL;
       <!-- Brief (auto-generated from first section of slot) -->
       <div class="cs-brief" data-reading-mode="brief" hidden>
         <p class="brief-intro">{summary}</p>
-        <p class="brief-results">Key result: {metrics[0]?.value} — {metrics[0]?.label}.</p>
+        <p class="brief-results">Key result: {metrics[0]?.value}, {metrics[0]?.label}.</p>
         {takeaway && <blockquote class="brief-takeaway">{takeaway}</blockquote>}
         <p class="brief-cta"><button class="rm-btn" data-mode="full" style="display:inline-flex">Read the full story →</button></p>
       </div>

@@ -1,11 +1,11 @@
 ---
 slug: nextplay
-title: "nextplay — Two-Stage Recommender"
+title: "nextplay: Two-Stage Recommender"
 domain: systems
 eyebrow: "Applied ML · Recommender Systems · Personal Project"
 summary: "A two-stage recommender (two-tower retrieval + FAISS HNSW + DCN-v2 ranker) evaluated with a pre-registered three-window protocol and a locked holdout A/B replay over 26,700 users. +33% hit@10 over SASRec, p < 1e-8."
 role: "Solo project"
-timeline: "2025 – present"
+timeline: "2025 - present"
 stack: "PyTorch · FAISS · ONNX Runtime · DCN-v2 · SASRec · Amazon Reviews 2023"
 award: ""
 links:
@@ -29,7 +29,7 @@ built: "A two-stage pipeline: a two-tower encoder retrieves the top 200 candidat
 changed: "+33% hit@10 over SASRec in a one-shot locked holdout replay over 26,700 users. Three tests (Welch t-test, bootstrap, CUPED-adjusted Welch) agree, p < 1e-8. The holdout was opened exactly once."
 takeaway: "The pre-registration and locked holdout are more important than the architecture choice. If you can't distinguish signal from noise in your eval, the model improvement does not exist."
 nextSlug: "casetune"
-nextTitle: "CaseTune — Grounded Legal AI"
+nextTitle: "CaseTune: Grounded Legal AI"
 ---
 
 <FunnelStack
