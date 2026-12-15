@@ -1,0 +1,115 @@
+---
+interface Bar {
+  label: string;
+  value: number;
+  max?: number;
+  note?: string;
+  highlight?: boolean;
+}
+interface Props {
+  bars: Bar[];
+  unit?: string;
+  title?: string;
+  max?: number;
+  format?: 'number' | 'percent' | 'db';
+}
+const { bars, unit = '', title, max: propMax, format = 'number' } = Astro.props;
+const globalMax = propMax ?? Math.max(...bars.map(b => b.max ?? b.value));
+
+function fmt(v: number) {
+  if (format === 'percent') return `${(v * 100).toFixed(1)}%`;
+  if (format === 'db') return `${v.toFixed(1)} dB`;
+  return unit ? `${v}${unit}` : `${v}`;
+}
+---
+<figure class="barchart">
+  {title && <figcaption class="barchart-title">{title}</figcaption>}
+  <div class="barchart-rows">
+    {bars.map((bar, i) => {
+      const pct = ((bar.max ?? bar.value) / globalMax) * 100;
+      return (
+        <div class={`barchart-row${bar.highlight ? ' is-highlight' : ''}`}>
+          <div class="barchart-label">{bar.label}</div>
+          <div class="barchart-track">
+            <div
+              class="barchart-fill"
+              style={`--pct:${pct}%; --delay:${i * 80}ms`}
+              role="meter"
+              aria-valuenow={bar.value}
+              aria-valuemin={0}
+              aria-valuemax={globalMax}
+            ></div>
+          </div>
+          <div class="barchart-val">{fmt(bar.value)}{bar.note && <span class="barchart-note">{bar.note}</span>}</div>
+        </div>
+      );
+    })}
+  </div>
+</figure>
+
+<style>
+.barchart { margin: var(--space-8) 0; }
+.barchart-title {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: var(--space-4);
+}
+.barchart-rows { display: flex; flex-direction: column; gap: var(--space-3); }
+.barchart-row {
+  display: grid;
+  grid-template-columns: 11rem 1fr 7rem;
+  align-items: center;
+  gap: var(--space-3);
+}
+@media (max-width: 600px) {
+  .barchart-row { grid-template-columns: 1fr; gap: var(--space-1); }
+  .barchart-track { order: 2; }
+  .barchart-val { order: 3; font-size: 0.8rem; }
+}
+.barchart-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+  text-align: right;
+  padding-right: var(--space-2);
+}
+.is-highlight .barchart-label { color: var(--text); font-weight: 600; }
+.barchart-track {
+  background: var(--bg-alt);
+  border-radius: 3px;
+  height: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.barchart-fill {
+  height: 100%;
+  width: var(--pct);
+  background: var(--accent);
+  border-radius: 3px;
+  animation: bar-grow 0.7s var(--ease) var(--delay, 0ms) both;
+  transform-origin: left;
+}
+.is-highlight .barchart-fill { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.barchart-row:not(.is-highlight) .barchart-fill { opacity: 0.45; }
+@keyframes bar-grow {
+  from { width: 0; }
+  to   { width: var(--pct); }
+}
+.barchart-val {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text);
+  white-space: nowrap;
+}
+.is-highlight .barchart-val { color: var(--accent); font-weight: 700; }
+.barchart-note {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  margin-top: 2px;
+}
+</style>

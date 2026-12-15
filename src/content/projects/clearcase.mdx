@@ -84,6 +84,19 @@ Every number, date and sentence on screen opens the note, email, task or exact P
 
 ## 4. What changed between hackathon and production
 
+<BarChart
+  title="Accuracy before → after production hardening"
+  bars={[
+    { label: "Stage detection  (before)", value: 67 },
+    { label: "Stage detection  (after)",  value: 100, highlight: true },
+    { label: "Lien detection   (before)", value: 67 },
+    { label: "Lien detection   (after)",  value: 100, highlight: true },
+  ]}
+  unit="%"
+  max={100}
+/>
+
+
 The evaluation exposed concrete bugs: stage and lien classification rules had edge cases that only appeared on gold cases the original demo had not seen. Fixing them took stage accuracy from 67% to 100%. The OCR classifier bug (2.2% to 0.1% character error) was invisible without measuring against ground truth text.
 
 Retrieval improved by switching from word-overlap to semantic retrieval, answering 94% of paraphrased holdout questions while reducing context sent to the model from 34 items to 26.

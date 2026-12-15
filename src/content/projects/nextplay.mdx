@@ -70,6 +70,18 @@ All three tests give the same point estimate (+0.0138) and agree that two-stage 
 
 ## 4. Results
 
+<CompareBar
+  metric="NDCG@10 — Holdout window (locked one-shot replay, 26,700 users)"
+  before={0.0237}
+  after={0.0325}
+  beforeLabel="SASRec baseline"
+  afterLabel="Two-stage (ours)"
+  improvement="+37.1% NDCG@10 · Δhit@10 = +0.0138 · p = 1.8×10⁻⁹"
+  max={0.04}
+  format="number"
+/>
+
+
 Holdout window NDCG@10:
 
 | System | NDCG@10 | Coverage@10 |

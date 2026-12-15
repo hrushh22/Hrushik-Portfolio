@@ -62,6 +62,17 @@ Generalization was tested by evaluating the shared-backbone model on operating c
 
 ## 4. Results
 
+<BarChart
+  title="NMSE on held-out waveform — higher magnitude = better (all at 8,448 params)"
+  bars={[
+    { label: "Parallel Hammerstein", value: 24.7,  note: "−24.7 dB NMSE" },
+    { label: "TCN (ours)",           value: 42.69, highlight: true, note: "−42.69 dB NMSE · ~18 dB improvement" },
+  ]}
+  unit=" dB |NMSE|"
+  max={50}
+/>
+
+
 | Metric | TCN (8,448 params) | Parallel Hammerstein baseline |
 |---|---|---|
 | NMSE | **−42.69 dB** | ~−24.7 dB |

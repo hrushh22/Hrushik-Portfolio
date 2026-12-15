@@ -2,24 +2,24 @@
 interface Props {
   value: string;
   label: string;
-  measured: string;      // REQUIRED — build fails without this
+  measured: string;
   sub?: string;
 }
 
 const { value, label, measured, sub } = Astro.props;
 
 if (!measured) {
-  throw new Error(`MetricCard for "${label}" is missing the required 'measured' prop. Every metric must state how it was measured.`);
+  throw new Error(`MetricCard for "${label}" is missing the required 'measured' prop.`);
 }
 ---
-<div class="metric-card">
-  <div class="metric-value">{value}</div>
+<div class="metric-card" data-value={value}>
+  <div class="metric-value" aria-label={value}>{value}</div>
   <div class="metric-label">{label}</div>
   {sub && <div class="metric-sub">{sub}</div>}
-  <div class="metric-measured">
-    <span class="measured-label">how measured</span>
-    <span class="measured-text">{measured}</span>
-  </div>
+  <details class="metric-measured">
+    <summary class="measured-label">how measured</summary>
+    <p class="measured-text">{measured}</p>
+  </details>
 </div>
 
 <style>
@@ -31,6 +31,16 @@ if (!measured) {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease), box-shadow 0.3s;
+}
+.metric-card.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.metric-card:hover {
+  box-shadow: 0 0 0 1px var(--metric-accent), 0 4px 24px rgba(0,0,0,0.3);
 }
 .metric-value {
   font-family: var(--font-mono);
@@ -54,9 +64,6 @@ if (!measured) {
   margin-top: auto;
   padding-top: var(--space-4);
   border-top: 1px solid rgba(255,255,255,0.08);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
 }
 .measured-label {
   font-family: var(--font-mono);
@@ -64,10 +71,30 @@ if (!measured) {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--metric-muted);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
 }
+.measured-label::-webkit-details-marker { display: none; }
+.measured-label::after { content: ' ↓'; }
+details[open] .measured-label::after { content: ' ↑'; }
 .measured-text {
   font-size: 0.75rem;
   color: var(--metric-muted);
-  line-height: 1.4;
+  line-height: 1.5;
+  margin-top: var(--space-2);
 }
 </style>
+
+<script>
+const cards = document.querySelectorAll('.metric-card');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('is-visible'), i * 80);
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.15 });
+cards.forEach(c => io.observe(c));
+</script>

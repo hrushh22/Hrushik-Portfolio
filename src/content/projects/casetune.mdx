@@ -85,6 +85,18 @@ An extension of [ClearCase](https://github.com/hrushh22/ClearCase), which uses t
 
 ## 4. Results
 
+<BarChart
+  title="Grounded F1 — full unseen-template test set"
+  bars={[
+    { label: "Qwen3-4B (untrained)", value: 0.547 },
+    { label: "Qwen3-1.7B  SFT only", value: 0.837 },
+    { label: "Qwen3-1.7B  SFT + GRPO", value: 0.847, highlight: true, note: "our result" },
+  ]}
+  max={1.0}
+  format="number"
+/>
+
+
 **Honest findings -- these matter:**
 
 - **SFT did most of the work.** GRPO added +0.010 (0.847 vs 0.837 on the full test set). That is real but small.

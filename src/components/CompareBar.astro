@@ -1,0 +1,70 @@
+---
+interface Props {
+  before: number;
+  after: number;
+  beforeLabel?: string;
+  afterLabel?: string;
+  metric: string;
+  unit?: string;
+  max?: number;
+  format?: 'number' | 'percent' | 'db';
+  improvement?: string;
+}
+const {
+  before, after, beforeLabel = 'Baseline', afterLabel = 'Ours',
+  metric, unit = '', max: propMax, format = 'number', improvement,
+} = Astro.props;
+const max = propMax ?? after * 1.15;
+
+function fmt(v: number) {
+  if (format === 'percent') return `${(v * 100).toFixed(1)}%`;
+  if (format === 'db') return `${v > 0 ? '+' : ''}${v.toFixed(2)} dB`;
+  return unit ? `${v}${unit}` : String(v);
+}
+const bPct = (before / max) * 100;
+const aPct = (after / max) * 100;
+---
+<figure class="compare">
+  <figcaption class="compare-metric">{metric}</figcaption>
+  <div class="compare-rows">
+    <div class="compare-row">
+      <span class="compare-name muted">{beforeLabel}</span>
+      <div class="compare-track">
+        <div class="compare-fill before" style={`--pct:${bPct}%`}></div>
+      </div>
+      <span class="compare-val muted">{fmt(before)}</span>
+    </div>
+    <div class="compare-row is-after">
+      <span class="compare-name">{afterLabel}</span>
+      <div class="compare-track">
+        <div class="compare-fill after" style={`--pct:${aPct}%`}></div>
+      </div>
+      <span class="compare-val accent">{fmt(after)}</span>
+    </div>
+  </div>
+  {improvement && <div class="compare-delta">↑ {improvement}</div>}
+</figure>
+
+<style>
+.compare { margin: var(--space-6) 0; padding: var(--space-6); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.compare-metric {
+  font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: var(--space-4);
+}
+.compare-rows { display: flex; flex-direction: column; gap: var(--space-3); }
+.compare-row { display: grid; grid-template-columns: 7rem 1fr 5.5rem; align-items: center; gap: var(--space-3); }
+.compare-name { font-size: 0.82rem; color: var(--text-muted); text-align: right; }
+.is-after .compare-name { color: var(--text); font-weight: 600; }
+.compare-track { height: 12px; background: var(--bg-alt); border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
+.compare-fill { height: 100%; border-radius: 4px; animation: bar-grow 0.75s var(--ease) both; transform-origin: left; }
+.compare-fill.before { width: var(--pct); background: var(--border); animation-delay: 0ms; }
+.compare-fill.after  { width: var(--pct); background: var(--accent); box-shadow: 0 0 10px var(--accent); animation-delay: 120ms; }
+@keyframes bar-grow { from { width: 0 } to { width: var(--pct) } }
+.compare-val { font-family: var(--font-mono); font-size: 0.85rem; }
+.compare-val.muted { color: var(--text-muted); }
+.compare-val.accent { color: var(--accent); font-weight: 700; }
+.compare-delta {
+  margin-top: var(--space-4); font-family: var(--font-mono); font-size: 0.8rem;
+  color: var(--accent); font-weight: 600;
+}
+</style>
