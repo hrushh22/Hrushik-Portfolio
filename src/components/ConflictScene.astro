@@ -1,0 +1,129 @@
+---
+/* Aerial conflict analysis: road users crossing a shared point, and the
+   post-encroachment time between them. Schematic, not measured data. */
+interface Props { caption?: string; note?: string; }
+const {
+  caption = 'Measuring a near miss',
+  note = 'Schematic illustration of the PET conflict metric. Figures are illustrative, not measured results.',
+} = Astro.props;
+
+const classes = [
+  { k: 'veh',   name: 'vehicle',    c: '#38BDF8' },
+  { k: 'ped',   name: 'pedestrian', c: '#F472B6' },
+  { k: 'bike',  name: 'cyclist',    c: '#84CC16' },
+  { k: 'scoot', name: 'scooter',    c: '#FBBF24' },
+  { k: 'board', name: 'skateboard', c: '#A78BFA' },
+];
+
+// Each mover: route path, class, label, speed tag, timing.
+const movers = [
+  { k: 'veh',   lbl: 'vehicle',    spd: '31 mph', d: 'M-14,62 L214,62',    dur: 7,   delay: 0 },
+  { k: 'scoot', lbl: 'scooter',    spd: '12 mph', d: 'M96,-12 L96,132',    dur: 6.2, delay: 2.4 },
+  { k: 'bike',  lbl: 'cyclist',    spd: '14 mph', d: 'M214,76 L-14,76',    dur: 8,   delay: 1.1 },
+  { k: 'ped',   lbl: 'pedestrian', spd: '3 mph',  d: 'M128,-10 L128,130',  dur: 11,  delay: 0.6 },
+  { k: 'board', lbl: 'skateboard', spd: '9 mph',  d: 'M-12,88 L214,88',    dur: 9.5, delay: 3.2 },
+];
+const colorOf = (k: string) => classes.find(c => c.k === k)?.c ?? '#94A3B8';
+---
+<figure class="cs2">
+  <figcaption class="cs2-cap">{caption}</figcaption>
+
+  <p class="cs2-lede">
+    Two road users do not have to touch to be a near miss. <strong>Post-encroachment time</strong> is
+    the gap between one of them clearing a shared point and the next one reaching it. A small
+    gap means they were close to occupying the same space at the same moment.
+  </p>
+
+  <div class="cs2-stage">
+    <span class="cs2-hud cs2-hud--l">AERIAL · TRACKED</span>
+    <span class="cs2-hud cs2-hud--r"><i></i>PET WATCH</span>
+
+    <svg viewBox="0 0 200 120" role="img" aria-label="Schematic aerial intersection showing tracked road users and a conflict point">
+      <rect width="200" height="120" fill="#0B120E"/>
+      <g class="cs2-road">
+        <rect x="0" y="52" width="200" height="44"/>
+        <rect x="84" y="0" width="30" height="120"/>
+      </g>
+      <g class="cs2-lane">
+        {[6,22,38,54,150,166,182].map(x => <line x1={x} y1="70" x2={x+9} y2="70"/>)}
+      </g>
+      <g class="cs2-walk">
+        {[0,1,2,3,4].map(i => <rect x={86+i*6} y="40" width="3.4" height="10"/>)}
+      </g>
+
+      <!-- shared conflict point -->
+      <g class="cs2-cp" transform="translate(96,62)">
+        <circle class="cs2-cp-halo" r="11"/>
+        <circle class="cs2-cp-dot" r="2.6"/>
+        <text y="-15">conflict point</text>
+      </g>
+
+      <!-- tracked road users -->
+      {movers.map(m => (
+        <g class="cs2-mv" style={`--dur:${m.dur}s; --dl:${-m.delay}s; --c:${colorOf(m.k)}; offset-path:path("${m.d}")`}>
+          <rect class="cs2-bx" x="-7" y="-5" width="14" height="10" rx="1.5"/>
+          <text class="cs2-tag" y="-8">{m.lbl}</text>
+          <text class="cs2-spd" y="13">{m.spd}</text>
+        </g>
+      ))}
+
+      <line class="cs2-scan" x1="0" y1="0" x2="200" y2="0"/>
+    </svg>
+
+    <div class="cs2-readout">
+      <div class="cs2-row"><span class="cs2-k">pair</span><span class="cs2-v">scooter &rarr; vehicle</span></div>
+      <div class="cs2-row"><span class="cs2-k">PET</span><span class="cs2-v cs2-warn">1.4 s</span></div>
+      <div class="cs2-row"><span class="cs2-k">flag</span><span class="cs2-v cs2-warn">near miss</span></div>
+    </div>
+  </div>
+
+  <div class="cs2-legend">
+    {classes.map(c => <span class="cs2-key"><i style={`background:${c.c}`}></i>{c.name}</span>)}
+  </div>
+  <p class="cs2-note">{note}</p>
+</figure>
+
+<style>
+.cs2 { margin:var(--space-6) 0; }
+.cs2-cap { font-family:var(--font-mono); font-size:.65rem; letter-spacing:.1em; text-transform:uppercase; color:var(--text-muted); margin-bottom:var(--space-3); }
+.cs2-lede { font-size:.84rem; line-height:1.6; color:var(--text-muted); max-width:62ch; margin:0 0 var(--space-4); }
+.cs2-lede strong { color:var(--text); }
+.cs2-stage { position:relative; max-width:640px; margin-inline:auto; border:1px solid #233026; border-radius:8px; overflow:hidden; background:#0B120E; box-shadow:inset 0 0 38px rgba(0,0,0,.55); }
+.cs2-stage svg { display:block; width:100%; height:auto; }
+.cs2-hud { position:absolute; top:.5rem; font-family:var(--font-mono); font-size:.54rem; letter-spacing:.12em; text-transform:uppercase; color:#5E7A66; z-index:2; }
+.cs2-hud--l { left:.7rem; }
+.cs2-hud--r { right:.7rem; display:flex; align-items:center; gap:4px; }
+.cs2-hud--r i { width:5px; height:5px; border-radius:50%; background:#FBBF24; animation:cs2-blip 1.5s ease-in-out infinite; }
+@keyframes cs2-blip { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+.cs2-road rect { fill:#16211A; }
+.cs2-lane line { stroke:#2C3B31; stroke-width:1.1; stroke-linecap:round; }
+.cs2-walk rect { fill:#2C3B31; }
+
+.cs2-cp-halo { fill:none; stroke:#FBBF24; stroke-width:.6; stroke-dasharray:2 2.5; animation:cs2-spin 9s linear infinite; transform-origin:center; }
+.cs2-cp-dot { fill:#FBBF24; animation:cs2-pulse 2s ease-in-out infinite; }
+.cs2-cp text { font-family:var(--font-mono); font-size:3.4px; fill:#FBBF24; text-anchor:middle; letter-spacing:.06em; }
+@keyframes cs2-spin { to { transform:rotate(360deg) } }
+@keyframes cs2-pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+.cs2-mv { animation:cs2-run var(--dur) linear infinite; animation-delay:var(--dl); offset-rotate:0deg; }
+@keyframes cs2-run { from{offset-distance:0%} to{offset-distance:100%} }
+.cs2-bx { fill:color-mix(in srgb, var(--c) 12%, transparent); stroke:var(--c); stroke-width:.7; }
+.cs2-tag { font-family:var(--font-mono); font-size:3.2px; fill:var(--c); text-anchor:middle; letter-spacing:.05em; }
+.cs2-spd { font-family:var(--font-mono); font-size:2.9px; fill:#93A79A; text-anchor:middle; }
+
+.cs2-scan { stroke:#84CC16; stroke-width:.4; opacity:.25; animation:cs2-scan 5s linear infinite; }
+@keyframes cs2-scan { from{transform:translateY(0)} to{transform:translateY(120px)} }
+
+.cs2-readout { position:absolute; left:.7rem; bottom:.6rem; background:rgba(5,10,7,.82); border:1px solid #243226; border-radius:5px; padding:.45rem .6rem; display:flex; flex-direction:column; gap:2px; backdrop-filter:blur(2px); }
+.cs2-row { display:flex; gap:.6rem; font-family:var(--font-mono); font-size:.55rem; }
+.cs2-k { color:#5E7A66; text-transform:uppercase; letter-spacing:.08em; min-width:2.1rem; }
+.cs2-v { color:#CBD5C4; }
+.cs2-warn { color:#FBBF24; font-weight:700; }
+
+.cs2-legend { display:flex; flex-wrap:wrap; gap:var(--space-3); margin-top:var(--space-3); justify-content:center; }
+.cs2-key { display:flex; align-items:center; gap:5px; font-family:var(--font-mono); font-size:.58rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; }
+.cs2-key i { width:8px; height:8px; border-radius:2px; }
+.cs2-note { margin-top:var(--space-3); font-size:.68rem; color:var(--text-muted); font-style:italic; text-align:center; }
+@media (prefers-reduced-motion:reduce){ .cs2 *{animation:none !important} }
+</style>
