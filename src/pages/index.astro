@@ -10,7 +10,7 @@ import { getCollection } from 'astro:content';
 const base = import.meta.env.BASE_URL;
 
 const featuredSlugs = ['qualcomm-rf-model', 'nextplay', 'casetune', 'clearcase'];
-const compactSlugs = ['star-lab', 'labmate', 'preppal', 'infercert-agent', 'scholarstack'];
+const compactSlugs = ['star-lab', 'food2recipe-vlm', 'labmate', 'preppal', 'infercert-agent', 'scholarstack'];
 
 const allProjects = await getCollection('projects');
 const featured = featuredSlugs.map(s => allProjects.find(p => p.data.slug === s)).filter(Boolean);
@@ -37,7 +37,6 @@ const labs = [
 ];
 
 const papers = [
-  { title: 'Evaluation of VLMs for Cross-Modal Culinary Tasks: Food Recognition and Recipe Generation', venue: '16th IEEE ICCCNT 2025, IIT Indore', venueShort: 'IEEE ICCCNT', year: 2025, badge: 'IEEE', href: '', authors: 'D. Panchal, N. Raichada, H. Mehta, R. Kumar, P. Kanani, D. Sankhe' },
   { title: 'From Conversations to Insights: A Multimodal Approach to Discussion Summarization', venue: 'ICDAR 2025, pp. 373-391', venueShort: 'ICDAR', year: 2025, badge: 'Core A', href: 'https://link.springer.com/chapter/10.1007/978-3-032-04312-2_31', authors: 'P.K. Singh, N. Kumar, H. Mehta, S. Saha' },
   { title: 'Zero-Knowledge Enhanced Adaptation Learning (ZEAL): A Framework for Verifiable Model Adaptation', venue: 'IEEE ICICCT 2025', venueShort: 'IEEE ICICCT', year: 2025, badge: 'IEEE', href: 'https://link.springer.com/chapter/10.1007/978-3-032-04614-7_21', authors: 'D. Panchal, H. Mehta, P. Shetty, P. Kanani, D. Sankhe, R. Kumar' },
   { title: 'Smart Bins, Smarter Cities: IoT-Driven Waste Collection with Real-Time Sensing and Methane Mapping', venue: 'Mathematical Modelling of Engineering Problems, Vol. 12(6)', venueShort: 'MMEP', year: 2025, badge: '', href: 'https://www.iieta.org/journals/mmep/paper/10.18280/mmep.120626', authors: 'H. Mehta et al.' },
@@ -87,7 +86,7 @@ const awards = [
   <!-- PROOF STRIP -->
   <div class="proof-strip">
     <div class="container proof-inner">
-      <div class="proof-stat"><span class="proof-num">6</span><span class="proof-label">Publications</span></div>
+      <div class="proof-stat"><span class="proof-num">5</span><span class="proof-label">Publications</span></div>
       <div class="proof-sep"></div>
       <div class="proof-stat"><span class="proof-num">5</span><span class="proof-label">Hackathon Awards</span></div>
       <div class="proof-sep"></div>

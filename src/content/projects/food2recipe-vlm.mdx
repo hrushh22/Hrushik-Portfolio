@@ -1,0 +1,127 @@
+---
+slug: food2recipe-vlm
+title: "Food2Recipe - VLM Benchmark"
+domain: vision
+eyebrow: "Vision-Language Models · Benchmark · IEEE ICCCNT 2025"
+summary: "A zero-shot benchmark of five vision-language models on food recognition and recipe generation across 13,582 annotated images, scored by both ROUGE-L and ten human experts. Published at IEEE ICCCNT 2025."
+role: "Co-author"
+timeline: "2025"
+stack: "LLaVA · LLaMA-3 · InstructBLIP · BLIP2 · PaLI-GEMMA · Python"
+award: ""
+links:
+  - { label: "GitHub", href: "https://github.com/hrushh22/food2recipe-vlm" }
+metrics:
+  - value: "0.468"
+    label: "Best ROUGE-L (LLaVA)"
+    measured: "ROUGE-L of generated recipes against paired reference recipes, zero-shot, over the 13,582-image dataset. Next best was LLaMA-3 at 0.352."
+    sub: "vs 0.352 LLaMA-3, 0.101 BLIP2"
+  - value: "4.3 / 5.0"
+    label: "Expert rating of the same model"
+    measured: "Mean score from 10 human experts on a 1 to 5 scale, across ingredient accuracy, instruction coherence, cultural relevance and recipe usability."
+    sub: "LLaVA, highest of the five"
+  - value: "13,582"
+    label: "Annotated images evaluated"
+    measured: "Food images with paired reference recipes. Every model saw the same inputs under the same zero-shot prompting protocol."
+  - value: "5"
+    label: "Models compared"
+    measured: "LLaVA, LLaMA-3, InstructBLIP, BLIP2 and PaLI-GEMMA, each evaluated zero-shot with no task-specific fine-tuning."
+problem: "Vision-language models are benchmarked on general captioning, which says little about whether they can read a photograph of a meal and produce a recipe somebody could actually cook. Recipe generation needs ingredient accuracy, correct step order and cultural grounding, and none of those are captured by a general caption score."
+built: "A zero-shot evaluation harness that puts five vision-language models through the same four-stage protocol on the same 13,582 images, scoring every output with ROUGE-L against paired reference recipes and with ten human experts across four quality dimensions."
+changed: "A ranked comparison where the automatic metric and the human panel agree: LLaVA leads on ROUGE-L at 0.468 and on expert rating at 4.3 out of 5. BLIP2 scored 0.101, showing the gap between models is far wider on this task than general caption benchmarks suggest."
+takeaway: "The automatic metric and the human panel picked the same winner, which is the useful result. ROUGE-L alone would not have been trustworthy on recipes, and running both is what makes the ranking credible."
+nextSlug: "star-lab"
+nextTitle: "STAR Lab - Drone Traffic Safety CV"
+---
+
+<ModelBench
+  caption="Five models, same images, same prompts"
+  autoLabel="ROUGE-L"
+  humanLabel="expert score (1-5)"
+  humanMax={5}
+  rows={[
+    { model: "LLaVA",        auto: 0.468, human: 4.3 },
+    { model: "LLaMA-3",      auto: 0.352 },
+    { model: "InstructBLIP", auto: 0.256 },
+    { model: "PaLI-GEMMA",   auto: 0.182 },
+    { model: "BLIP2",        auto: 0.101 },
+  ]}
+  note="Expert rating was collected for the leading model. ROUGE-L covers all five."
+/>
+
+A model that captions a photo well does not necessarily produce a recipe you
+could cook from. Getting the dish right is only the start: the ingredient list
+has to be complete, the steps have to be in a workable order, and the result has
+to make sense for the cuisine it came from. General caption benchmarks measure
+none of that.
+
+<ArchGraph
+  caption="Evaluation protocol"
+  note="Every model saw identical inputs and prompts. No model was fine-tuned for the task."
+  nodes={[
+    { id: "imgs", label: "Food images", kind: "data", sub: "13,582", col: 0, row: 0,
+      detail: "Food photographs with paired reference recipes. The pairing is what makes automatic scoring possible, since each generated recipe has a reference to be measured against." },
+    { id: "prompt", label: "Zero-shot prompt", kind: "tool", sub: "fixed", col: 1, row: 0,
+      detail: "One prompt definition applied identically to every model, so the comparison measures the models rather than per-model prompt tuning." },
+    { id: "vlms", label: "Five VLMs", kind: "model", sub: "no fine-tuning", col: 2, row: 0,
+      detail: "LLaVA, LLaMA-3, InstructBLIP, BLIP2 and PaLI-GEMMA each generate a dish identification, an ingredient list and step-by-step instructions from the image alone." },
+    { id: "rouge", label: "ROUGE-L", kind: "tool", sub: "automatic", col: 3, row: 0,
+      detail: "Scores each generated recipe against its reference. Cheap and repeatable, but it rewards overlapping wording rather than whether the recipe actually works." },
+    { id: "panel", label: "Expert panel", kind: "user", sub: "n=10", col: 3, row: 1,
+      detail: "Ten people rate ingredient accuracy, instruction coherence, cultural relevance and recipe usability on a 1 to 5 scale. This is the check on whether the automatic score means anything." },
+    { id: "rank", label: "Ranked result", kind: "out", sub: "both agree", col: 3, row: 2,
+      detail: "LLaVA leads on both measures. Agreement between an automatic metric and a human panel is what makes the ranking worth reporting." },
+  ]}
+  edges={[
+    { from: "imgs", to: "prompt" },
+    { from: "prompt", to: "vlms" },
+    { from: "vlms", to: "rouge" },
+    { from: "vlms", to: "panel" },
+    { from: "rouge", to: "rank" },
+    { from: "panel", to: "rank" },
+  ]}
+/>
+
+## The hard part
+
+ROUGE-L measures word overlap. A recipe can score well by reusing the reference's
+phrasing while listing the wrong ingredients, and it can score badly while being
+perfectly cookable in different words. Ranking five models on that number alone
+would not have been defensible.
+
+So the automatic score was never the only score. Ten experts rated the output on
+four dimensions chosen because they are the ways a recipe fails in practice:
+wrong ingredients, steps out of order, culturally wrong assumptions, and recipes
+nobody could follow. The point was not to replace ROUGE-L but to find out whether
+it was telling the truth on this task.
+
+It was, at least at the top. LLaVA led on both. That agreement is the actual
+finding, and it is what makes the ranking usable by somebody choosing a model.
+
+## Result
+
+**LLaVA scored 0.468 ROUGE-L and 4.3 out of 5 from the expert panel**, leading on
+both measures. The spread across models was wide: LLaMA-3 reached 0.352 and BLIP2
+only 0.101, a gap far larger than general captioning benchmarks would suggest for
+these models. The work was published at the 16th IEEE ICCCNT 2025 at IIT Indore.
+
+<details>
+<summary>Full methodology and honest limits</summary>
+
+**Protocol.** Four stages per model: prompt definition, image description,
+zero-shot response generation, then multi-model comparison. Identical inputs and
+prompts throughout, and no task-specific fine-tuning for any model.
+
+**Scoring.** ROUGE-L against paired reference recipes for all five models.
+Human expert rating on a 1 to 5 scale across ingredient accuracy, instruction
+coherence, cultural relevance and recipe usability.
+
+**Limits.** The expert panel is ten people, which is enough to sanity-check a
+clear winner but not to separate models that score close together. Inter-rater
+agreement is not reported. Zero-shot results also say nothing about how these
+models would rank after fine-tuning, which is the setup most production systems
+would actually use. The dataset's cuisine coverage bounds how far the cultural
+relevance scores generalise.
+
+**Credit.** Joint work with the co-authors listed on the IEEE ICCCNT 2025 paper.
+
+</details>
