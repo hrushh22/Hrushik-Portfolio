@@ -35,7 +35,7 @@ const {
   takeaway, nextSlug, nextTitle, award,
 } = Astro.props;
 
-const base = import.meta.env.BASE_URL;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <Base title={`${title} · Hrushik Mehta`} description={summary} domain={domain}>
   <div class="cs-page domain-bg-pattern">

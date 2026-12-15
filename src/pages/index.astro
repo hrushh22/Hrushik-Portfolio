@@ -7,7 +7,7 @@ import PhotoCarousel from '../components/PhotoCarousel.astro';
 import ToolTicker from '../components/ToolTicker.astro';
 import { getCollection } from 'astro:content';
 
-const base = import.meta.env.BASE_URL;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const featuredSlugs = ['qualcomm-rf-model', 'nextplay', 'casetune', 'clearcase'];
 const compactSlugs = ['star-lab', 'food2recipe-vlm', 'labmate', 'preppal', 'infercert-agent', 'scholarstack'];
