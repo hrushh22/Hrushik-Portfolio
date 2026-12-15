@@ -32,60 +32,83 @@ nextSlug: "nextplay"
 nextTitle: "nextplay — Two-Stage Recommender"
 ---
 
-## 1. What it is
-
-RF power amplifiers (PAs) distort signals in nonlinear ways that depend on their operating history, not just the current input. Traditional behavioral modeling captures this with hand-tuned physics equations. High-fidelity simulation in Keysight ADS (Advanced Design System) is accurate but slow: a single sweep of conditions could take minutes to hours, making design-iteration loops painful.
-
-The goal was a data-driven replacement: a neural model trained on ADS reference data that could run in milliseconds and generalize to operating conditions it had never seen.
-
-## 2. How it works
-
-The model is a **dilated causal Temporal Convolutional Network (TCN)**. Dilated causal convolutions expand the receptive field exponentially with depth without introducing future leakage, which matters for modeling memory-dependent nonlinear dynamics.
-
-The final architecture has a **shared backbone** that learns a general representation of the amplifier's behavior, with **per-condition linear heads** that specialize to a specific combination of supply voltage, signal bandwidth, input power, carrier frequency, and signal type. This design allows the model to generalize to unseen condition combinations by composing a shared embedding with a small, fast-to-fit head rather than retraining the full network.
-
-**Benchmarking:** Four parameter-matched baselines were evaluated on the same held-out ADS reference waveform:
-- Dilated Gated Recurrent Unit (GRU)
-- Vector-decomposed Long Short-Term Memory (LSTM)
-- 2D Convolutional network
-- Generalized Memory Polynomial (GMP), the classical physics-based baseline
-
-Each baseline was matched to the TCN's parameter count of 8,448. Evaluation metrics were NMSE (Normalized Mean Squared Error), ACLR (Adjacent Channel Leakage Ratio), and EVM (Error Vector Magnitude), standard RF characterization metrics.
-
-## 3. How I evaluated it
-
-The primary metric is **NMSE on a held-out ADS reference waveform**. No test data touched the model during training or hyperparameter selection.
-
-Generalization was tested by evaluating the shared-backbone model on operating conditions it had not been trained on, measuring whether it could interpolate across supply voltage, bandwidth and input power without a full retrain. Zero-shot calibration was timed: how long does it take to fit a new per-condition head from a single input file?
-
-> **Qualcomm clearance note:** Published numbers are from the live portfolio and are cleared for public disclosure. No internal circuit names, device identifiers, or raw ADS measurement traces are shown here. Any figure in this case study that shows waveform shapes or architecture diagrams is schematic and illustrative, not plotted from proprietary data.
-
-## 4. Results
-
-<BarChart
-  title="NMSE on held-out waveform — higher magnitude = better (all at 8,448 params)"
-  bars={[
-    { label: "Parallel Hammerstein", value: 24.7,  note: "−24.7 dB NMSE" },
-    { label: "TCN (ours)",           value: 42.69, highlight: true, note: "−42.69 dB NMSE · ~18 dB improvement" },
-  ]}
-  unit=" dB |NMSE|"
-  max={50}
+<SignalTrace
+  caption="What the model learns"
+  leftLabel="Amplifier output — compressed"
+  rightLabel="TCN prediction — linearized"
 />
 
+A power amplifier distorts the signal it amplifies. Push it hard and the peaks
+compress and harmonics appear. Predicting that distortion is what lets designers
+correct for it — and until now it meant a circuit simulation that ran for minutes
+to hours per operating condition.
 
-| Metric | TCN (8,448 params) | Parallel Hammerstein baseline |
-|---|---|---|
-| NMSE | **−42.69 dB** | ~−24.7 dB |
-| Improvement | **~18 dB** | — |
-| Inference latency | **< 1 ms** | minutes to hours (simulation) |
-| Calibration | **sub-second** | full retrain required |
+<SystemMap
+  caption="Architecture"
+  stages={[
+    {
+      label: "ADS reference data",
+      sub: "ground truth",
+      detail: "Keysight ADS circuit simulations provide input/output waveform pairs across supply voltage, bandwidth, input power, carrier frequency and signal type. This is the ground truth the network is trained and scored against.",
+    },
+    {
+      label: "Dilated TCN backbone",
+      sub: "shared",
+      detail: "A causal temporal convolutional network with exponentially dilated kernels. The dilation gives it a wide receptive field cheaply, which is what captures the amplifier's memory effects — the output depends not just on the current sample but on recent signal history.",
+    },
+    {
+      label: "Per-condition head",
+      sub: "linear",
+      detail: "One small linear head per operating condition sits on the shared backbone. This is the design decision that mattered most: a new condition needs only a new head fitted from a single calibration file, not a full retrain of the network.",
+    },
+    {
+      label: "Predicted waveform",
+      sub: "< 1 ms",
+      detail: "A single forward pass on CPU replaces the simulation. Scored by NMSE, plus ACLR and EVM — the standard RF characterization metrics — against a held-out ADS waveform the model never saw.",
+    },
+  ]}
+  note="General description only. No device parameters or proprietary data are shown."
+/>
 
-The TCN was the best-performing architecture across all three RF metrics (NMSE, ACLR, EVM) among the four parameter-matched baselines.
+## The hard part
 
-The shared-backbone design eliminated retraining for new conditions: fitting a new per-condition head from a single calibration file takes under a second.
+Getting low error on a waveform the model trained on is easy. Getting it to hold
+on **operating conditions it had never seen** is the actual problem, and a single
+monolithic network did not do it — accuracy collapsed off the training grid.
 
-## 5. What I'd do differently
+Splitting the model into a shared backbone plus per-condition linear heads fixed
+it. The backbone learns amplifier physics that transfer across conditions; the
+head absorbs what is specific to one. A new condition is then a sub-second fit
+from one calibration file instead of hours of retraining.
 
-The per-condition heads are linear, which is fast but may underfit complex operating regimes. A small nonlinear head (one hidden layer) would be worth testing at the cost of a few thousand additional parameters.
+The parameter budget was held at **8,448** and every baseline — GRU, LSTM, 2D CNN,
+and the classical Generalized Memory Polynomial — was matched to that same count,
+so the comparison measures the architecture rather than capacity.
 
-The current benchmark covers a fixed set of condition combinations. A more principled active-learning sweep would identify which conditions contribute the most to the backbone's representation, potentially reducing the amount of ADS simulation data needed to train a generalizable model.
+## Result
+
+**−42.69 dB NMSE** on the held-out waveform, about **18 dB** better than the
+Parallel Hammerstein baseline, and best of all five architectures across NMSE,
+ACLR and EVM. Inference runs in under a millisecond against simulations that took
+minutes to hours.
+
+<details>
+<summary>Full methodology and honest limits</summary>
+
+**Evaluation.** The primary metric is NMSE on a held-out ADS reference waveform.
+No test data touched the model during training or hyperparameter selection.
+Generalization was measured by scoring the shared-backbone model on operating
+conditions absent from training, and zero-shot calibration was timed end to end.
+
+**Baselines.** Four parameter-matched architectures: a dilated GRU, a
+vector-decomposed LSTM, a 2D convolutional network, and the Generalized Memory
+Polynomial as the classical physics-based reference.
+
+**What I would do differently.** The per-condition heads are linear, which is fast
+but likely underfits complex operating regimes; a single hidden layer is worth
+testing for a few thousand more parameters. The benchmark also covers a fixed set
+of condition combinations — an active-learning sweep would show which conditions
+actually carry the backbone's representation, and could cut how much simulation
+data is needed in the first place.
+
+</details>

@@ -14,13 +14,14 @@ interface Props {
 }
 const { slug, title, domain, summary, metric, metricLabel, tags, links = [], featured = false, award } = Astro.props;
 
-const domainColors: Record<string, string> = {
-  signal: '#22D3EE', vision: '#84CC16', language: '#B4532A', systems: '#6366F1',
+const domainVars: Record<string, string> = {
+  signal: 'var(--domain-signal)', vision: 'var(--domain-vision)',
+  language: 'var(--domain-language)', systems: 'var(--domain-systems)',
 };
-const accentColor = domainColors[domain] || '#0EA5E9';
+const accentColor = domainVars[domain] || 'var(--accent)';
 ---
 {featured ? (
-  <article class="project-card project-card--featured" data-domain={domain}>
+  <article class="project-card project-card--featured" data-pdomain={domain}>
     <div class="card-domain-bar" style={`background:${accentColor}`}></div>
     <div class="card-body">
       {award && <div class="card-award">{award}</div>}
@@ -45,7 +46,7 @@ const accentColor = domainColors[domain] || '#0EA5E9';
     </div>
   </article>
 ) : (
-  <article class="project-card project-card--compact" data-domain={domain}>
+  <article class="project-card project-card--compact" data-pdomain={domain}>
     <div class="compact-left">
       <div class="compact-dot" style={`background:${accentColor}`}></div>
     </div>

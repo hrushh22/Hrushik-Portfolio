@@ -3,6 +3,8 @@ import { getCollection, render } from 'astro:content';
 import CaseStudy from '../../layouts/CaseStudy.astro';
 import BarChart from '../../components/BarChart.astro';
 import CompareBar from '../../components/CompareBar.astro';
+import SystemMap from '../../components/SystemMap.astro';
+import SignalTrace from '../../components/SignalTrace.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -34,5 +36,5 @@ const d = project.data;
   nextTitle={d.nextTitle}
   award={d.award}
 >
-  <Content components={{ BarChart, CompareBar }} />
+  <Content components={{ BarChart, CompareBar, SystemMap, SignalTrace }} />
 </CaseStudy>

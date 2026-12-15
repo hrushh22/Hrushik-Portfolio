@@ -44,7 +44,7 @@ const domainLabels: Record<string, string> = {
       <div class="section-label" id="featured-label">Featured</div>
       <div class="featured-grid" id="featuredGrid">
         {featured.map(p => p && (
-          <div class="filter-card" data-domain={p.data.domain}>
+          <div class="filter-card" data-pdomain={p.data.domain}>
             <ProjectCard
               slug={p.data.slug}
               title={p.data.title}
@@ -66,7 +66,7 @@ const domainLabels: Record<string, string> = {
       <div class="section-label" id="more-label">More</div>
       <div id="compactList">
         {compact.map(p => p && (
-          <div class="filter-card" data-domain={p.data.domain}>
+          <div class="filter-card" data-pdomain={p.data.domain}>
             <ProjectCard
               slug={p.data.slug}
               title={p.data.title}
@@ -97,7 +97,7 @@ btns.forEach(btn => {
     const filter = btn.getAttribute('data-filter');
     btns.forEach(b => b.classList.toggle('is-active', b === btn));
     cards.forEach(card => {
-      const domain = card.getAttribute('data-domain');
+      const domain = card.getAttribute('data-pdomain');
       (card as HTMLElement).style.display = (filter === 'all' || domain === filter) ? '' : 'none';
     });
   });

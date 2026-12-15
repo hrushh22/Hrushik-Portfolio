@@ -16,11 +16,12 @@
   --accent-bg: #EFF6FF;
   --mono:      #1E293B;
 
-  /* Metric cards always dark */
-  --metric-bg:     #111827;
-  --metric-text:   #F9FAFB;
-  --metric-accent: #0EA5E9;
-  --metric-muted:  #9CA3AF;
+  /* Metric cards follow the theme */
+  --metric-bg:     #FFFFFF;
+  --metric-text:   #111827;
+  --metric-accent: #0369A1;
+  --metric-muted:  #6B7280;
+  --metric-border: #E5E7EB;
 
   /* Type */
   --font-sans: 'Inter', system-ui, sans-serif;
@@ -46,6 +47,7 @@
 /* ---- DOMAIN DEFAULTS (accent + domain bg when no explicit theme) ---- */
 /* Signal: RF, hardware — dark cyan/amber */
 [data-domain="signal"] {
+  --metric-border: #1E2832;
   --accent:    #22D3EE;
   --accent-2:  #F59E0B;
   --accent-bg: rgba(34,211,238,0.08);
@@ -63,6 +65,7 @@
 
 /* Vision: CV, drones — dark lime */
 [data-domain="vision"] {
+  --metric-border: #30363D;
   --accent:    #84CC16;
   --accent-2:  #A3E635;
   --accent-bg: rgba(132,204,22,0.08);
@@ -79,6 +82,7 @@
 
 /* Language: LLMs, legal — editorial light sienna */
 [data-domain="language"] {
+  --metric-border: #E8E0D8;
   --accent:    #B4532A;
   --accent-2:  #9A3412;
   --accent-bg: #FEF3EC;
@@ -95,6 +99,7 @@
 
 /* Systems: recsys, infrastructure — light indigo */
 [data-domain="systems"] {
+  --metric-border: #E4E4E7;
   --accent:    #6366F1;
   --accent-2:  #4F46E5;
   --accent-bg: #EEF2FF;
@@ -120,6 +125,10 @@
   --text:      #F1F5F9;
   --text-muted:#94A3B8;
   --mono:      #CBD5E1;
+  --metric-bg:     #0B1120;
+  --metric-text:   #F9FAFB;
+  --metric-muted:  #94A3B8;
+  --metric-border: #334155;
   color-scheme: dark;
 }
 
@@ -131,5 +140,24 @@
   --text:      #111827;
   --text-muted:#6B7280;
   --mono:      #1E293B;
+  --metric-bg:     #FFFFFF;
+  --metric-text:   #111827;
+  --metric-muted:  #6B7280;
+  --metric-border: #E5E7EB;
   color-scheme: light;
+}
+
+/* ---- DOMAIN SWATCHES (for cards on neutral light/dark pages) ----
+   Dark-background accents wash out on white, so each has a light variant. */
+:root {
+  --domain-signal:   #0E7490;
+  --domain-vision:   #4D7C0F;
+  --domain-language: #B4532A;
+  --domain-systems:  #4F46E5;
+}
+[data-theme="dark"] {
+  --domain-signal:   #22D3EE;
+  --domain-vision:   #84CC16;
+  --domain-language: #F97316;
+  --domain-systems:  #818CF8;
 }
