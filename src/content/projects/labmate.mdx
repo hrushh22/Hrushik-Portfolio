@@ -22,27 +22,56 @@ nextSlug: "preppal"
 nextTitle: "PrepPal — AI Interview Coach"
 ---
 
-## 1. What it is
+<SystemMap
+  caption="Four agents on a shared event bus"
+  stages={[
+    {
+      label: "Correlator",
+      sub: "physical + digital",
+      detail: "Matches physical sensor anomalies, such as temperature spikes, vibration or power fluctuations, to concurrent test and CI failures using a time window.",
+    },
+    {
+      label: "Classifier",
+      sub: "severity routing",
+      detail: "Routes each incident by severity and type, and triggers the matching response workflow.",
+    },
+    {
+      label: "Responder",
+      sub: "notify + actuate",
+      detail: "Sends mock Slack and email notifications, drives simulated LED and buzzer outputs, and creates follow-up tasks.",
+    },
+    {
+      label: "Recovery agent",
+      sub: "vector memory",
+      detail: "Stores resolved incidents with their root causes in a vector store, and retrieves similar past incidents when a new failure pattern appears.",
+    },
+  ]}
+  note="Fully simulated. No real hardware, Jira or Slack is involved."
+/>
 
-An autonomous incident commander for hardware labs. It correlates physical bench telemetry (temperature, humidity, motion) with digital test and CI failures, classifies incidents by severity, responds with notifications and physical actuation, and builds a self-learning recovery library.
+When a test fails in a hardware lab, the cause is often physical: a hot bench, a vibration, a power dip. But sensor data and CI results live in separate systems, so someone has to line them up by hand. LabMate does that correlation automatically and then acts on it.
 
-Built and demonstrated in a fully simulated environment: no real hardware, Jira, or Slack access required. One config flag switches to production.
+## The hard part
 
-## 2. How it works
+The core difficulty is joining two streams that do not share a clock or a vocabulary. A temperature spike and a failed test are only related if they land close enough in time, and many unrelated events also happen at once. The decision that made this tractable was a time-window correlator feeding a classifier, so every incident arrives with a severity and a type before anything acts on it.
 
-Four agents run on a shared event bus:
+The second decision was making the system learn. Resolved incidents are stored with their root causes in a vector store, and the recovery agent retrieves similar past incidents for new failures. The chat interface works the same way: an LLM answers root-cause questions, and every answer is grounded in retrieved historical incidents rather than free-form guessing.
 
-- **Correlator:** matches physical sensor anomalies (temperature spikes, vibration, power fluctuations) to concurrent test failures using time-window correlation
-- **Classifier:** routes incidents by severity and type, triggering appropriate response workflows
-- **Responder:** sends notifications (Slack/email mock), actuates physical outputs (LED and buzzer simulation), and creates follow-up tasks
-- **Recovery agent:** stores resolved incidents with their root causes in a vector store; retrieves similar past incidents for new failure patterns
+I built the whole thing simulation-first, with one config flag separating the simulated environment from production. That is also why the demo ran offline at the hackathon.
 
-An LLM-powered chat interface lets engineers query root cause, with every answer grounded in retrieved historical incidents.
+## Result
 
-## 3. Results
+LabMate won **Best Proposal** at the Qualcomm Snapdragon Multiverse Hackathon 2026. It ran end to end with zero hardware, reproducing the correlation and response workflows intended for production.
 
-Demonstrated zero-hardware operation at the hackathon. The simulation accurately reproduced the incident correlation and response workflows that would run in production.
+<details>
+<summary>Full methodology and honest limits</summary>
 
-## 4. What I'd do differently
+**This is a simulation.** Sensors, LED and buzzer outputs, and Slack and email are all mocked. Nothing here has been deployed in a real lab, and no accuracy figures exist for correlation quality. The award was for the proposal and demo, not for measured field performance.
 
-The correlation window is currently fixed. An adaptive window based on sensor type and historical correlation latency would reduce false positives from unrelated concurrent events.
+**What the demo shows.** The simulated environment reproduced the incident correlation and response workflows end to end, including the recovery library growing as incidents were resolved.
+
+**Known weakness.** The correlation window is fixed. Unrelated events that happen to be concurrent can be linked by mistake, which means false positives. An adaptive window based on sensor type and historical correlation latency is the obvious fix, and I have not built it.
+
+**What I would do differently.** Test against real bench telemetry, where noise and clock skew will be worse than in simulation, and measure correlation precision against labeled incidents.
+
+</details>

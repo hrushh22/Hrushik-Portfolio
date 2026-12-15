@@ -34,13 +34,13 @@ nextTitle: "nextplay — Two-Stage Recommender"
 
 <SignalTrace
   caption="What the model learns"
-  leftLabel="Amplifier output — compressed"
-  rightLabel="TCN prediction — linearized"
+  leftLabel="Amplifier output, compressed"
+  rightLabel="TCN prediction, linearized"
 />
 
 A power amplifier distorts the signal it amplifies. Push it hard and the peaks
 compress and harmonics appear. Predicting that distortion is what lets designers
-correct for it — and until now it meant a circuit simulation that ran for minutes
+correct for it, and until now it meant a circuit simulation that ran for minutes
 to hours per operating condition.
 
 <SystemMap
@@ -54,7 +54,7 @@ to hours per operating condition.
     {
       label: "Dilated TCN backbone",
       sub: "shared",
-      detail: "A causal temporal convolutional network with exponentially dilated kernels. The dilation gives it a wide receptive field cheaply, which is what captures the amplifier's memory effects — the output depends not just on the current sample but on recent signal history.",
+      detail: "A causal temporal convolutional network with exponentially dilated kernels. The dilation gives it a wide receptive field cheaply, which is what captures the amplifier's memory effects. The output depends not just on the current sample but on recent signal history.",
     },
     {
       label: "Per-condition head",
@@ -64,7 +64,7 @@ to hours per operating condition.
     {
       label: "Predicted waveform",
       sub: "< 1 ms",
-      detail: "A single forward pass on CPU replaces the simulation. Scored by NMSE, plus ACLR and EVM — the standard RF characterization metrics — against a held-out ADS waveform the model never saw.",
+      detail: "A single forward pass on CPU replaces the simulation. Scored by NMSE, plus ACLR and EVM, the standard RF characterization metrics, against a held-out ADS waveform the model never saw.",
     },
   ]}
   note="General description only. No device parameters or proprietary data are shown."
@@ -74,15 +74,15 @@ to hours per operating condition.
 
 Getting low error on a waveform the model trained on is easy. Getting it to hold
 on **operating conditions it had never seen** is the actual problem, and a single
-monolithic network did not do it — accuracy collapsed off the training grid.
+monolithic network did not do it. Accuracy collapsed off the training grid.
 
 Splitting the model into a shared backbone plus per-condition linear heads fixed
 it. The backbone learns amplifier physics that transfer across conditions; the
 head absorbs what is specific to one. A new condition is then a sub-second fit
 from one calibration file instead of hours of retraining.
 
-The parameter budget was held at **8,448** and every baseline — GRU, LSTM, 2D CNN,
-and the classical Generalized Memory Polynomial — was matched to that same count,
+The parameter budget was held at **8,448** and every baseline, GRU, LSTM, 2D CNN,
+and the classical Generalized Memory Polynomial, was matched to that same count,
 so the comparison measures the architecture rather than capacity.
 
 ## Result
@@ -107,7 +107,7 @@ Polynomial as the classical physics-based reference.
 **What I would do differently.** The per-condition heads are linear, which is fast
 but likely underfits complex operating regimes; a single hidden layer is worth
 testing for a few thousand more parameters. The benchmark also covers a fixed set
-of condition combinations — an active-learning sweep would show which conditions
+of condition combinations. An active-learning sweep would show which conditions
 actually carry the backbone's representation, and could cut how much simulation
 data is needed in the first place.
 

@@ -24,30 +24,63 @@ nextSlug: "labmate"
 nextTitle: "LabMate — Autonomous Incident Commander"
 ---
 
-## 1. What it is
+<DetectionFrame
+  caption="What the tracker sees"
+  note="Schematic of an aerial intersection. Boxes carry a persistent identity as road users move."
+/>
 
-A campus traffic safety study using drone-captured video to track multimodal road-user interactions: pedestrians, cyclists, vehicles and scooters. The goal is to identify near-miss events and safety patterns that can support data-driven decisions about shared-street design.
+Campus shared streets mix pedestrians, cyclists, scooters and cars, and nobody has baseline data on how close those encounters get. Without it, safety fixes cannot be targeted or measured. This study uses FAA-certified drone video to count and follow every road user, so near-misses become data instead of anecdotes.
 
-This is ongoing research at the STAR Lab (SDSU Research Foundation), where I lead the computer vision work.
+<SystemMap
+  caption="Pipeline"
+  stages={[
+    {
+      label: "Drone capture",
+      sub: "FAA TRUST",
+      detail: "Certified pilots record overhead video of campus shared streets. I am FAA TRUST certified for this work.",
+    },
+    {
+      label: "CVAT annotation",
+      sub: "AI-assisted",
+      detail: "Road-user classes and interactions are labeled across tens of thousands of frames, with the AI pre-labeling and people correcting.",
+    },
+    {
+      label: "YOLOv8 detection",
+      sub: "per frame",
+      detail: "Finds pedestrians, cyclists, scooters and vehicles in every frame.",
+    },
+    {
+      label: "Deep SORT tracking",
+      sub: "identity",
+      detail: "Links detections across frames into trajectories, so one person stays one person through the clip.",
+    },
+    {
+      label: "Conflict analysis",
+      sub: "time-to-collision",
+      detail: "Trajectories feed speed distributions, interaction frequencies and near-miss detection.",
+    },
+  ]}
+/>
 
-## 2. How it works
+## The hard part
 
-**Data collection:** FAA TRUST-certified drone pilots capture overhead video of campus shared streets. I am FAA TRUST certified for this work.
+The data is the difficulty. Drone video at terabyte scale cannot be labeled by hand, and it cannot be trusted unlabeled. Every downstream number, speeds, interaction counts, near-miss rates, inherits whatever the annotation and tracking got wrong.
 
-**Annotation:** CVAT AI-assisted annotation pipeline for labeling road-user classes and interactions across tens of thousands of frames.
+So the pipeline leans on CVAT's AI-assisted labeling to make annotation tractable, then spends human effort where it matters most: re-reviewing a sampled subset of annotated frames. That reviewed subset is the ground truth. Tracking accuracy (MOTA, MOTP) is computed against it, rather than assuming the detector is right because it looks right on a few clips.
 
-**Detection and tracking:** YOLOv8 object detection identifies road users per frame; Deep SORT (Simple Online and Realtime Tracking) maintains identities across frames to build trajectories.
+The second decision was to define near-miss thresholds against published traffic conflict study standards instead of inventing my own. A safety recommendation is only as credible as the measurement standard behind it, and a custom threshold would be easy to challenge.
 
-**Analysis:** trajectory data feeds into statistical analysis of speed distributions, interaction frequencies, and near-miss event detection based on time-to-collision estimates.
+## Result
 
-## 3. How I evaluate it
+The pipeline has tracked and classified 10,000+ multimodal interactions from terabyte-scale drone video, and established baseline metrics for shared-street interactions on the SDSU campus. Data collection is ongoing, and the statistical analysis behind infrastructure recommendations is still in progress.
 
-Ground truth is established through human re-review of a sampled subset of annotated frames. Tracking accuracy (MOTA, MOTP) is computed on this reviewed subset. Near-miss event thresholds are defined against published traffic conflict study standards.
+<details>
+<summary>Full methodology and honest limits</summary>
 
-## 4. Current status
+**Evaluation.** Ground truth comes from human re-review of a sampled subset of annotated frames, with MOTA and MOTP computed on that subset. Near-miss thresholds follow published traffic conflict study standards.
 
-Data collection is ongoing. Baseline metrics for shared-street interactions have been established. The statistical analysis supporting safety recommendations is in progress.
+**Honest limits.** This is ongoing research. I have not published tracking scores here because the evaluation is not final, and the safety recommendations are not yet complete. Results come from one campus, so they should not be generalized to other street designs.
 
-## 5. What is next
+**What is next.** Extend the pipeline to more campus locations, and replace the current near-miss detection with a time-to-collision model that runs directly on the trajectory data. I would also quantify identity switches under occlusion explicitly, since that is where Deep SORT is most likely to fail.
 
-Extending the pipeline to cover more campus locations and automating near-miss detection with a time-to-collision model that runs directly on the trajectory data.
+</details>

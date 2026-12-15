@@ -25,22 +25,54 @@ nextSlug: "infercert-agent"
 nextTitle: "InferCert Agent"
 ---
 
-## 1. What it is
+<SystemMap
+  caption="One session, end to end"
+  stages={[
+    {
+      label: "Resume and job match",
+      sub: "setup",
+      detail: "The user uploads a resume PDF and pastes a job description. Semantic matching finds relevant skills, experience and gaps.",
+    },
+    {
+      label: "Question bank",
+      sub: "personalized",
+      detail: "Behavioral, technical and situational questions are generated for the specific role and the user's background.",
+    },
+    {
+      label: "Live interview",
+      sub: "Polly + Vision, 5 s",
+      detail: "Amazon Polly speaks each question. Claude Vision samples the webcam feed every 5 seconds for posture, eye contact and presentation cues.",
+    },
+    {
+      label: "Session state",
+      sub: "DynamoDB",
+      detail: "Session state, question history and feedback are stored so users can track improvement across sessions.",
+    },
+  ]}
+  note="Built for a hackathon. Not a production service."
+/>
 
-An AI-powered interview coach that combines personalized question generation with real-time body language analysis during mock interviews.
+Interview coaching is expensive and hard to schedule, and generic practice sites ask the same questions to everyone and say nothing about how you come across on camera. PrepPal tailors the questions to your resume and the role, then comments on your body language as you answer.
 
-## 2. How it works
+## The hard part
 
-**Setup:** the user uploads a resume PDF and pastes a job description. The system uses semantic matching to identify relevant skills, experiences and gaps, then generates a question bank covering behavioral, technical and situational questions specific to the role and the user's background.
+Two things had to happen inside one live session: generate role-specific questions, and analyze video without disrupting the conversation. That meant budgeting latency and cost across three AWS services at once, with Bedrock, Polly and DynamoDB all in the loop.
 
-**During the interview:** Claude Vision API analyzes the user's webcam feed at 5-second intervals, providing continuous feedback on posture, eye contact and presentation cues. Amazon Polly synthesizes all questions and feedback as natural-sounding speech.
+The key decision was how often to look. Calling Claude Vision on every frame would be slow and expensive, and feedback that arrives constantly is noise. I settled on sampling the webcam every 5 seconds, which gave feedback fresh enough to be useful while staying inside a hackathon API budget. Speech goes through Polly so the interview feels like a conversation, and DynamoDB keeps state outside the request cycle so sessions persist.
 
-**Session persistence:** DynamoDB stores session state, question history and feedback across sessions so users can track improvement over time.
+## Result
 
-## 3. Results
+PrepPal won **1st Place** at the AWS x Cal Poly AI Hackathon 2025. The full flow ran live: resume-job matching, spoken questions, and continuous body language feedback at 5-second intervals.
 
-Built and demonstrated at the AWS × Cal Poly AI Hackathon 2025, winning 1st place. The 5-second Vision API interval was chosen as the best trade-off between feedback freshness and API cost during the hackathon budget.
+<details>
+<summary>Full methodology and honest limits</summary>
 
-## 4. What I'd do differently
+**Stack.** Next.js 15 frontend, FastAPI backend, AWS Bedrock, Claude Vision API, Amazon Polly, DynamoDB.
 
-The body language analysis currently runs at a fixed 5-second interval regardless of session activity. An event-driven trigger (posture change detected) would reduce API calls and make the feedback more timely.
+**Hackathon scope.** This was built and demonstrated in a hackathon, not deployed to real users. I have no user study showing the coaching improves interview outcomes, and no accuracy measurement of the body language feedback against human judgment.
+
+**Fixed interval.** The 5-second interval is a trade-off I picked by judgment, not by tuning. It runs regardless of what the user is doing, so it wastes calls when someone sits still and may miss a brief lapse.
+
+**What I would do differently.** Trigger vision analysis on events, such as a detected posture change, instead of a fixed timer. That would cut API calls and make feedback more timely. I would also evaluate the feedback against human coaches before claiming it helps.
+
+</details>

@@ -1,0 +1,79 @@
+---
+interface Row { field: string; value: string; source: string; quote: string; }
+interface Props { rows: Row[]; caption?: string; note?: string; }
+const { rows, caption = 'Every field traces back to its source', note } = Astro.props;
+const uid = 'cf' + Math.random().toString(36).slice(2, 7);
+---
+<figure class="cite" data-cite={uid}>
+  <figcaption class="cite-cap">{caption}</figcaption>
+
+  <div class="cite-grid">
+    <div class="cite-pane">
+      <span class="cite-pane-tag">extracted</span>
+      {rows.map((r, i) => (
+        <button class={`cite-field${i === 0 ? ' is-on' : ''}`} data-i={i}>
+          <span class="cite-key">{r.field}</span>
+          <span class="cite-val">{r.value}</span>
+          <span class="cite-src">{r.source}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="cite-link" aria-hidden="true"><span></span></div>
+
+    <div class="cite-pane cite-pane--doc">
+      <span class="cite-pane-tag">source document</span>
+      {rows.map((r, i) => (
+        <p class={`cite-quote${i === 0 ? ' is-on' : ''}`} data-i={i}>
+          <span class="cite-page">{r.source}</span>
+          <q>{r.quote}</q>
+        </p>
+      ))}
+      <div class="cite-lines" aria-hidden="true">
+        {Array.from({ length: 7 }).map((_, i) => <span style={`--w:${[92,78,85,60,88,70,45][i]}%`}></span>)}
+      </div>
+    </div>
+  </div>
+  {note && <p class="cite-note">{note}</p>}
+</figure>
+
+<style>
+.cite { margin: var(--space-8) 0; }
+.cite-cap { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--space-4); }
+.cite-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--space-3); align-items: stretch; }
+@media (max-width: 720px) { .cite-grid { grid-template-columns: 1fr; } .cite-link { height: 1.6rem; width: 100%; } }
+.cite-pane { position: relative; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); padding: 1.9rem var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+.cite-pane-tag { position: absolute; top: 0.6rem; left: var(--space-4); font-family: var(--font-mono); font-size: 0.55rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+.cite-field { text-align: left; font: inherit; cursor: pointer; background: var(--bg-alt); border: 1px solid transparent; border-radius: 6px; padding: var(--space-3); display: flex; flex-direction: column; gap: 2px; transition: all var(--dur) var(--ease); }
+.cite-field:hover { border-color: var(--accent); }
+.cite-field.is-on { border-color: var(--accent); background: var(--accent-bg); }
+.cite-key { font-family: var(--font-mono); font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); }
+.cite-val { font-size: 0.86rem; font-weight: 650; color: var(--text); }
+.cite-src { font-family: var(--font-mono); font-size: 0.62rem; color: var(--accent); }
+.cite-link { width: 2.2rem; position: relative; display: flex; align-items: center; justify-content: center; }
+.cite-link span { display: block; width: 100%; height: 2px; background: var(--border); position: relative; overflow: hidden; border-radius: 2px; }
+.cite-link span::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--accent), transparent); animation: cite-flow 2s linear infinite; }
+@keyframes cite-flow { from { transform: translateX(-100%) } to { transform: translateX(100%) } }
+.cite-pane--doc { background: var(--bg-alt); }
+.cite-quote { display: none; margin: 0; font-size: 0.84rem; line-height: 1.6; color: var(--text); }
+.cite-quote.is-on { display: block; animation: cite-fade 0.3s var(--ease); }
+@keyframes cite-fade { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+.cite-page { display: block; font-family: var(--font-mono); font-size: 0.6rem; color: var(--accent); margin-bottom: 4px; }
+.cite-quote q { background: var(--accent-bg); box-shadow: 0 0 0 3px var(--accent-bg); border-radius: 2px; }
+.cite-lines { margin-top: auto; padding-top: var(--space-4); display: flex; flex-direction: column; gap: 5px; }
+.cite-lines span { height: 4px; width: var(--w); background: var(--border); border-radius: 2px; opacity: 0.6; }
+.cite-note { margin-top: var(--space-4); font-size: 0.72rem; color: var(--text-muted); font-style: italic; }
+@media (prefers-reduced-motion: reduce) { .cite-link span::after { animation: none } }
+</style>
+
+<script>
+document.querySelectorAll('[data-cite]').forEach(fig => {
+  const fields = fig.querySelectorAll('.cite-field');
+  const quotes = fig.querySelectorAll('.cite-quote');
+  fields.forEach(f => f.addEventListener('click', () => {
+    const i = f.getAttribute('data-i');
+    fields.forEach(x => x.classList.toggle('is-on', x === f));
+    quotes.forEach(q => q.classList.toggle('is-on', q.getAttribute('data-i') === i));
+  }));
+});
+</script>

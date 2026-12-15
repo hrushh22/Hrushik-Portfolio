@@ -36,86 +36,51 @@ nextSlug: "clearcase"
 nextTitle: "ClearCase — Case Digest Dashboard"
 ---
 
-## 1. What it is
-
-A post-training pipeline for Qwen3 1.7B and 4B that teaches the model to extract legal facts from personal-injury case files and quote the exact line each fact came from. The extracted output is JSON where every field has a value, a quote, and a source page number.
-
-The key constraint: the quote must literally appear on the cited page. This makes the output independently verifiable without re-reading the whole document.
-
-An extension of [ClearCase](https://github.com/hrushh22/ClearCase), which uses this model to build a cited case digest for attorneys.
-
-## 2. How it works
-
-**Training pipeline:**
-
-1. **SFT (Supervised Fine-Tuning)** with QLoRA (Quantized Low-Rank Adaptation): fine-tune on case-file examples with correct JSON outputs. SFT teaches the model the output format and the grounding requirement.
-
-2. **GRPO (Group Relative Policy Optimization)**: a reinforcement-learning fine-tuning stage with a verifiable reward. The reward has three conditions, all required: (a) the extracted value is correct, (b) the quote appears on the cited source page, (c) the quote states the value. No partial credit.
-
-**Why GRPO?** The grounding requirement is verifiable, which is the key property RL fine-tuning needs. If the model hallucinates a quote or cites the wrong page, the reward is zero.
-
-**Scorer:** a fuzzy-match rule, not a neural model. Free-text values (diagnoses, descriptions) can be worded differently and still mean the same thing. The scorer handles this with a similarity threshold. Critically, the scorer was validated against human labels before being used to generate any training signal.
-
-**Serving:** vLLM 0.35.0, one Tesla T4 GPU, fp16 precision. 16 concurrent requests.
-
-## 3. How I evaluated it
-
-**Grounded field F1** is the primary metric: a field extraction counts as correct only if the value is right AND the quote, found on the cited source, states it. Precision and recall are computed at the field level across all extracted fields.
-
-**Two evaluation sets:**
-
-**Full unseen-template test set** (all systems):
-| System | Grounded F1 (unseen templates) |
-|---|---|
-| ClearCase rules | 0.033 |
-| Keyword rules | 0.107 |
-| Qwen3-4B, untrained (3 examples) | **0.547** |
-| Qwen3-1.7B + SFT | 0.837 |
-| Qwen3-1.7B + SFT + GRPO | **0.847** |
-| Qwen3-4B + SFT + GRPO | 0.835 |
-
-**12-case subset** (216 sources, used to compare against hosted models on free quotas):
-| System | Grounded F1 | vs untrained 4B |
-|---|---|---|
-| Qwen3-4B, untrained | 0.552 | -- |
-| Qwen3-1.7B + SFT + GRPO | **0.860** | +0.308 [+0.284, +0.331] |
-| Qwen3.8-27B hosted (3 examples) | 0.950 | +0.398 |
-
-**Scorer validation:** a person labeled 65 value pairs blind, sampled across similarity levels, without seeing either automatic verdict. The scorer agreed on 84.6% (Cohen's kappa 0.69). An LLM judge (Qwen3.8-27B) agreed on 83.1% (kappa 0.66). Conclusion: the cheap rule is as reliable as the LLM judge.
-
-## 4. Results
-
-<BarChart
-  title="Grounded F1 — full unseen-template test set"
-  bars={[
-    { label: "Qwen3-4B (untrained)", value: 0.547 },
-    { label: "Qwen3-1.7B  SFT only", value: 0.837 },
-    { label: "Qwen3-1.7B  SFT + GRPO", value: 0.847, highlight: true, note: "our result" },
+<CitationFlow
+  caption="Every extracted fact carries its source"
+  rows={[
+    { field: "Filing date", value: "March 14, 2022", source: "p. 4", quote: "The complaint was filed in the Superior Court on March 14, 2022." },
+    { field: "Court", value: "Superior Court of Example County", source: "p. 1", quote: "IN THE SUPERIOR COURT OF EXAMPLE COUNTY" },
+    { field: "Claim amount", value: "$48,000", source: "p. 7", quote: "Plaintiff seeks damages in the amount of $48,000." },
   ]}
-  max={1.0}
-  format="number"
+  note="Illustrative example of the output format, not real case data."
 />
 
+Law firms want facts pulled from case files, but sending client records to an external API is often a non-starter. A small model that runs on-premises solves privacy, but its output is only useful if an attorney can verify each fact without rereading the file. So every field has to point to the page and quote that supports it.
 
-**Honest findings -- these matter:**
+<SystemMap
+  caption="Training pipeline"
+  stages={[
+    { label: "Base model", sub: "Qwen3 1.7B / 4B", detail: "Small open models that can run on a single GPU, on-premises." },
+    { label: "SFT", sub: "QLoRA", detail: "Supervised fine-tuning on case-file examples teaches the JSON format and the habit of quoting a source page." },
+    { label: "GRPO", sub: "RL", detail: "Reinforcement learning against a reward that only pays out when the value is correct, the quote is on the cited page, and the quote states the value." },
+    { label: "Verifiable scorer", sub: "fuzzy match", detail: "A rule-based scorer, not a neural judge, checked against 65 human-labeled value pairs before it was used for any training signal." },
+  ]}
+/>
 
-- **SFT did most of the work.** GRPO added +0.010 (0.847 vs 0.837 on the full test set). That is real but small.
-- **The grounding reward made no measurable difference.** The run without the grounding reward scored 0.848, essentially identical to 0.847 with it.
-- **The 1.7B model fine-tuned better than the 4B** on the main test set (0.847 vs 0.835 for GRPO). The 4B model gains more on contracts (+0.21 over its untrained baseline vs +0.13 for the 1.7B) but falls behind overall.
-- **Still 0.10 short of the hosted 27B model** (0.950 on the 12-case subset).
-- **Weak spot: money fields.** 52% recall on monetary values on unseen templates. GRPO did not close this gap.
+## The hard part
 
-**Throughput and cost** (vLLM, one T4, fp16):
-| Concurrency | Requests/sec | p50 / p95 latency | Cost per case |
-|---|---|---|---|
-| 1 | 0.42 | 2.4 / 4.7 s | $0.0007 |
-| 4 | 1.22 | 3.3 / 6.3 s | $0.0007 |
-| 16 | **2.56** | 6.1 / 11.6 s | **$0.0007** |
+The hard part was making the reward trustworthy. GRPO only works if the reward can be computed mechanically and cannot be gamed, and legal values are worded differently across documents. An exact-match scorer would punish correct answers, and an LLM judge would be slow, costly, and itself unverified.
 
-4-bit (bitsandbytes) kept accuracy (Grounded F1: 0.843 vs 0.841 fp16) but ran 2.6x slower at 16 concurrent (0.97 vs 2.56 req/s). The reason: bitsandbytes stores weights in 4 bits but dequantizes to fp16 for every matrix multiply, buying memory but not speed.
+I used a fuzzy-match rule and validated it before training on it. A person labeled 65 value pairs blind, sampled across similarity levels. The rule agreed with the human on 84.6% (Cohen's kappa 0.69), against 83.1% (kappa 0.66) for an LLM judge. The cheap rule was as reliable as the expensive one, so it became the reward.
 
-## 5. What I'd do differently
+Then I measured what the reward actually bought, and the answer was less than I expected. SFT did most of the work. GRPO added only +0.010, and a run without the grounding reward scored 0.848, so that component made no measurable difference.
 
-The grounding reward not making a difference suggests the SFT data already teaches the citation requirement well enough that GRPO cannot add signal. I would try a harder training distribution: cases with more ambiguous sources, or adversarial examples where the quote appears on a different page from the cited one.
+## Result
 
-The money-field weakness (52% recall) suggests these fields need dedicated training examples and possibly a separate reward term for numeric precision.
+On the full unseen-template test set, grounded F1 rose from 0.547 (untrained 4B) to 0.847 (1.7B with SFT and GRPO), and 0.837 with SFT alone. On the 12-case subset it rose from 0.552 to 0.860. That is still 0.10 short of the hosted 27B model, and money fields remain weak at 52% recall on unseen templates.
+
+<details>
+<summary>Full methodology and honest limits</summary>
+
+**Metric.** Grounded field F1 counts a field as correct only if the value is right and the quote, found on the cited source, states it.
+
+**Full unseen-template test set.** ClearCase rules 0.033, keyword rules 0.107, untrained Qwen3-4B 0.547, 1.7B + SFT 0.837, 1.7B + SFT + GRPO 0.847, 4B + SFT + GRPO 0.835. The smaller model beat the larger one overall.
+
+**12-case subset (216 sources).** Untrained 4B 0.552, 1.7B + SFT + GRPO 0.860 (+0.308, 95% CI [+0.284, +0.331]), hosted 27B model 0.950. This subset exists because hosted models were scored on free quotas, so it is small.
+
+**Serving.** vLLM on one Tesla T4 in fp16 reached 2.56 requests per second at 16 concurrent requests, about $0.0007 per case at an assumed $0.35 per GPU-hour. 4-bit quantization kept accuracy but ran 2.6x slower, because the weights are dequantized to fp16 for every matrix multiply.
+
+**What I would do differently.** The null grounding-reward result suggests the SFT data already teaches citation well enough that GRPO has little left to learn. I would try a harder distribution, with ambiguous sources and adversarial cases where the quote sits on a different page than the one cited. Money fields likely need dedicated examples and a numeric-precision reward term.
+
+</details>

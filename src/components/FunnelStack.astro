@@ -1,0 +1,48 @@
+---
+interface Step { label: string; count: string; width: number; detail: string; }
+interface Props { steps: Step[]; caption?: string; note?: string; }
+const { steps, caption, note } = Astro.props;
+---
+<figure class="funnel">
+  {caption && <figcaption class="funnel-cap">{caption}</figcaption>}
+  <div class="funnel-body">
+    {steps.map((s, i) => (
+      <div class="funnel-row" style={`--w:${s.width}%; --i:${i}`}>
+        <div class="funnel-meta">
+          <span class="funnel-label">{s.label}</span>
+          <span class="funnel-count">{s.count}</span>
+        </div>
+        <div class="funnel-barwrap">
+          <div class="funnel-bar"><span class="funnel-shine"></span></div>
+        </div>
+        <p class="funnel-detail">{s.detail}</p>
+      </div>
+    ))}
+  </div>
+  {note && <p class="funnel-note">{note}</p>}
+</figure>
+
+<style>
+.funnel { margin: var(--space-8) 0; padding: var(--space-6); border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.funnel-cap { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--space-6); }
+.funnel-body { display: flex; flex-direction: column; gap: var(--space-5, 1.25rem); }
+.funnel-row { display: grid; grid-template-columns: 12rem 1fr; grid-template-areas: "meta bar" "detail detail"; gap: var(--space-2) var(--space-4); align-items: center; }
+@media (max-width: 640px) { .funnel-row { grid-template-columns: 1fr; grid-template-areas: "meta" "bar" "detail"; } }
+.funnel-meta { grid-area: meta; display: flex; flex-direction: column; gap: 1px; }
+.funnel-label { font-size: 0.82rem; font-weight: 650; color: var(--text); }
+.funnel-count { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); }
+.funnel-barwrap { grid-area: bar; }
+.funnel-bar {
+  height: 26px; width: var(--w); min-width: 2.5rem;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  border-radius: 5px; position: relative; overflow: hidden;
+  animation: fn-in 0.7s var(--ease) both;
+  animation-delay: calc(var(--i) * 120ms);
+}
+@keyframes fn-in { from { width: 0; opacity: 0 } to { width: var(--w); opacity: 1 } }
+.funnel-shine { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent); transform: translateX(-100%); animation: fn-shine 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * 300ms); }
+@keyframes fn-shine { 0% { transform: translateX(-100%) } 55%,100% { transform: translateX(220%) } }
+.funnel-detail { grid-area: detail; font-size: 0.8rem; color: var(--text-muted); line-height: 1.55; margin: 0; max-width: 64ch; }
+.funnel-note { margin-top: var(--space-5, 1.25rem); font-size: 0.72rem; color: var(--text-muted); font-style: italic; }
+@media (prefers-reduced-motion: reduce) { .funnel-bar, .funnel-shine { animation: none } .funnel-bar { width: var(--w) } }
+</style>

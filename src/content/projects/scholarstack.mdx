@@ -22,18 +22,56 @@ nextSlug: ""
 nextTitle: ""
 ---
 
-## 1. What it is
+<SystemMap
+  caption="Retrieval-augmented generation flow"
+  stages={[
+    {
+      label: "Job posting",
+      sub: "input",
+      detail: "The user pastes a job posting. Required skills are extracted from it.",
+    },
+    {
+      label: "O*NET mapping",
+      sub: "skill descriptors",
+      detail: "Skill requirements are mapped to standardized O*NET occupation descriptors, which gives retrieval a shared vocabulary beyond the posting's exact words.",
+    },
+    {
+      label: "FAISS retrieval",
+      sub: "27K chunks",
+      detail: "Dense retrieval over 27,000 resume chunks from public datasets returns the most relevant experience snippets.",
+    },
+    {
+      label: "Cited assembly",
+      sub: "Streamlit",
+      detail: "Chunks are ranked and structured into resume sections. Each section cites its source chunk and the O*NET skill it addresses.",
+    },
+  ]}
+  note="Evaluated against TF-IDF retrieval and LLM-only generation."
+/>
 
-A retrieval-augmented resume generator. Given a job posting, it retrieves the most relevant resume chunks from a 27,000-chunk FAISS index, maps required skills to O*NET occupation profiles, and assembles a targeted resume where every section is cited to its source.
+Tailoring a resume to each job means manually matching the posting's requirements to your past experience, and generic templates cannot tell you why a line belongs there. ScholarStack builds a draft where every section points back to its source.
 
-## 2. How it works
+## The hard part
 
-**Retrieval:** FAISS dense retrieval over 27,000 resume chunks, with an O*NET overlay that maps job-posting skill requirements to standardized occupation skill descriptors for more precise matching.
+A language model can write a fluent resume that quietly invents things. The decision that shaped this project was treating groundedness, meaning whether every claim traces to a source, as the metric that matters, rather than fluency. An uncited claim that sounds good is still a liability.
 
-**Assembly:** retrieved chunks are ranked by relevance and structured into resume sections. Each section carries a citation to the source chunk and the O*NET skill it addresses.
+That pushed the design toward retrieval. Job postings and resumes describe the same skills in different words, so plain keyword matching misses paraphrases. Mapping requirements through O*NET occupation profiles and retrieving with FAISS gives semantic flexibility, while the assembly step attaches a citation to each inserted section.
 
-**Evaluation:** precision@k and groundedness measured against two baselines: TF-IDF retrieval (same assembly pipeline) and LLM-only generation (no retrieval).
+## Result
 
-## 3. Results
+Against two baselines, TF-IDF retrieval with the same assembly pipeline and LLM-only generation, the retrieval approach beat LLM-only on groundedness and was comparable to TF-IDF on precision@k, while adding synonym and paraphrase matching.
 
-Retrieval-augmented approach outperforms LLM-only on groundedness. Every section in the retrieved output has a traceable source; LLM-only output has no citations by construction. Precision@k is comparable to TF-IDF while adding semantic flexibility (synonym matching, paraphrase retrieval).
+<details>
+<summary>Full methodology and honest limits</summary>
+
+**Stack.** Python, FAISS, LangChain, OpenAI, O*NET API, Streamlit.
+
+**Metrics.** Precision@k and groundedness, scored on the retrieved output against both baselines.
+
+**The groundedness win is partly structural.** LLM-only output has no citations by construction, so it cannot score well on a traceability measure. The comparison is fair as a statement about what each approach provides, but it is not a close contest.
+
+**Precision@k is a tie, not a win.** The retrieval approach matched TF-IDF rather than beating it. The benefit over TF-IDF is flexibility, not a measured accuracy gain.
+
+**Limits.** This is a solo project built on public resume data, not a deployed product. I have not run a user study on whether the generated resumes perform better with recruiters, and the corpus is not a sample of any particular applicant's own history.
+
+</details>

@@ -25,23 +25,63 @@ nextSlug: "scholarstack"
 nextTitle: "ScholarStack"
 ---
 
-## 1. What it is
+<CoverageGrid
+  caption="Every scheme against every jammer"
+  rows={["Scheme 1", "Scheme 2", "Scheme 3", "Scheme 4", "Scheme 5", "Scheme 6", "Scheme 7", "Scheme 8"]}
+  cols={["Jammer 1", "Jammer 2", "Jammer 3", "Jammer 4", "Jammer 5", "Jammer 6", "Jammer 7", "Jammer 8", "Jammer 9"]}
+  legend="72 of 72 valid responses"
+  note="Labels are generalized. 8 transmission schemes by 9 jammer types, 0% invalid responses."
+/>
 
-A local LLM agent for jamming-resilient wireless communications. The agent runs entirely on-device, no API, using a 4-bit quantized Qwen3.5-4B model.
+<SystemMap
+  caption="Where the agent sits"
+  stages={[
+    {
+      label: "Link status in",
+      sub: "JSON",
+      detail: "Link status and the jammer type arrive as structured JSON.",
+    },
+    {
+      label: "Local LLM agent",
+      sub: "Qwen3.5-4B, 4-bit",
+      detail: "Runs entirely on device with no API. It decides which packets to re-request and returns that decision as valid JSON.",
+    },
+    {
+      label: "Generative fill",
+      sub: "lost packets",
+      detail: "A generative model fills in the packets that were lost to jamming.",
+    },
+    {
+      label: "VLM reads frames",
+      sub: "LoRA, MLX",
+      detail: "A LoRA-fine-tuned vision-language model reads the rebuilt frames to recover drone position, running on Apple Silicon through MLX.",
+    },
+  ]}
+/>
 
-Part of a broader system where:
-1. The LLM agent decides which packets to re-request based on link status and jammer type
-2. A generative model fills in the lost packets
-3. A LoRA-fine-tuned VLM reads the rebuilt frames to recover drone position
+Wireless links under jamming lose packets, and the right recovery depends on what kind of jammer it is. A fixed rule cannot adapt, and a large cloud model is not an option on an edge device. This project asks whether a small local model can make the decision.
 
-## 2. How it works
+## The hard part
 
-The agent receives link status and jammer type as a structured JSON input, reasons about which packets are most likely recoverable, and returns a packet re-request decision as valid JSON. The decision is compared against a hand-coded rule that was developed by domain experts for all 72 cases (8 transmission schemes x 9 jammer types).
+The hard requirement was reliability, not cleverness. A downstream radio cannot parse a half-formed answer, so an agent that is usually right but sometimes returns malformed output is useless. I required structured JSON output from a 4-bit Qwen3.5-4B and tested it against every combination: 8 transmission schemes by 9 jammer types, 72 cases in total.
 
-The VLM component uses Apple MLX for inference on Apple Silicon, keeping everything local.
+Its re-request decisions were compared against a hand-coded rule written by domain experts for those same cases. The result was 0% invalid responses and decisions matching the rule across all 72. The point of the exercise is that a quantized model small enough for the edge can stand in for a rule, and could in principle handle jammer types the rule was never written for.
 
-## 3. Results
+## Result
 
-0% invalid JSON responses across all 72 test cases. The LLM agent's decisions matched the hand-coded rule across all scheme-jammer combinations.
+**0% invalid responses across 72 test cases**, with decisions matching the hand-coded rule. In the wider pipeline, the VLM reached an **82.3% hit rate** on held-out drone frames, matching a CenterNet baseline.
 
-82.3% hit rate on held-out drone frames from the VLM reconstruction step, matching a CenterNet (anchor-free object detection) baseline.
+<details>
+<summary>Full methodology and honest limits</summary>
+
+**Stack.** Qwen3.5-4B at 4-bit, LoRA fine-tuning, mlx-lm and mlx-vlm for Apple Silicon inference, MCP, Python.
+
+**What "matching" means.** The rule is the reference, so the agent is scored on agreeing with it, not on beating it. Agreeing with a hand-coded rule shows the agent can reproduce expert logic. It does not show it is better.
+
+**Generalization is untested here.** The claim that it extends to unseen jammer types is a hypothesis. The 72 cases are exactly the ones the rule covers, so they cannot test that.
+
+**Simulated setting.** This is a research prototype run locally, not a field-tested radio system. The 82.3% figure ties to a CenterNet baseline, not an improvement over it.
+
+**Grid labels.** The grid uses generalized labels rather than the specific scheme and jammer names.
+
+</details>

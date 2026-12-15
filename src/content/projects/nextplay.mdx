@@ -32,71 +32,41 @@ nextSlug: "casetune"
 nextTitle: "CaseTune — Grounded Legal AI"
 ---
 
-## 1. What it is
-
-A full recommender-system research stack on Amazon Reviews 2023 Video Games. The goal was not just to build a two-stage pipeline but to evaluate it in a way that would actually detect a real improvement rather than benchmark noise.
-
-The system: a two-tower encoder retrieves up to 200 candidates from the catalog using FAISS HNSW (Hierarchical Navigable Small World) approximate nearest neighbor search, then a DCN-v2 ranker scores them on 16 user-item features. The whole forward pass runs in-browser via ONNX Runtime Web.
-
-## 2. How it works
-
-**Retrieval stage** — a two-tower model encodes users and items into the same embedding space. At serving time, FAISS HNSW finds the 200 nearest items to a user's embedding in under 0.1 ms. The index was built over 1.6M items in a separate Electronics scale track (recall@100: 94%).
-
-**Ranking stage** — DCN-v2 (Deep & Cross Network v2) takes the retrieved candidates and scores them on 16 features including user history, item metadata and cross-feature interactions. The key advantage over retrieval-only is that the ranker can model fine-grained feature interactions the two-tower cannot.
-
-**Baselines:** popularity, co-visitation (pairs co-purchased within 7 days), BPR (Bayesian Personalized Ranking) matrix factorization, two-tower retrieval-only, and SASRec (a Transformer-based sequential recommender). TIGER (semantic-ID generative retrieval with RQ-VAE codebooks) is benchmarked on validation; holdout results are pending.
-
-**Important constraint:** the two-stage system ranks only the 200 retrieved candidates. Items outside the retrieved set count as misses. This caps recall and coverage (1.39% Coverage@10 vs 15.11% for SASRec), which is a real trade-off to disclose.
-
-## 3. How I evaluated it
-
-A **pre-registered three-window protocol:**
-
-1. **Validation window** (72,833 events, 52,905 users) — hyperparameter selection only. No results reported from this window.
-2. **Test window** (93,591 events, 60,672 users) — system selection. Hyperparameters frozen from validation.
-3. **Holdout window** — locked before any model ran. Opened exactly once. Code commit `4241367`, 19 settings files, no changes after the lock was written.
-
-The **A/B replay** treats SASRec as control and two-stage as treatment over 26,700 users. Three independent statistical tests:
-
-| Test | Δ hit@10 | 95% CI | p |
-|---|---|---|---|
-| Welch t-test | +0.0138 | [0.0093, 0.0183] | 1.8 × 10⁻⁹ |
-| Bootstrap | +0.0138 | [0.0093, 0.0184] | < 10⁻⁴ |
-| CUPED-adjusted Welch | +0.0138 | [0.0093, 0.0183] | 1.8 × 10⁻⁹ |
-
-SRM (Sample Ratio Mismatch) check: p = 0.88, so there is no imbalance in how users were assigned.
-
-All three tests give the same point estimate (+0.0138) and agree that two-stage lifts hit@10 by +33% over SASRec.
-
-## 4. Results
-
-<CompareBar
-  metric="NDCG@10 — Holdout window (locked one-shot replay, 26,700 users)"
-  before={0.0237}
-  after={0.0325}
-  beforeLabel="SASRec baseline"
-  afterLabel="Two-stage (ours)"
-  improvement="+37.1% NDCG@10 · Δhit@10 = +0.0138 · p = 1.8×10⁻⁹"
-  max={0.04}
-  format="number"
+<FunnelStack
+  caption="Two-stage recommender, Video Games catalog"
+  steps={[
+    { label: "Full catalog", count: "all items", width: 100, detail: "Every item in the Amazon Reviews 2023 Video Games catalog is a candidate for every user." },
+    { label: "Two-tower retrieval", count: "top 200", width: 42, detail: "Users and items are embedded in one space, and a FAISS HNSW index returns the 200 nearest items. Fast, but coarse." },
+    { label: "DCN-v2 ranker", count: "top 10", width: 14, detail: "A Deep & Cross Network v2 scores the 200 candidates on 16 user-item features and keeps the best 10." },
+  ]}
+  note="The ranker only sees the 200 retrieved items. Anything retrieval misses is a miss for the whole system."
 />
 
+Recommenders decide what you see next, and teams routinely report gains that came from tuning against the same data they report on. This project asks a narrower question than "can I build a good recommender": can I show an improvement that would survive contact with unseen users?
 
-Holdout window NDCG@10:
+## The hard part
 
-| System | NDCG@10 | Coverage@10 |
-|---|---|---|
-| SASRec | 0.0237 [0.0225, 0.0250] | 15.11% |
-| **Two-stage (two-tower + DCN-v2)** | **0.0325 [0.0310, 0.0341]** | 1.39% |
+The hard part was not the model, it was the evaluation. Most recommender benchmarks tune hyperparameters on the test split, so the reported gain is partly noise. I pre-registered a three-window protocol: a validation window for hyperparameters only, a test window for choosing between systems, and a holdout window locked before any model ran. The holdout was opened exactly once.
 
-The coverage trade-off is real: two-stage gives narrower coverage because it only ranks retrieved candidates. For a production system, re-ranking a broader retrieval set or mixing in an explore arm would address this.
+The lock is concrete, not a promise. It is tied to code commit `4241367` with 19 settings files, and nothing changed after it was written. That means no result on the holdout could influence a design choice, which is the only reason the final number is worth trusting.
 
-Every number on this page is generated from files in `results/` and checked in CI. The results explorer at the demo link shows what each system returned on the same sources.
+The cost of this discipline is that I could not iterate on the holdout when something looked off. The coverage trade-off below is the clearest example: I saw it, disclosed it, and left it unfixed rather than tune against locked data.
 
-## 5. What I'd do differently
+## Result
 
-**Coverage:** the 1.39% Coverage@10 is a real weakness. A diversity-aware re-ranker or a retrieval mix would help.
+On the locked holdout, replayed as an A/B test over 26,700 users with SASRec as control, the two-stage system lifts hit@10 by **+33%** (delta 0.0138, p = 1.8e-9). NDCG@10 is 0.0325 against 0.0237 for SASRec. The trade-off is coverage: **1.39% Coverage@10 versus 15.11%** for SASRec, because the ranker only sees 200 retrieved candidates.
 
-**TIGER baseline:** the semantic-ID generative retrieval baseline (RQ-VAE codebooks) is still running on a local GPU. Including it would complete the comparison.
+<details>
+<summary>Full methodology and honest limits</summary>
 
-**Features:** the ranker uses 16 hand-engineered features. Learning feature interactions end-to-end, rather than specifying them, is worth trying once the core eval is solid.
+**Windows.** Validation had 72,833 events from 52,905 users and was used for hyperparameter selection only. Test had 93,591 events from 60,672 users and was used for system selection with hyperparameters frozen. The holdout was locked first and opened once.
+
+**Statistics.** Three independent tests agree on the same point estimate, +0.0138 hit@10, with a 95% CI of roughly [0.0093, 0.0183]: Welch t-test, bootstrap, and CUPED-adjusted Welch. The sample ratio mismatch check gave p = 0.88, so there is no assignment imbalance. NDCG@10 95% bootstrap CIs are [0.0310, 0.0341] for two-stage and [0.0225, 0.0250] for SASRec.
+
+**Baselines.** Popularity, co-visitation, BPR matrix factorization, two-tower retrieval only, and SASRec. A TIGER semantic-ID baseline is benchmarked on validation only. Its holdout result is pending, so the comparison set is incomplete.
+
+**Scale track, kept separate.** A distinct Electronics run indexes 1.6M items with HNSW, reaching 94% recall@100 at under 0.1 ms per query. This is a latency and recall check on a different catalog. It is not part of the Video Games A/B result above.
+
+**Limits and what I would change.** Coverage of 1.39% is a real weakness. A diversity-aware re-ranker or a wider retrieval mix would address it, and I would test that on a fresh locked window. The ranker uses 16 hand-engineered features, and learning interactions end-to-end is worth trying. Finally, this is an offline replay on one dataset, not a live experiment.
+
+</details>
