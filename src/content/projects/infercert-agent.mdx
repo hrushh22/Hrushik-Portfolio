@@ -25,6 +25,11 @@ nextSlug: "scholarstack"
 nextTitle: "ScholarStack"
 ---
 
+<JamScene
+  caption="How the link survives a jammer"
+  note="Schematic illustration of the failure and recovery path. Not measured RF data."
+/>
+
 <CoverageGrid
   caption="Every scheme against every jammer"
   rows={["Scheme 1", "Scheme 2", "Scheme 3", "Scheme 4", "Scheme 5", "Scheme 6", "Scheme 7", "Scheme 8"]}
@@ -33,28 +38,39 @@ nextTitle: "ScholarStack"
   note="Labels are generalized. 8 transmission schemes by 9 jammer types, 0% invalid responses."
 />
 
-<SystemMap
-  caption="Where the agent sits"
-  stages={[
+<AgentFlow
+  caption="Where the agent sits in the loop"
+  note="Runs fully on device. No cloud API is involved at any stage."
+  layers={[
     {
-      label: "Link status in",
-      sub: "JSON",
-      detail: "Link status and the jammer type arrive as structured JSON.",
+      title: "Signal in",
+      nodes: [
+        { id: "status", label: "Link status", kind: "data", sub: "JSON",
+          detail: "Link state and the observed jammer type arrive as structured JSON from the radio, so the agent reasons over a described channel rather than raw IQ samples." },
+      ],
     },
     {
-      label: "Local LLM agent",
-      sub: "Qwen3.5-4B, 4-bit",
-      detail: "Runs entirely on device with no API. It decides which packets to re-request and returns that decision as valid JSON.",
+      title: "Decision",
+      nodes: [
+        { id: "agent", label: "Local LLM agent", kind: "agent", sub: "Qwen3.5-4B, 4-bit",
+          detail: "The only decision-making component. It picks which packets to re-request and must answer in schema-valid JSON every time, because a downstream radio cannot parse a half-formed reply. Quantized to 4-bit so it fits on the edge device." },
+      ],
     },
     {
-      label: "Generative fill",
-      sub: "lost packets",
-      detail: "A generative model fills in the packets that were lost to jamming.",
+      title: "Recovery",
+      nodes: [
+        { id: "fill", label: "Generative fill", kind: "model", sub: "lost packets",
+          detail: "Reconstructs the packets that jamming destroyed, so the frame can be assembled even though part of the transmission never arrived." },
+        { id: "vlm", label: "Vision-language model", kind: "model", sub: "LoRA, MLX",
+          detail: "A LoRA-fine-tuned VLM reads the rebuilt frames to recover drone position, running on Apple Silicon through MLX." },
+      ],
     },
     {
-      label: "VLM reads frames",
-      sub: "LoRA, MLX",
-      detail: "A LoRA-fine-tuned vision-language model reads the rebuilt frames to recover drone position, running on Apple Silicon through MLX.",
+      title: "Output",
+      nodes: [
+        { id: "pos", label: "Recovered position", kind: "out", sub: "82.3% hit rate",
+          detail: "Drone position recovered from frames that were reconstructed after packet loss, correct on 82.3% of tested frames." },
+      ],
     },
   ]}
 />

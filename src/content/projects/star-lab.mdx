@@ -31,33 +31,46 @@ nextTitle: "LabMate — Autonomous Incident Commander"
 
 Campus shared streets mix pedestrians, cyclists, scooters and cars, and nobody has baseline data on how close those encounters get. Without it, safety fixes cannot be targeted or measured. This study uses FAA-certified drone video to count and follow every road user, so near-misses become data instead of anecdotes.
 
-<SystemMap
+<AgentFlow
   caption="Pipeline"
-  stages={[
+  note="Every stage is a model or a tool. Humans correct the annotations, and no component acts autonomously."
+  layers={[
     {
-      label: "Drone capture",
-      sub: "FAA TRUST",
-      detail: "Certified pilots record overhead video of campus shared streets. I am FAA TRUST certified for this work.",
+      title: "Capture",
+      nodes: [
+        { id: "video", label: "Drone video", kind: "data", sub: "terabyte-scale",
+          detail: "Certified pilots record overhead video of campus shared streets. I am FAA TRUST certified for this work." },
+      ],
     },
     {
-      label: "CVAT annotation",
-      sub: "AI-assisted",
-      detail: "Road-user classes and interactions are labeled across tens of thousands of frames, with the AI pre-labeling and people correcting.",
+      title: "Annotation",
+      nodes: [
+        { id: "cvat", label: "CVAT annotation", kind: "tool", sub: "AI-assisted",
+          detail: "Road-user classes and interactions are labeled across tens of thousands of frames, with the AI pre-labeling and people correcting." },
+      ],
     },
     {
-      label: "YOLOv8 detection",
-      sub: "per frame",
-      detail: "Finds pedestrians, cyclists, scooters and vehicles in every frame.",
+      title: "Perception",
+      nodes: [
+        { id: "yolo", label: "YOLOv8 detection", kind: "model", sub: "per frame",
+          detail: "Finds pedestrians, cyclists, scooters and vehicles in every frame." },
+        { id: "sort", label: "Deep SORT tracking", kind: "model", sub: "identity",
+          detail: "Links detections across frames into trajectories, so one person stays one person through the clip." },
+      ],
     },
     {
-      label: "Deep SORT tracking",
-      sub: "identity",
-      detail: "Links detections across frames into trajectories, so one person stays one person through the clip.",
+      title: "Analysis",
+      nodes: [
+        { id: "conflict", label: "Conflict analysis", kind: "tool", sub: "near-miss thresholds",
+          detail: "Trajectories feed speed distributions, interaction frequencies and near-miss detection, with thresholds taken from published traffic conflict study standards." },
+      ],
     },
     {
-      label: "Conflict analysis",
-      sub: "time-to-collision",
-      detail: "Trajectories feed speed distributions, interaction frequencies and near-miss detection.",
+      title: "Output",
+      nodes: [
+        { id: "baseline", label: "Baseline metrics", kind: "out", sub: "10,000+ interactions",
+          detail: "Baseline metrics for shared-street interactions on the SDSU campus. Safety recommendations are still in progress." },
+      ],
     },
   ]}
 />

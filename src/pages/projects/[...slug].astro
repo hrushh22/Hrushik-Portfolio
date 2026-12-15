@@ -9,6 +9,8 @@ import FunnelStack from '../../components/FunnelStack.astro';
 import CoverageGrid from '../../components/CoverageGrid.astro';
 import DetectionFrame from '../../components/DetectionFrame.astro';
 import CitationFlow from '../../components/CitationFlow.astro';
+import JamScene from '../../components/JamScene.astro';
+import AgentFlow from '../../components/AgentFlow.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -40,5 +42,5 @@ const d = project.data;
   nextTitle={d.nextTitle}
   award={d.award}
 >
-  <Content components={{ BarChart, CompareBar, SystemMap, SignalTrace, FunnelStack, CoverageGrid, DetectionFrame, CitationFlow }} />
+  <Content components={{ BarChart, CompareBar, SystemMap, SignalTrace, FunnelStack, CoverageGrid, DetectionFrame, CitationFlow, JamScene, AgentFlow }} />
 </CaseStudy>

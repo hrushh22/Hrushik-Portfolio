@@ -1,0 +1,42 @@
+---
+interface Props { images: string[]; alt: string; interval?: number; }
+const { images, alt, interval = 3500 } = Astro.props;
+---
+<div class="pc" data-interval={interval} role="img" aria-label={alt}>
+  {images.map((src, i) => (
+    <img src={src} alt={i === 0 ? alt : ''} aria-hidden={i === 0 ? 'false' : 'true'}
+         class={`pc-img${i === 0 ? ' is-on' : ''}`} data-i={i}
+         width="400" height="500" loading={i === 0 ? 'eager' : 'lazy'} />
+  ))}
+  <div class="pc-dots">
+    {images.map((_, i) => <span class={`pc-dot${i === 0 ? ' is-on' : ''}`} data-i={i}></span>)}
+  </div>
+</div>
+
+<style>
+.pc { position:relative; width:100%; aspect-ratio:4/5; border-radius:16px; overflow:hidden; background:var(--bg-alt); }
+.pc-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .9s var(--ease); }
+.pc-img.is-on { opacity:1; }
+.pc-dots { position:absolute; bottom:.7rem; left:50%; transform:translateX(-50%); display:flex; gap:6px; z-index:2; }
+.pc-dot { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.45); transition:all var(--dur); }
+.pc-dot.is-on { background:#fff; width:16px; border-radius:3px; }
+@media (prefers-reduced-motion:reduce){ .pc-img{transition:none} }
+</style>
+
+<script>
+document.querySelectorAll('.pc').forEach(pc => {
+  const imgs = pc.querySelectorAll('.pc-img');
+  const dots = pc.querySelectorAll('.pc-dot');
+  if (imgs.length < 2) return;
+  const wait = Number(pc.getAttribute('data-interval')) || 3500;
+  let i = 0, timer = null;
+  const go = n => {
+    i = n;
+    imgs.forEach((im, k) => im.classList.toggle('is-on', k === n));
+    dots.forEach((d, k) => d.classList.toggle('is-on', k === n));
+  };
+  const start = () => { if (!timer) timer = setInterval(() => go((i + 1) % imgs.length), wait); };
+  const stop = () => { clearInterval(timer); timer = null; };
+  new IntersectionObserver(e => e[0].isIntersecting ? start() : stop(), { threshold: .1 }).observe(pc);
+});
+</script>

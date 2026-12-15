@@ -22,31 +22,46 @@ nextSlug: ""
 nextTitle: ""
 ---
 
-<SystemMap
+<AgentFlow
   caption="Retrieval-augmented generation flow"
-  stages={[
+  note="Evaluated against TF-IDF retrieval and LLM-only generation."
+  layers={[
     {
-      label: "Job posting",
-      sub: "input",
-      detail: "The user pastes a job posting. Required skills are extracted from it.",
+      title: "Input",
+      nodes: [
+        { id: "posting", label: "Job posting", kind: "user", sub: "pasted text",
+          detail: "The user pastes a job posting. Required skills are extracted from it." },
+      ],
     },
     {
-      label: "O*NET mapping",
-      sub: "skill descriptors",
-      detail: "Skill requirements are mapped to standardized O*NET occupation descriptors, which gives retrieval a shared vocabulary beyond the posting's exact words.",
+      title: "Skill mapping",
+      nodes: [
+        { id: "onet", label: "O*NET API", kind: "tool", sub: "occupation profiles",
+          detail: "Maps the posting's skill requirements to standardized O*NET occupation descriptors, giving retrieval a shared vocabulary beyond the posting's exact words." },
+      ],
     },
     {
-      label: "FAISS retrieval",
-      sub: "27K chunks",
-      detail: "Dense retrieval over 27,000 resume chunks from public datasets returns the most relevant experience snippets.",
+      title: "Retrieval",
+      nodes: [
+        { id: "faiss", label: "FAISS index", kind: "data", sub: "27K chunks",
+          detail: "Dense retrieval over 27,000 resume chunks from public datasets returns the most relevant experience snippets." },
+      ],
     },
     {
-      label: "Cited assembly",
-      sub: "Streamlit",
-      detail: "Chunks are ranked and structured into resume sections. Each section cites its source chunk and the O*NET skill it addresses.",
+      title: "Generation",
+      nodes: [
+        { id: "gen", label: "Resume generator", kind: "model", sub: "grounded",
+          detail: "A language model structures the retrieved chunks into resume sections. It writes from retrieved text rather than free-form, which is what keeps every claim traceable. It is a fixed pipeline step, not an agent." },
+      ],
+    },
+    {
+      title: "Output",
+      nodes: [
+        { id: "resume", label: "Cited resume", kind: "out", sub: "Streamlit",
+          detail: "Each section cites its source chunk and the O*NET skill it addresses, so every claim can be traced back." },
+      ],
     },
   ]}
-  note="Evaluated against TF-IDF retrieval and LLM-only generation."
 />
 
 Tailoring a resume to each job means manually matching the posting's requirements to your past experience, and generic templates cannot tell you why a line belongs there. ScholarStack builds a draft where every section points back to its source.

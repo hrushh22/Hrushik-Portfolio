@@ -8,7 +8,7 @@ interface Props {
   href: string;
   authors?: string;
 }
-const { title, venue, venueShort, year, badge, href, authors } = Astro.props;
+const { title, venue, venueShort, year, badge, href } = Astro.props;
 ---
 <article class="paper-card">
   <div class="paper-top">
@@ -18,17 +18,16 @@ const { title, venue, venueShort, year, badge, href, authors } = Astro.props;
   <h4 class="paper-title">
     <a href={href} target="_blank" rel="noopener">{title}</a>
   </h4>
-  {authors && <p class="paper-authors">{authors}</p>}
   <div class="paper-venue-full">{venue}</div>
 </article>
 
 <style>
 .paper-card {
-  padding: var(--space-5) 0;
+  padding: var(--space-8) 0;
   border-bottom: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 .paper-card:last-child { border-bottom: none; }
 .paper-top { display: flex; align-items: center; gap: var(--space-3); }
@@ -47,9 +46,8 @@ const { title, venue, venueShort, year, badge, href, authors } = Astro.props;
   border-radius: 4px;
   padding: 1px 6px;
 }
-.paper-title { font-size: 0.95rem; font-weight: 500; line-height: 1.4; }
+.paper-title { font-size: 0.95rem; font-weight: 500; line-height: 1.5; margin: 0; }
 .paper-title a { color: var(--text); text-decoration: none; }
 .paper-title a:hover { color: var(--accent); }
-.paper-authors { font-size: 0.75rem; color: var(--text-muted); max-width: none; }
 .paper-venue-full { font-size: 0.75rem; color: var(--text-muted); font-style: italic; }
 </style>

@@ -33,36 +33,54 @@ nextSlug: "star-lab"
 nextTitle: "STAR Lab — Drone Traffic Safety"
 ---
 
-<SystemMap
+<AgentFlow
   caption="How a case becomes a cited digest"
-  stages={[
+  note="ClearCase checks consistency and completeness within the file. It does not decide legal truth or predict outcomes."
+  layers={[
     {
-      label: "Read-only Clio ingest",
-      sub: "~200 records, 660 pages",
-      detail: "Pulls one matter with GET requests only. Text layers are read directly, scans go through OCR, and everything is cached by content hash.",
+      title: "Case file",
+      nodes: [
+        { id: "clio", label: "Clio matter", kind: "data", sub: "~200 records, 660 pages",
+          detail: "One matter with its notes, emails and PDFs, many of them scans. It is only ever read, never written to." },
+      ],
     },
     {
-      label: "Extraction agents",
-      sub: "structured JSON",
-      detail: "An LLM agent turns notes, emails and pages into facts, each carrying a source citation. Structured Clio fields become facts in plain code.",
+      title: "Ingest",
+      nodes: [
+        { id: "ingest", label: "Read-only ingest", kind: "tool", sub: "GET only",
+          detail: "Pulls the matter with GET requests only and caches everything by content hash. Structured Clio fields become facts in plain code." },
+        { id: "ocr", label: "RapidOCR", kind: "model", sub: "scans to text",
+          detail: "Turns scanned pages into text. Disabling a misbehaving line-angle classifier cut character error on office scans from 2.2% to 0.1%." },
+        { id: "retrieval", label: "Semantic retrieval", kind: "model", sub: "paraphrase-aware",
+          detail: "Replaced word-overlap retrieval. It answered 94% of paraphrased holdout questions while sending 26 items to the model instead of 34." },
+      ],
     },
     {
-      label: "Verifier",
-      sub: "19 gold cases",
-      detail: "A second agent checks every citation against the source. If a fact cannot be proven from the file, it is never shown.",
+      title: "Agents",
+      nodes: [
+        { id: "extract", label: "Extraction agents", kind: "agent", sub: "structured JSON",
+          detail: "LLM agents turn notes, emails and pages into facts, each carrying a source citation." },
+        { id: "verify", label: "Verifier", kind: "agent", sub: "second agent",
+          detail: "A second agent checks every citation against the source. If a fact cannot be proven from the file, it is never shown." },
+      ],
     },
     {
-      label: "Cited dashboard",
-      sub: "~90 seconds",
-      detail: "Every figure opens the exact PDF page or note it came from, with the supporting text highlighted, including inside scans.",
+      title: "Evaluation",
+      nodes: [
+        { id: "gold", label: "Gold evaluation set", kind: "data", sub: "19 gold cases",
+          detail: "19 hand-built cases with planted issues and known answers, run in CI with 105 pytest tests. It exposed the stage and lien bugs that the demo hid." },
+      ],
     },
     {
-      label: "Signed provider links",
-      sub: "Ed25519",
-      detail: "An attorney approves a subset of facts per provider. Each is signed, verified in the provider's own browser, and the server enforces the allowlist. Links expire and can be revoked.",
+      title: "Delivery",
+      nodes: [
+        { id: "links", label: "Signed provider links", kind: "tool", sub: "Ed25519",
+          detail: "An attorney approves a subset of facts per provider. Each is signed, verified in the provider's own browser, and the server enforces the allowlist. Links expire and can be revoked." },
+        { id: "digest", label: "Cited dashboard", kind: "out", sub: "~90 seconds",
+          detail: "Every figure opens the exact PDF page or note it came from, with the supporting text highlighted, including inside scans." },
+      ],
     },
   ]}
-  note="ClearCase checks consistency and completeness within the file. It does not decide legal truth or predict outcomes."
 />
 
 Personal-injury attorneys spend hours before each review reading dozens of PDFs, many of them scans, scattered across one case file. ClearCase gives them a cited summary of what the file says, what is missing, and where the settlement numbers stand. It was built in under 8 hours at the Swans Applied AI Hackathon (Law Di Gras 2026), then hardened into a tested system.

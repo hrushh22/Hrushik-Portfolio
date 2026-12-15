@@ -1,0 +1,184 @@
+---
+/* Narrative scene: a link under jamming, and the agent that restores it.
+   Schematic illustration, not measured data. */
+interface Props { caption?: string; note?: string; }
+const { caption = 'How the link survives a jammer', note } = Astro.props;
+
+const steps = [
+  { k: 'clean',  name: 'Link up',        text: 'The drone streams telemetry to the ground station on its current modulation scheme. Packets arrive intact.' },
+  { k: 'jam',    name: 'Jammer opens up', text: 'A hostile emitter floods the band. The waveform is swamped, packets start dropping, and the link degrades.' },
+  { k: 'detect', name: 'Agent reads the RF', text: 'The on-board agent inspects the live spectrum, classifies the interference against the jammer types it knows, and reasons about which scheme survives it.' },
+  { k: 'adapt',  name: 'Scheme switched', text: 'The agent emits a schema-valid instruction to retune. The link comes back on a modulation the jammer does not cover.' },
+];
+---
+<figure class="jam" data-step="0">
+  <figcaption class="jam-cap">{caption}</figcaption>
+
+  <div class="jam-stage">
+    <svg viewBox="0 0 200 104" role="img" aria-label="Schematic of a radio link being jammed and restored by an agent">
+      <rect width="200" height="104" fill="#070A0E"/>
+      <g class="jam-grid">
+        {Array.from({length:9}).map((_,i)=><line x1="0" y1={i*13} x2="200" y2={i*13}/>)}
+        {Array.from({length:11}).map((_,i)=><line x1={i*20} y1="0" x2={i*20} y2="104"/>)}
+      </g>
+
+      <!-- drone / transmitter -->
+      <g class="node node--tx" transform="translate(18,58)">
+        <circle class="node-ring" r="11"/>
+        <path class="node-ico" d="M-6,-3 L6,-3 M0,-3 L0,4 M-4,4 L4,4" />
+        <text y="20">drone</text>
+      </g>
+
+      <!-- ground station / receiver -->
+      <g class="node node--rx" transform="translate(182,58)">
+        <circle class="node-ring" r="11"/>
+        <path class="node-ico" d="M-5,4 L0,-4 L5,4 M-7,6 L7,6" />
+        <text y="20">ground</text>
+      </g>
+
+      <!-- carrier between them -->
+      <path class="carrier carrier--ok"  d="M31,58 Q60,42 80,58 T129,58 T171,58"/>
+      <path class="carrier carrier--bad" d="M31,58 Q45,40 55,62 Q66,78 76,48 Q88,30 97,70 Q108,84 118,44 Q130,30 141,66 Q152,80 162,52 L171,58"/>
+      <g class="packets">
+        {[0,1,2,3].map(i=><circle class="pkt" r="2" style={`--pd:${i*0.55}s`}/>)}
+      </g>
+
+      <!-- jammer -->
+      <g class="node node--jam" transform="translate(100,16)">
+        <circle class="node-ring" r="10"/>
+        <path class="node-ico" d="M-4,-5 L1,-1 L-2,1 L3,5" />
+        <text y="-15">jammer</text>
+      </g>
+      <g class="jam-beams">
+        {[-16,0,16].map(dx=><line x1="100" y1="27" x2={100+dx} y2="50"/>)}
+      </g>
+
+      <!-- agent -->
+      <g class="node node--agent" transform="translate(100,89)">
+        <rect class="node-box" x="-25" y="-9" width="50" height="18" rx="4"/>
+        <text class="node-boxt" y="4">AI agent</text>
+        <circle class="think" cx="-31" cy="0" r="2.2"/>
+        <circle class="think" cx="31" cy="0" r="2.2" style="--td:.4s"/>
+      </g>
+      <path class="agent-probe" d="M100,80 L100,66"/>
+      <path class="agent-cmd"   d="M112,84 Q150,80 176,66"/>
+    </svg>
+
+    <div class="jam-badge" aria-live="polite"><span class="jam-dot"></span><span class="jam-state"></span></div>
+  </div>
+
+  <div class="jam-steps" role="tablist">
+    {steps.map((s,i)=>(
+      <button class="jam-step" role="tab" data-i={i} aria-selected={i===0?'true':'false'}>
+        <span class="jam-num">{String(i+1).padStart(2,'0')}</span>
+        <span class="jam-name">{s.name}</span>
+      </button>
+    ))}
+  </div>
+  <div class="jam-detail">
+    {steps.map((s,i)=><p class={`jam-text${i===0?' is-on':''}`} data-i={i}>{s.text}</p>)}
+  </div>
+  <p class="jam-note">{note ?? 'Schematic illustration of the failure and recovery path. Not measured RF data.'}</p>
+</figure>
+
+<style>
+.jam { margin: var(--space-8) 0; }
+.jam-cap { font-family: var(--font-mono); font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--text-muted); margin-bottom:var(--space-4); }
+.jam-stage { position:relative; border:1px solid #1D2733; border-radius:8px; overflow:hidden; background:#070A0E; }
+.jam-stage svg { display:block; width:100%; height:auto; }
+.jam-grid line { stroke:#121A23; stroke-width:.3; }
+
+.node text { font-family:var(--font-mono); font-size:4px; fill:#64748B; text-anchor:middle; letter-spacing:.06em; }
+.node-ring { fill:rgba(34,211,238,.06); stroke:#22D3EE; stroke-width:.8; }
+.node-ico { fill:none; stroke:#22D3EE; stroke-width:1.1; stroke-linecap:round; }
+.node--jam .node-ring { fill:rgba(239,68,68,.07); stroke:#EF4444; opacity:.35; transition:opacity .4s; }
+.node--jam .node-ico { stroke:#EF4444; opacity:.35; transition:opacity .4s; }
+.node--jam text { fill:#7F1D1D; }
+.node-box { fill:rgba(245,158,11,.08); stroke:#F59E0B; stroke-width:.8; opacity:.3; transition:opacity .4s; }
+.node-boxt { font-family:var(--font-mono); font-size:5px; fill:#F59E0B; text-anchor:middle; opacity:.3; transition:opacity .4s; }
+.think { fill:#F59E0B; opacity:0; }
+
+.carrier { fill:none; stroke-width:1.3; stroke-linecap:round; transition:opacity .45s; }
+.carrier--ok  { stroke:#22D3EE; filter:drop-shadow(0 0 3px rgba(34,211,238,.6)); opacity:1; }
+.carrier--bad { stroke:#EF4444; filter:drop-shadow(0 0 3px rgba(239,68,68,.6)); opacity:0; }
+.pkt { fill:#A5F3FC; opacity:0; }
+.jam-beams line { stroke:#EF4444; stroke-width:.7; stroke-dasharray:2 3; opacity:0; transition:opacity .4s; }
+.agent-probe, .agent-cmd { fill:none; stroke:#F59E0B; stroke-width:.9; stroke-dasharray:2.5 2.5; opacity:0; transition:opacity .4s; }
+
+/* ---- per-step state ---- */
+.jam[data-step="0"] .pkt { opacity:1; animation:pkt-run 2.2s linear infinite; animation-delay:var(--pd); offset-path:path("M31,58 Q60,42 80,58 T129,58 T171,58"); }
+.jam[data-step="1"] .carrier--ok,
+.jam[data-step="2"] .carrier--ok,
+.jam[data-step="3"] .carrier--ok { opacity:0; }
+.jam[data-step="1"] .carrier--bad,
+.jam[data-step="2"] .carrier--bad { opacity:1; }
+.jam[data-step="1"] .node--jam .node-ring,
+.jam[data-step="1"] .node--jam .node-ico,
+.jam[data-step="2"] .node--jam .node-ring,
+.jam[data-step="2"] .node--jam .node-ico { opacity:1; }
+.jam[data-step="1"] .jam-beams line,
+.jam[data-step="2"] .jam-beams line { opacity:.9; animation:beam 1.1s linear infinite; }
+.jam[data-step="2"] .node-box,
+.jam[data-step="2"] .node-boxt,
+.jam[data-step="3"] .node-box,
+.jam[data-step="3"] .node-boxt { opacity:1; }
+.jam[data-step="2"] .think { animation:think 1.1s ease-in-out infinite; animation-delay:var(--td,0s); }
+.jam[data-step="2"] .agent-probe { opacity:1; animation:dash 1s linear infinite; }
+.jam[data-step="3"] .agent-cmd { opacity:1; animation:dash 1s linear infinite; }
+.jam[data-step="3"] .carrier--ok { opacity:1; stroke:#84CC16; filter:drop-shadow(0 0 4px rgba(132,204,22,.7)); }
+.jam[data-step="3"] .pkt { opacity:1; fill:#BEF264; animation:pkt-run 1.6s linear infinite; animation-delay:var(--pd); offset-path:path("M31,58 Q60,42 80,58 T129,58 T171,58"); }
+
+@keyframes pkt-run { from{offset-distance:0%} to{offset-distance:100%} }
+@keyframes beam { to { stroke-dashoffset:-10 } }
+@keyframes dash { to { stroke-dashoffset:-10 } }
+@keyframes think { 0%,100%{opacity:.2} 50%{opacity:1} }
+
+.jam-badge { position:absolute; top:.6rem; left:.75rem; display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:.58rem; letter-spacing:.1em; text-transform:uppercase; color:#8FA3B5; }
+.jam-dot { width:6px; height:6px; border-radius:50%; background:#22D3EE; }
+.jam[data-step="1"] .jam-dot, .jam[data-step="2"] .jam-dot { background:#EF4444; }
+.jam[data-step="3"] .jam-dot { background:#84CC16; }
+
+.jam-steps { display:grid; grid-template-columns:repeat(4,1fr); gap:var(--space-2); margin-top:var(--space-4); }
+@media (max-width:640px){ .jam-steps{ grid-template-columns:repeat(2,1fr) } }
+.jam-step { font:inherit; cursor:pointer; text-align:left; background:var(--bg-alt); border:1px solid var(--border); border-radius:6px; padding:var(--space-3); display:flex; flex-direction:column; gap:2px; transition:all var(--dur) var(--ease); }
+.jam-step:hover { border-color:var(--accent); }
+.jam-step[aria-selected="true"] { border-color:var(--accent); background:var(--accent-bg); }
+.jam-num { font-family:var(--font-mono); font-size:.6rem; color:var(--accent); font-weight:700; }
+.jam-name { font-size:.78rem; font-weight:600; color:var(--text); line-height:1.25; }
+.jam-detail { margin-top:var(--space-4); min-height:3.2rem; }
+.jam-text { display:none; margin:0; font-size:.875rem; line-height:1.6; color:var(--text-muted); max-width:64ch; }
+.jam-text.is-on { display:block; animation:jfade .3s var(--ease); }
+@keyframes jfade { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
+.jam-note { margin-top:var(--space-4); font-size:.7rem; color:var(--text-muted); font-style:italic; }
+@media (prefers-reduced-motion:reduce){ .jam *{animation:none !important} }
+</style>
+
+<script>
+document.querySelectorAll('.jam').forEach(fig => {
+  const steps = fig.querySelectorAll('.jam-step');
+  const texts = fig.querySelectorAll('.jam-text');
+  const state = fig.querySelector('.jam-state');
+  const names = ['link up','jammed','analysing','restored'];
+  let i = 0, timer = null, held = false;
+
+  const show = (n) => {
+    i = n;
+    fig.setAttribute('data-step', String(n));
+    steps.forEach(s => s.setAttribute('aria-selected', String(+s.getAttribute('data-i') === n)));
+    texts.forEach(t => t.classList.toggle('is-on', +t.getAttribute('data-i') === n));
+    if (state) state.textContent = names[n];
+  };
+  const loop = () => { timer = setInterval(() => { if (!held) show((i + 1) % 4); }, 3800); };
+
+  steps.forEach(s => s.addEventListener('click', () => {
+    held = true; clearInterval(timer);
+    show(+s.getAttribute('data-i'));
+  }));
+
+  show(0);
+  const io = new IntersectionObserver(e => {
+    if (e[0].isIntersecting) { if (!timer) loop(); } else { clearInterval(timer); timer = null; }
+  }, { threshold: 0.25 });
+  io.observe(fig);
+});
+</script>

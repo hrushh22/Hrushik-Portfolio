@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Timeline from '../components/Timeline.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import PaperCard from '../components/PaperCard.astro';
+import PhotoCarousel from '../components/PhotoCarousel.astro';
 import { getCollection } from 'astro:content';
 
 const base = import.meta.env.BASE_URL;
@@ -22,6 +23,16 @@ const experience = [
   { org: 'IIT Patna — AI-NLP-ML Lab', title: 'NLP Research Intern', dates: 'Jan 2024 – Jul 2025', location: 'Remote', headline: 'ROUGE-1 +19% on QMSum; RCMS published at ICDAR 2025 (Core A)', bullets: ['Built RCMS: a BERT-encoder/GPT-2-decoder summarizer with cross-attention ablations on two novel multimodal datasets (7,130 threads each, including Hinglish), gaining ~6% ROUGE; published at ICDAR 2025.', 'Raised ROUGE-1 +19% on QMSum by building a timeline knowledge graph (REBEL, Neo4j) over 1,800+ transcripts.', 'Isolated +21% accuracy gain from Chain-of-Thought prompting by benchmarking six LLMs; served open weights via vLLM and TensorRT-LLM.'] },
   { org: 'Hum1AI', title: 'Machine Learning Engineer Intern', dates: 'Dec 2024 – May 2025', location: 'Remote', headline: 'Saved analysts 8+ hours/week; 99.5% uptime with K-S drift detection', bullets: ['Saved analysts 8+ hours/week by LoRA fine-tuning Mistral 7B on 5K domain documents for reliable dashboard function-calling, with a RAG layer grounding answers.', 'Sustained 99.5% uptime with a production MLOps pipeline (DVC, pytest, AWS Lambda, Kubernetes) whose K-S drift detection caught 20+ data-quality issues and triggered 12 automated retraining cycles.', 'Shipped a real-time 3D avatar (STT, LLM, lip-synced TTS) on NVIDIA A10G via AWS SageMaker; Nsight Systems profiling cut deployment time 40%.'] },
   { org: 'Apps Magnet', title: 'AI/ML Engineer Intern', dates: 'Jul – Dec 2023', location: 'Remote', headline: 'Ad-processing latency −65% (2.3 s to 0.8 s) over 100K+ daily records', bullets: ['Cut ad-processing latency 65% (2.3 s to 0.8 s) over 100K+ daily records by parallelizing API calls and adding a Redis cache.', 'Lifted summary quality +25% ROUGE for 10K+ daily articles via sentence-transformers ranking and spaCy NER.'] },
+];
+
+const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
+
+const labs = [
+  { lab: 'STAR Lab', inst: 'San Diego State University', pi: 'Dr. Arash Jahangiri', href: 'https://ccee.sdsu.edu/people/arash-jahangiri' },
+  { lab: 'DICE Lab', inst: 'San Diego State University', pi: 'Dr. Reza Akhavian', href: 'https://dice.sdsu.edu/reza-akhavian/' },
+  { lab: 'MVP Lab', inst: 'San Diego State University', pi: 'Dr. Xiaobai Liu', href: 'https://cs.sdsu.edu/people/xiaobai-liu/' },
+  { lab: 'Wireless Research Lab', inst: 'San Diego State University', pi: 'Dr. Tharm Ratnarajah', href: 'https://electrical.sdsu.edu/people/tharm-ratnarajah' },
+  { lab: 'AI-NLP-ML Lab', inst: 'IIT Patna', pi: 'Dr. Sriparna Saha', href: 'https://www.iitp.ac.in/~sriparna/' },
 ];
 
 const papers = [
@@ -67,8 +78,7 @@ const awards = [
         </div>
       </div>
       <div class="hero-photo-wrap">
-        <!-- TODO-ASSET: best headshot from photo-1..5.jpg -->
-        <img src={`${base}/img/photo-1.jpg`} alt="Hrushik Mehta" class="hero-photo" width="400" height="500" loading="eager" />
+        <PhotoCarousel images={heroPhotos} alt="Hrushik Mehta" />
       </div>
     </div>
   </section>
@@ -82,7 +92,7 @@ const awards = [
       <div class="proof-sep"></div>
       <div class="proof-stat"><span class="proof-num">7</span><span class="proof-label">Internships</span></div>
       <div class="proof-sep"></div>
-      <div class="proof-stat"><span class="proof-num">2</span><span class="proof-label">Research Labs</span></div>
+      <div class="proof-stat"><span class="proof-num">5</span><span class="proof-label">Research Labs</span></div>
     </div>
   </div>
 
@@ -183,6 +193,22 @@ const awards = [
     <div class="container">
       <div class="section-label">Experience</div>
       <Timeline roles={experience} />
+    </div>
+  </section>
+
+  <!-- RESEARCH LABS -->
+  <section id="labs" class="section--tight">
+    <div class="container">
+      <div class="section-label">Research labs</div>
+      <div class="labs-grid">
+        {labs.map(l => (
+          <div class="lab-card">
+            <div class="lab-name">{l.lab}</div>
+            <div class="lab-inst">{l.inst}</div>
+            <a class="lab-pi" href={l.href} target="_blank" rel="noopener">{l.pi} ↗</a>
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 
@@ -299,8 +325,14 @@ const awards = [
 .chip--language{ color: #B4532A; border-color: #B4532A; background: rgba(180,83,42,0.08); }
 .chip--systems { color: #6366F1; border-color: #6366F1; background: rgba(99,102,241,0.08); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-.hero-photo-wrap { border-radius: 16px; overflow: hidden; aspect-ratio: 4/5; }
-.hero-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-photo-wrap { width: 100%; }
+
+.labs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-4); }
+.lab-card { display: flex; flex-direction: column; gap: 4px; padding: var(--space-4); border: 1px solid var(--border); border-radius: 12px; background: var(--bg-alt); }
+.lab-name { font-size: 0.95rem; font-weight: 600; }
+.lab-inst { font-size: 0.75rem; color: var(--text-muted); }
+.lab-pi { margin-top: var(--space-2); font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); text-decoration: none; }
+.lab-pi:hover { text-decoration: underline; }
 
 .proof-strip { background: var(--bg-alt); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: var(--space-8) 0; margin: var(--space-12) 0 0; }
 .proof-inner { display: flex; align-items: center; justify-content: center; gap: var(--space-8); flex-wrap: wrap; }

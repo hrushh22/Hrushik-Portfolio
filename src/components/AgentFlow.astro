@@ -1,0 +1,120 @@
+---
+/* Layered architecture with typed nodes and animated flow.
+   Click a node to see what happens there. */
+type NodeKind = 'user' | 'agent' | 'model' | 'tool' | 'data' | 'out';
+interface Node { id: string; label: string; kind: NodeKind; sub?: string; detail: string; }
+interface Layer { title: string; nodes: Node[]; }
+interface Props { layers: Layer[]; caption?: string; note?: string; }
+const { layers, caption = 'Architecture', note } = Astro.props;
+
+const kindLabel: Record<NodeKind,string> = {
+  user:'input', agent:'AI agent', model:'model', tool:'tool', data:'data', out:'output',
+};
+const all = layers.flatMap(l => l.nodes);
+const agentCount = all.filter(n => n.kind === 'agent').length;
+const kindsUsed = [...new Set(all.map(n => n.kind))];
+---
+<figure class="af">
+  <div class="af-head">
+    <figcaption class="af-cap">{caption}</figcaption>
+    {agentCount > 0 && <span class="af-count">{agentCount} AI {agentCount === 1 ? 'agent' : 'agents'}</span>}
+  </div>
+
+  <div class="af-legend">
+    {kindsUsed.map(k => (
+      <span class="af-key"><i class={`af-sw af-sw--${k}`}></i>{kindLabel[k]}</span>
+    ))}
+  </div>
+
+  <div class="af-board">
+    {layers.map((layer, li) => (
+      <>
+        <div class="af-layer">
+          <span class="af-ltitle">{layer.title}</span>
+          <div class="af-nodes">
+            {layer.nodes.map(n => (
+              <button class={`af-node af-node--${n.kind}`} data-id={n.id}>
+                <span class="af-kind">{kindLabel[n.kind]}</span>
+                <span class="af-label">{n.label}</span>
+                {n.sub && <span class="af-sub">{n.sub}</span>}
+                {n.kind === 'agent' && <span class="af-pulse"></span>}
+              </button>
+            ))}
+          </div>
+        </div>
+        {li < layers.length - 1 && (
+          <div class="af-wire" aria-hidden="true">
+            <span style={`--wd:${li * 0.4}s`}></span>
+          </div>
+        )}
+      </>
+    ))}
+  </div>
+
+  <div class="af-detail" aria-live="polite">
+    {all.map((n, i) => (
+      <p class={`af-dtext${i === 0 ? ' is-on' : ''}`} data-id={n.id}>
+        <span class={`af-dkind af-dkind--${n.kind}`}>{kindLabel[n.kind]}</span>
+        <strong>{n.label}.</strong> {n.detail}
+      </p>
+    ))}
+  </div>
+  {note && <p class="af-note">{note}</p>}
+</figure>
+
+<style>
+.af { margin:var(--space-8) 0; padding:var(--space-6); border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+.af-head { display:flex; align-items:baseline; justify-content:space-between; gap:var(--space-4); flex-wrap:wrap; }
+.af-cap { font-family:var(--font-mono); font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--text-muted); }
+.af-count { font-family:var(--font-mono); font-size:.65rem; color:var(--accent); border:1px solid var(--accent); border-radius:999px; padding:.15em .6em; }
+.af-legend { display:flex; flex-wrap:wrap; gap:var(--space-4); margin:var(--space-4) 0 var(--space-6); }
+.af-key { display:flex; align-items:center; gap:5px; font-family:var(--font-mono); font-size:.6rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-muted); }
+.af-sw { width:9px; height:9px; border-radius:2px; display:inline-block; }
+.af-sw--user{background:#94A3B8} .af-sw--agent{background:#F59E0B} .af-sw--model{background:var(--accent)}
+.af-sw--tool{background:#A78BFA} .af-sw--data{background:#64748B} .af-sw--out{background:#84CC16}
+
+.af-board { display:flex; flex-direction:column; }
+.af-layer { display:flex; flex-direction:column; gap:var(--space-2); }
+.af-ltitle { font-family:var(--font-mono); font-size:.58rem; text-transform:uppercase; letter-spacing:.1em; color:var(--text-muted); }
+.af-nodes { display:grid; grid-template-columns:repeat(auto-fit,minmax(9rem,1fr)); gap:var(--space-2); }
+.af-node { position:relative; font:inherit; text-align:left; cursor:pointer; background:var(--bg-alt); border:1px solid var(--border); border-left-width:3px; border-radius:6px; padding:var(--space-3); display:flex; flex-direction:column; gap:2px; transition:transform var(--dur) var(--ease), border-color var(--dur), background var(--dur); }
+.af-node:hover { transform:translateY(-2px); }
+.af-node.is-on { background:var(--accent-bg); }
+.af-node--user{border-left-color:#94A3B8} .af-node--agent{border-left-color:#F59E0B}
+.af-node--model{border-left-color:var(--accent)} .af-node--tool{border-left-color:#A78BFA}
+.af-node--data{border-left-color:#64748B} .af-node--out{border-left-color:#84CC16}
+.af-node.is-on { border-color:var(--accent); border-left-color:var(--accent); }
+.af-kind { font-family:var(--font-mono); font-size:.52rem; text-transform:uppercase; letter-spacing:.08em; color:var(--text-muted); }
+.af-label { font-size:.8rem; font-weight:650; color:var(--text); line-height:1.25; }
+.af-sub { font-family:var(--font-mono); font-size:.62rem; color:var(--accent); }
+.af-pulse { position:absolute; top:.5rem; right:.5rem; width:6px; height:6px; border-radius:50%; background:#F59E0B; animation:af-blip 1.8s ease-in-out infinite; }
+@keyframes af-blip { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.3;transform:scale(.7)} }
+
+.af-wire { height:1.5rem; margin-left:1.1rem; width:2px; background:var(--border); position:relative; overflow:hidden; }
+.af-wire span { position:absolute; inset:0; background:linear-gradient(180deg,transparent,var(--accent),transparent); animation:af-flow 2.2s linear infinite; animation-delay:var(--wd,0s); }
+@keyframes af-flow { from{transform:translateY(-100%)} to{transform:translateY(100%)} }
+
+.af-detail { margin-top:var(--space-6); padding-top:var(--space-4); border-top:1px solid var(--border); min-height:3.6rem; }
+.af-dtext { display:none; margin:0; font-size:.86rem; line-height:1.6; color:var(--text-muted); max-width:64ch; }
+.af-dtext.is-on { display:block; animation:af-fade .3s var(--ease); }
+.af-dtext strong { color:var(--text); }
+@keyframes af-fade { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
+.af-dkind { font-family:var(--font-mono); font-size:.55rem; text-transform:uppercase; letter-spacing:.08em; padding:.15em .5em; border-radius:3px; margin-right:var(--space-2); color:#fff; }
+.af-dkind--user{background:#94A3B8} .af-dkind--agent{background:#F59E0B} .af-dkind--model{background:var(--accent)}
+.af-dkind--tool{background:#A78BFA} .af-dkind--data{background:#64748B} .af-dkind--out{background:#84CC16}
+.af-note { margin-top:var(--space-4); font-size:.72rem; color:var(--text-muted); font-style:italic; }
+@media (prefers-reduced-motion:reduce){ .af-wire span,.af-pulse{animation:none} }
+</style>
+
+<script>
+document.querySelectorAll('.af').forEach(fig => {
+  const nodes = fig.querySelectorAll('.af-node');
+  const texts = fig.querySelectorAll('.af-dtext');
+  if (nodes[0]) nodes[0].classList.add('is-on');
+  nodes.forEach(n => n.addEventListener('click', () => {
+    const id = n.getAttribute('data-id');
+    nodes.forEach(x => x.classList.toggle('is-on', x === n));
+    texts.forEach(t => t.classList.toggle('is-on', t.getAttribute('data-id') === id));
+  }));
+});
+</script>

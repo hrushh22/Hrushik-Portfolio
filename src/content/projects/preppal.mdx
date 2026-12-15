@@ -25,31 +25,48 @@ nextSlug: "infercert-agent"
 nextTitle: "InferCert Agent"
 ---
 
-<SystemMap
+<AgentFlow
   caption="One session, end to end"
-  stages={[
+  note="Built for a hackathon. Mostly a scripted pipeline, with no autonomous decision-making agent."
+  layers={[
     {
-      label: "Resume and job match",
-      sub: "setup",
-      detail: "The user uploads a resume PDF and pastes a job description. Semantic matching finds relevant skills, experience and gaps.",
+      title: "Setup",
+      nodes: [
+        { id: "user", label: "Resume and job description", kind: "user", sub: "upload",
+          detail: "The user uploads a resume PDF and pastes a job description. Everything personalized in the session starts from these two inputs." },
+      ],
     },
     {
-      label: "Question bank",
-      sub: "personalized",
-      detail: "Behavioral, technical and situational questions are generated for the specific role and the user's background.",
+      title: "Question generation",
+      nodes: [
+        { id: "match", label: "Resume-job matching", kind: "model", sub: "semantic",
+          detail: "Semantic matching finds relevant skills, experience and gaps, then generates behavioral, technical and situational questions for the role. It transforms input into questions but does not decide what happens next." },
+      ],
     },
     {
-      label: "Live interview",
-      sub: "Polly + Vision, 5 s",
-      detail: "Amazon Polly speaks each question. Claude Vision samples the webcam feed every 5 seconds for posture, eye contact and presentation cues.",
+      title: "Live interview",
+      nodes: [
+        { id: "polly", label: "Amazon Polly", kind: "tool", sub: "speech",
+          detail: "Deterministic text to speech. It speaks each question and the feedback so the session feels like a conversation." },
+        { id: "vision", label: "Claude Vision", kind: "model", sub: "every 5 s",
+          detail: "Samples the webcam feed every 5 seconds and comments on posture, eye contact and presentation cues. The interval is a fixed timer, so this is analysis on a schedule, not an agent choosing when to look." },
+      ],
     },
     {
-      label: "Session state",
-      sub: "DynamoDB",
-      detail: "Session state, question history and feedback are stored so users can track improvement across sessions.",
+      title: "Persistence",
+      nodes: [
+        { id: "ddb", label: "DynamoDB", kind: "data", sub: "session state",
+          detail: "Keeps session state, question history and feedback outside the request cycle so users can track improvement across sessions." },
+      ],
+    },
+    {
+      title: "Output",
+      nodes: [
+        { id: "out", label: "Spoken questions and feedback", kind: "out",
+          detail: "What the user experiences: personalized questions read aloud and body language feedback during the answer." },
+      ],
     },
   ]}
-  note="Built for a hackathon. Not a production service."
 />
 
 Interview coaching is expensive and hard to schedule, and generic practice sites ask the same questions to everyone and say nothing about how you come across on camera. PrepPal tailors the questions to your resume and the role, then comments on your body language as you answer.
