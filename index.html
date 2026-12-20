@@ -1304,7 +1304,7 @@
       <div class="collapsible proj-collapsible">
         <div class="collapsible-inner">
           <p class="project-desc">
-        Full recommender-system research stack on Amazon Reviews 2023 Video Games. A two-tower encoder retrieves up to 200 candidates from 1.6M items in under 0.1ms (FAISS HNSW, recall@100 ≥ 94%), a DCN-v2 cross-network ranker scores them with 16 features, and the whole forward pass runs in-browser via ONNX Runtime. Evaluated with a pre-registered three-window protocol and a locked holdout A/B replay: two-stage hit@10 +33% over SASRec (Δ = 0.0138, p = 1.8e-9, 26,700 users). SASRec sequential and TIGER semantic-ID generative retrieval serve as baselines.
+        Full recommender-system research stack on Amazon Reviews 2023 Video Games. A two-tower encoder retrieves up to 200 candidates from 1.6M items in under 0.1ms (FAISS HNSW, recall@100 ≥ 94%), a DCN-v2 cross-network ranker scores them with 16 features, and the whole forward pass runs in-browser via ONNX Runtime. Evaluated with a pre-registered three-window protocol: Q1 (two-stage vs SASRec, NDCG@10 +0.0071, p &lt; 1e-4) and Q2 (TIGER vs two-tower, cold Recall@50 +0.0076, p &lt; 1e-4) both confirmed on the test window. Holdout A/B replay (26,700 users, locked): two-stage hit@10 +33% over SASRec (Δ = 0.0138, p = 1.8e-9).
       </p>
           <div class="project-tech">
           <span class="tech-chip">PyTorch</span>
