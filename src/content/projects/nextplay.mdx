@@ -80,6 +80,8 @@ The cost of this discipline is that I could not iterate on the holdout when some
 
 On the locked holdout, replayed as an A/B test over 26,700 users with SASRec as control, the two-stage system lifts hit@10 by **+33%** (delta 0.0138, p = 1.8e-9). NDCG@10 is 0.0325 against 0.0237 for SASRec. The trade-off is coverage: **1.39% Coverage@10 versus 15.11%** for SASRec, because the ranker only sees 200 retrieved candidates.
 
+The two questions pre-registered for the test window (60,672 users) both came out in favor. The two-stage ranker beats SASRec by **+0.0071 NDCG@10**, and TIGER, a generative retriever over semantic IDs, beats the two-tower on cold-user **Recall@50 by +0.0076**. Both are Holm-corrected with p < 1e-4.
+
 <details>
 <summary>Full methodology and honest limits</summary>
 
@@ -87,7 +89,7 @@ On the locked holdout, replayed as an A/B test over 26,700 users with SASRec as 
 
 **Statistics.** Three independent tests agree on the same point estimate, +0.0138 hit@10, with a 95% CI of roughly [0.0093, 0.0183]: Welch t-test, bootstrap, and CUPED-adjusted Welch. The sample ratio mismatch check gave p = 0.88, so there is no assignment imbalance. NDCG@10 95% bootstrap CIs are [0.0310, 0.0341] for two-stage and [0.0225, 0.0250] for SASRec.
 
-**Baselines.** Popularity, co-visitation, BPR matrix factorization, two-tower retrieval only, and SASRec. A TIGER semantic-ID baseline is benchmarked on validation only. Its holdout result is pending, so the comparison set is incomplete.
+**Baselines.** Popularity, co-visitation, BPR matrix factorization, two-tower retrieval only, and SASRec. TIGER semantic-ID generative retrieval (3 seeds) is compared on the validation and test windows. The test-window 95% CIs are [0.0062, 0.0079] for the SASRec gap and [0.0064, 0.0089] for the cold-user gap, and both verdicts hold under all-catalogue and no-first-event-dated sensitivity checks.
 
 **Scale track, kept separate.** A distinct Electronics run indexes 1.6M items with HNSW, reaching 94% recall@100 at under 0.1 ms per query. This is a latency and recall check on a different catalog. It is not part of the Video Games A/B result above.
 

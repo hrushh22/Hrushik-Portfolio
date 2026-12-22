@@ -3,20 +3,34 @@ slug: scholarstack
 title: "ScholarStack: RAG Resume Generator"
 domain: systems
 eyebrow: "RAG · NLP · Applied AI"
-summary: "Turns a job posting into a reference resume with cited sources, using retrieval over 27,000 resume chunks and O*NET occupation profiles. Scored on precision@k and groundedness against TF-IDF and LLM-only baselines."
-role: "Solo project"
-timeline: "2025"
-stack: "Python · FAISS · LangChain · OpenAI · O*NET API · Streamlit"
+summary: "Turns a job posting into a reference resume where every line cites the real resume it came from. Retrieval over 27,207 chunks of 2,480 resumes backs 84.6% of generated lines, against 55.6% for the same LLM with no retrieval."
+role: "Course project (BDA 696)"
+timeline: "Fall 2026"
+stack: "Python · pgvector · FAISS · MiniLM · gpt-oss-120b · O*NET"
 award: ""
 links:
+  - { label: "Live demo", href: "https://hrushh22.github.io/ScholarStack/" }
   - { label: "GitHub", href: "https://github.com/hrushh22/ScholarStack" }
 metrics:
-  - value: "27,000+"
-    label: "Resume chunks indexed"
-    measured: "FAISS index over 27,000 resume chunks from public datasets, plus O*NET occupation profiles for job-skill mapping"
+  - value: "84.6%"
+    label: "Generated lines backed by real resumes"
+    sub: "vs 55.6% for the same LLM with no retrieval"
+    measured: "24 held-out postings, one per resume category. A second model from a different family than the writer checked every generated line against the closest real resume lines retrieved for that posting. The chance level, checking the same lines against resumes for an unrelated job, was 17.6%."
+  - value: "61.6%"
+    label: "Right-category precision, top 8"
+    sub: "vs 32.3% for TF-IDF"
+    measured: "240 LinkedIn postings (10 per resume category) set aside at the start and never used for tuning. Setup shown is the one the site uses: MiniLM over section chunks, queried with title plus extracted skills."
+  - value: "27,207"
+    label: "Resume chunks searched"
+    sub: "from 2,480 real resumes"
+    measured: "Chunks of 2,480 resumes stored in Postgres with pgvector. O*NET occupation profiles and about 106k LinkedIn postings supply the job side."
+  - value: "0.25 ms"
+    label: "HNSW query over 106,291 vectors"
+    sub: "99.1% of exact top-10 results"
+    measured: "On all 106,291 posting vectors, exact FAISS search takes 1.96 ms per query and HNSW takes 0.25 ms while still finding 99.1% of the same top-10 results."
 problem: "Writing a targeted resume for each job application requires manually mapping skills from a job posting to past experience. Generic templates do not cite sources or explain why each section is included."
-built: "A retrieval pipeline over 27,000 resume chunks and O*NET occupation profiles. Given a job posting, it retrieves the most relevant experience snippets, structures them into a resume format, and cites every inserted section to its source chunk and O*NET skill mapping."
-changed: "Precision@k and groundedness measured against TF-IDF and LLM-only baselines. Retrieved approach outperforms LLM-only on groundedness (every section has a traceable source) and matches TF-IDF on precision@k while adding semantic flexibility."
+built: "The browser embeds the posting title plus extracted skills with MiniLM. That vector searches 27,207 chunks of 2,480 resumes in Postgres with pgvector and finds the closest O*NET occupation. gpt-oss-120b on Groq writes the reference resume from that evidence only and must cite chunk ids; citations to chunks that were never retrieved are thrown out. If you paste your own resume, it flags what is missing."
+changed: "On 24 held-out postings, 84.6% of generated lines are backed by real resumes, against 55.6% for the same LLM with no retrieval. On 240 held-out postings, dense retrieval roughly doubles right-category precision over TF-IDF (61.6% vs 32.3%)."
 takeaway: "Groundedness (can you trace every claim to a source?) is a better metric for a resume generator than fluency alone, because an uncited claim that sounds good is still a liability."
 nextSlug: ""
 nextTitle: ""
@@ -24,17 +38,17 @@ nextTitle: ""
 
 <ArchGraph
   caption="Retrieval-augmented generation flow"
-  note="Evaluated against TF-IDF retrieval and LLM-only generation."
+  note="Evaluated against TF-IDF retrieval and the same LLM with no retrieval."
   nodes={[
     { id: "posting", label: "Job posting", kind: "user", sub: "pasted text", col: 0, row: 1,
       detail: "The user pastes a job posting. Required skills are extracted from it." },
     { id: "onet", label: "O*NET API", kind: "tool", sub: "occupation profiles", col: 1, row: 0,
       detail: "Maps the posting's skill requirements to standardized O*NET occupation descriptors, giving retrieval a shared vocabulary beyond the posting's exact words." },
-    { id: "faiss", label: "FAISS index", kind: "data", sub: "27K chunks", col: 1, row: 2,
-      detail: "Dense retrieval over 27,000 resume chunks from public datasets returns the most relevant experience snippets." },
-    { id: "gen", label: "Resume generator", kind: "model", sub: "grounded", col: 2, row: 1,
-      detail: "A language model structures the retrieved chunks into resume sections. It writes from retrieved text rather than free-form, which is what keeps every claim traceable. It is a fixed pipeline step, not an agent." },
-    { id: "resume", label: "Cited resume", kind: "out", sub: "Streamlit", col: 3, row: 1,
+    { id: "faiss", label: "pgvector search", kind: "data", sub: "27K chunks", col: 1, row: 2,
+      detail: "Searches 27,207 chunks of 2,480 real resumes in Postgres with pgvector, using a vector the browser computed with MiniLM from the title and extracted skills." },
+    { id: "gen", label: "Resume generator", kind: "model", sub: "gpt-oss-120b", col: 2, row: 1,
+      detail: "gpt-oss-120b writes the reference resume from the retrieved evidence only and must cite chunk ids. Citations to chunks that were not retrieved are thrown out. It is a fixed pipeline step, not an agent." },
+    { id: "resume", label: "Cited resume", kind: "out", sub: "in the browser", col: 3, row: 1,
       detail: "Each section cites its source chunk and the O*NET skill it addresses, so every claim can be traced back." },
   ]}
   edges={[
@@ -50,25 +64,25 @@ Tailoring a resume to each job means manually matching the posting's requirement
 
 ## The hard part
 
-A language model can write a fluent resume that quietly invents things. The decision that shaped this project was treating groundedness, meaning whether every claim traces to a source, as the metric that matters, rather than fluency. An uncited claim that sounds good is still a liability.
+A language model can write a fluent resume that quietly invents things. Without retrieval, the same model produced lines like "a 20% reduction in month-end close time" that no real resume supports. So the metric that mattered was groundedness, whether each line traces to a source, and a second model from a different family checks every line.
 
-That pushed the design toward retrieval. Job postings and resumes describe the same skills in different words, so plain keyword matching misses paraphrases. Mapping requirements through O*NET occupation profiles and retrieving with FAISS gives semantic flexibility, while the assembly step attaches a citation to each inserted section.
+The less obvious finding was about the query. A lot of job ads open with a paragraph about the company, and the encoder only reads the first 256 tokens, so embedding the whole ad scored 56.5% on right category. Embedding the title plus extracted skills scored 61.6%. What you embed mattered more than which model you use.
 
 ## Result
 
-Against two baselines, TF-IDF retrieval with the same assembly pipeline and LLM-only generation, the retrieval approach beat LLM-only on groundedness and was comparable to TF-IDF on precision@k, while adding synonym and paraphrase matching.
+On 24 held-out postings, 84.6% of ScholarStack's lines are backed by real resumes, against 55.6% for the same LLM with no retrieval and 17.6% for lines checked against an unrelated job. Retrieval also doubles the share of lines that are supported without adding numbers, tools or team sizes the resumes never mention (33.4% vs 15.6%). On 240 held-out postings, dense retrieval roughly doubles right-category precision over TF-IDF.
 
 <details>
 <summary>Full methodology and honest limits</summary>
 
-**Stack.** Python, FAISS, LangChain, OpenAI, O*NET API, Streamlit.
+**Retrieval comparison (top 8, 240 postings never used for tuning).** MiniLM over section chunks with a title plus skills query, the setup the site uses, scores 61.6% right category and 60.3% shared hard skill. GTE-small scores 61.8% and 59.2%, BGE-small 57.8% and 58.9%, fixed 120-word windows 60.0% and 68.1%, and TF-IDF 32.3% and 77.0%.
 
-**Metrics.** Precision@k and groundedness, scored on the retrieved output against both baselines.
+**TF-IDF wins on skill overlap, by design.** That measure is close to keyword matching, so it favors TF-IDF. MiniLM did about as well as GTE-small and embeds a query six times faster (0.8 ms vs 5.0 ms), which is why it can run in the browser.
 
-**The groundedness win is partly structural.** LLM-only output has no citations by construction, so it cannot score well on a traceability measure. The comparison is fair as a statement about what each approach provides, but it is not a close contest.
+**Generation (24 held-out postings, one per category).** ScholarStack with gpt-oss-120b covers 81.3% of the posting's skills and 45.2% of the occupation's top skills. The no-retrieval LLM covers 68.2% and 38.7%, and TF-IDF keyword advice 30.2% and 9.1%. The smaller gpt-oss-20b backs 78.9% of lines.
 
-**Precision@k is a tie, not a win.** The retrieval approach matched TF-IDF rather than beating it. The benefit over TF-IDF is flexibility, not a measured accuracy gain.
+**Search speed.** Exact FAISS search over all 106,291 posting vectors takes 1.96 ms per query. HNSW takes 0.25 ms and finds 99.1% of the same top-10 results. The live Postgres search returns the same top 8 as FAISS exact search, which is checked every time the data loads.
 
-**Limits.** This is a solo project built on public resume data, not a deployed product. I have not run a user study on whether the generated resumes perform better with recruiters, and the corpus is not a sample of any particular applicant's own history.
+**Limits.** This is a course project on public resume data, judged by a model rather than by recruiters. I have not run a user study on whether the generated resumes perform better in hiring, and the sample is 24 postings for generation.
 
 </details>
