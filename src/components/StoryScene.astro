@@ -1,0 +1,116 @@
+---
+/* Shared shell for the narrative project scenes: dark stage, step tabs,
+   live badge, autoplay that pauses off-screen and holds on click.
+   Each scene passes its SVG drawing in the slot and styles its own
+   per-step states with :global(.ss[data-step="n"]). */
+interface Step { name: string; text: string; }
+interface Props {
+  caption: string;
+  note: string;
+  label: string;
+  steps: Step[];
+  states: string[];
+  colors: string[];
+}
+const { caption, note, label, steps, states, colors } = Astro.props;
+const vars = colors.map((c, i) => `--c${i}:${c}`).join(';');
+---
+<figure class="ss" data-step="0" data-states={states.join('|')} style={vars}>
+  <figcaption class="ss-cap">{caption}</figcaption>
+
+  <div class="ss-stage">
+    <svg viewBox="0 0 200 104" role="img" aria-label={label}>
+      <rect width="200" height="104" fill="#07090F"/>
+      <g class="ss-grid">
+        {Array.from({ length: 9 }).map((_, i) => <line x1="0" y1={i * 13} x2="200" y2={i * 13}/>)}
+        {Array.from({ length: 11 }).map((_, i) => <line x1={i * 20} y1="0" x2={i * 20} y2="104"/>)}
+      </g>
+      <slot />
+    </svg>
+    <div class="ss-badge" aria-live="polite"><span class="ss-dot"></span><span class="ss-state"></span></div>
+  </div>
+
+  <div class="ss-steps" role="tablist">
+    {steps.map((s, i) => (
+      <button class="ss-step" role="tab" data-i={i} aria-selected={i === 0 ? 'true' : 'false'}>
+        <span class="ss-num">{String(i + 1).padStart(2, '0')}</span>
+        <span class="ss-name">{s.name}</span>
+      </button>
+    ))}
+  </div>
+  <div class="ss-detail">
+    {steps.map((s, i) => <p class={`ss-text${i === 0 ? ' is-on' : ''}`} data-i={i}>{s.text}</p>)}
+  </div>
+  <p class="ss-note">{note}</p>
+</figure>
+
+<style>
+.ss { margin: var(--space-8) 0; }
+.ss-cap { font-family: var(--font-mono); font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--text-muted); margin-bottom:var(--space-4); }
+.ss-stage { max-width:720px; margin-inline:auto; position:relative; border:1px solid #1D2733; border-radius:8px; overflow:hidden; background:#07090F; }
+.ss-stage svg { display:block; width:100%; height:auto; }
+.ss-grid line { stroke:#111823; stroke-width:.3; }
+
+/* shared drawing vocabulary for scenes */
+.ss :global(.ss-lbl) { font-family:var(--font-mono); font-size:3.6px; fill:#4B5B6E; text-anchor:middle; letter-spacing:.12em; text-transform:uppercase; }
+.ss :global(.ss-t) { font-family:var(--font-mono); font-size:3.4px; fill:#8FA3B5; text-anchor:middle; }
+.ss :global(.ss-read) { font-family:var(--font-mono); font-size:3.6px; fill:#8FA3B5; text-anchor:middle; letter-spacing:.04em; opacity:0; transition:opacity .35s; }
+.ss :global(.ss-read--win) { fill:#BEF264; }
+.ss :global(.ss-flow) { fill:none; stroke-width:.7; stroke-dasharray:2 2; opacity:0; transition:opacity .4s; }
+.ss[data-step="0"] :global(.ss-read[data-for="0"]),
+.ss[data-step="1"] :global(.ss-read[data-for="1"]),
+.ss[data-step="2"] :global(.ss-read[data-for="2"]),
+.ss[data-step="3"] :global(.ss-read[data-for="3"]) { opacity:1; }
+.ss :global(.ss-fb) { transform-box:fill-box; transform-origin:center; }
+
+.ss-badge { position:absolute; top:.6rem; left:.75rem; display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:.58rem; letter-spacing:.1em; text-transform:uppercase; color:#8FA3B5; }
+.ss-dot { width:6px; height:6px; border-radius:50%; background:var(--c0); transition:background .3s; }
+.ss[data-step="1"] .ss-dot { background:var(--c1); }
+.ss[data-step="2"] .ss-dot { background:var(--c2); }
+.ss[data-step="3"] .ss-dot { background:var(--c3); }
+
+.ss-steps { display:grid; grid-template-columns:repeat(4,1fr); gap:var(--space-2); margin-top:var(--space-4); }
+@media (max-width:640px){ .ss-steps{ grid-template-columns:repeat(2,1fr) } }
+.ss-step { font:inherit; cursor:pointer; text-align:left; background:var(--bg-alt); border:1px solid var(--border); border-radius:6px; padding:var(--space-3); display:flex; flex-direction:column; gap:2px; transition:all var(--dur) var(--ease); }
+.ss-step:hover { border-color:var(--accent); }
+.ss-step[aria-selected="true"] { border-color:var(--accent); background:var(--accent-bg); }
+.ss-num { font-family:var(--font-mono); font-size:.6rem; color:var(--accent); font-weight:700; }
+.ss-name { font-size:.78rem; font-weight:600; color:var(--text); line-height:1.25; }
+.ss-detail { margin-top:var(--space-4); min-height:3.2rem; }
+.ss-text { display:none; margin:0; font-size:.875rem; line-height:1.6; color:var(--text-muted); max-width:64ch; }
+.ss-text.is-on { display:block; animation:ss-fade .3s var(--ease); }
+@keyframes ss-fade { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
+.ss-note { margin-top:var(--space-4); font-size:.7rem; color:var(--text-muted); font-style:italic; }
+@media (prefers-reduced-motion:reduce){ .ss :global(*){animation:none !important; transition:none !important} }
+</style>
+
+<script>
+document.querySelectorAll<HTMLElement>('.ss').forEach(fig => {
+  const steps = fig.querySelectorAll('.ss-step');
+  const texts = fig.querySelectorAll('.ss-text');
+  const state = fig.querySelector('.ss-state');
+  const names = (fig.dataset.states || '').split('|');
+  const n = steps.length;
+  let i = 0, timer: number | null = null, held = false;
+
+  const show = (k: number) => {
+    i = k;
+    fig.setAttribute('data-step', String(k));
+    steps.forEach(s => s.setAttribute('aria-selected', String(+(s.getAttribute('data-i') || 0) === k)));
+    texts.forEach(t => t.classList.toggle('is-on', +(t.getAttribute('data-i') || 0) === k));
+    if (state) state.textContent = names[k] || '';
+  };
+  const loop = () => { timer = window.setInterval(() => { if (!held) show((i + 1) % n); }, 4200); };
+
+  steps.forEach(s => s.addEventListener('click', () => {
+    held = true; if (timer) clearInterval(timer);
+    show(+(s.getAttribute('data-i') || 0));
+  }));
+
+  show(0);
+  const io = new IntersectionObserver(e => {
+    if (e[0].isIntersecting) { if (!timer && !held) loop(); } else { if (timer) clearInterval(timer); timer = null; }
+  }, { threshold: 0.25 });
+  io.observe(fig);
+});
+</script>

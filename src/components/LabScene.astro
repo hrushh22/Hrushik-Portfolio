@@ -1,0 +1,201 @@
+---
+/* LabMate narrative scene. Schematic illustration, not real telemetry. */
+import StoryScene from './StoryScene.astro';
+
+const steps = [
+  { name: 'Two streams', text: 'LabMate watches two streams that do not share a clock: sensor telemetry from the lab bench, and test results from the CI pipeline.' },
+  { name: 'One incident', text: 'When humidity spikes and a test times out on the same bench in the same time window, LabMate treats them as one incident with a confidence score, not two unrelated alerts.' },
+  { name: 'Respond', text: 'The response is automatic and needs no LLM call: the bench LED turns red for the severity, the buzzer pulses because humidity crossed its threshold, and Jira and Slack drafts are written.' },
+  { name: 'Recover and remember', text: 'For critical incidents a recovery agent runs a bounded, step-by-step plan and stops itself rather than looping. Resolved incidents are stored, so on-demand chat can answer root-cause questions from past incidents.' },
+];
+
+/* humidity trace: calm, and the same trace with a spike */
+const X0 = 28, X1 = 150, SPIKE = 125;
+const calm: string[] = [], spiky: string[] = [], hot: string[] = [];
+for (let x = X0; x <= X1; x += 1.5) {
+  const y = 34 + 1.8 * Math.sin(x / 4.2) + 0.8 * Math.sin(x / 1.7);
+  const bump = 13 * Math.exp(-(((x - SPIKE) / 3.6) ** 2));
+  calm.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+  spiky.push(`${x.toFixed(1)},${(y - bump).toFixed(1)}`);
+  if (x > SPIKE - 9 && x < SPIKE + 9) hot.push(`${x.toFixed(1)},${(y - bump).toFixed(1)}`);
+}
+const BAD = 7;
+const blocks = Array.from({ length: 9 }).map((_, i) => ({ x: 30 + i * 13 }));
+const plan = ['isolate bench', 'retry test', 'confirm stable'];
+---
+<StoryScene
+  caption="How LabMate turns two noisy streams into one incident"
+  note="Schematic illustration. LabMate runs fully simulated by default, one config flag away from real sensors, Jira and Slack."
+  label="Schematic of lab humidity telemetry and CI test results being correlated into one incident, answered with an LED, buzzer and ticket drafts, then recovered and stored"
+  steps={steps}
+  states={['watching', 'correlated', 'responding', 'recovered']}
+  colors={['#22D3EE', '#F59E0B', '#EF4444', '#84CC16']}
+>
+  <text class="ss-lbl" x="89" y="13">same bench, two streams</text>
+  <text class="ss-lbl" x="177" y="13">response</text>
+
+  <!-- lane labels -->
+  <g class="lm-lane">
+    <rect x="5" y="25" width="18" height="16" rx="2.5"/>
+    <path class="lm-drop" d="M14,28.5 C16.6,32 17.2,33.6 17.2,35 a3.2,3.2 0 0 1 -6.4,0 C10.8,33.6 11.4,32 14,28.5 z"/>
+    <text class="ss-t" x="14" y="46">humidity</text>
+  </g>
+  <g class="lm-lane">
+    <rect x="5" y="57" width="18" height="16" rx="2.5"/>
+    <text class="lm-ci" x="14" y="66.6">CI</text>
+    <text class="ss-t" x="14" y="78">tests</text>
+  </g>
+
+  <!-- humidity -->
+  <line class="lm-thr" x1={X0} y1="25" x2={X1} y2="25"/>
+  <text class="lm-thr-t" x={X1} y="23.4">threshold</text>
+  <polyline class="lm-calm" points={calm.join(' ')}/>
+  <polyline class="lm-spiky" points={spiky.join(' ')}/>
+  <polyline class="lm-hot" points={hot.join(' ')}/>
+
+  <!-- CI builds -->
+  {blocks.map((b, i) => (
+    <g class={`lm-build${i === BAD ? ' is-bad' : ''}`} style={`--bd:${i * 0.08}s`}>
+      <rect x={b.x} y="61" width="10" height="8" rx="1.5"/>
+      <path class="lm-okm" d={`M${b.x + 3.2},65.1 l1.2,1.2 l2.4,-2.5`}/>
+      {i === BAD && <path class="lm-x" d={`M${b.x + 3.6},63.6 l2.8,2.8 m0,-2.8 l-2.8,2.8`}/>}
+    </g>
+  ))}
+  <text class="lm-timeout" x={blocks[BAD].x + 5} y="74.4">timeout</text>
+
+  <!-- scan cursor -->
+  <line class="lm-cursor" x1={X0} y1="19" x2={X0} y2="71"/>
+
+  <!-- correlation window -->
+  <rect class="lm-win" x={SPIKE - 10} y="17" width="20" height="62" rx="2"/>
+  <text class="lm-win-t" x={SPIKE} y="84">one incident</text>
+  <path class="ss-flow lm-go" d={`M${SPIKE + 10},46 C150,46 152,46 158,46`}/>
+
+  <!-- respond -->
+  <g class="lm-respond">
+    <circle class="lm-led-glow ss-fb" cx="168" cy="29" r="5.5"/>
+    <circle class="lm-led" cx="168" cy="29" r="3.2"/>
+    <text class="ss-t" x="168" y="38.4">LED</text>
+    <g class="lm-buzz">
+      <rect x="181" y="26" width="5" height="6" rx="1"/>
+      <path class="lm-wave" d="M188,26.5 q2.2,2.5 0,5"/>
+      <path class="lm-wave lm-wave--2" d="M190.6,24.8 q3.6,4.2 0,8.4"/>
+    </g>
+    <text class="ss-t" x="185" y="38.4">buzzer</text>
+    {['Jira draft', 'Slack draft'].map((t, i) => (
+      <g class="lm-draft" style={`--dd:${0.5 + i * 0.25}s`}>
+        <rect x="160" y={44 + i * 11} width="34" height="8" rx="1.6"/>
+        <text x="177" y={49.1 + i * 11}>{t}</text>
+      </g>
+    ))}
+  </g>
+
+  <!-- recover -->
+  <g class="lm-recover">
+    {plan.map((p, i) => (
+      <g class="lm-step" style={`--sd:${0.2 + i * 0.45}s`}>
+        <rect x="160" y={44 + i * 8} width="4" height="4" rx=".8"/>
+        <path d={`M160.9,${46.1 + i * 8} l.8,.8 l1.6,-1.7`}/>
+        <text x="166.5" y={47.1 + i * 8}>{p}</text>
+      </g>
+    ))}
+    <g class="lm-store">
+      <ellipse cx="168" cy="72" rx="5" ry="1.6"/>
+      <path d="M163,72 v5.2 a5,1.6 0 0 0 10,0 v-5.2"/>
+      <text x="175.5" y="75.6">stored</text>
+    </g>
+  </g>
+
+  <text class="ss-read" data-for="0" x="100" y="97">bench telemetry and CI results, on separate clocks</text>
+  <text class="ss-read" data-for="1" x="100" y="97">humidity spike + test timeout, same window → one incident</text>
+  <text class="ss-read" data-for="2" x="100" y="97">LED to red · buzzer · Jira and Slack drafts · no LLM call</text>
+  <text class="ss-read ss-read--win" data-for="3" x="100" y="97">Best Proposal · Snapdragon Multiverse Hackathon 2026</text>
+</StoryScene>
+
+<style>
+.lm-lane rect { fill:#0E141C; stroke:#334155; stroke-width:.5; }
+.lm-drop { fill:#22D3EE; opacity:.85; }
+.lm-ci { font-family:var(--font-mono); font-size:5px; font-weight:700; fill:#94A3B8; text-anchor:middle; }
+
+.lm-thr { stroke:#7F1D1D; stroke-width:.4; stroke-dasharray:1.5 1.5; }
+.lm-thr-t { font-family:var(--font-mono); font-size:2.6px; fill:#7F1D1D; text-anchor:end; }
+.lm-calm, .lm-spiky, .lm-hot { fill:none; stroke-linecap:round; stroke-linejoin:round; transition:opacity .4s; }
+.lm-calm { stroke:#22D3EE; stroke-width:.8; filter:drop-shadow(0 0 1.5px rgba(34,211,238,.6)); }
+.lm-spiky { stroke:#22D3EE; stroke-width:.8; opacity:0; }
+.lm-hot { stroke:#EF4444; stroke-width:1.1; opacity:0; filter:drop-shadow(0 0 2px rgba(239,68,68,.8)); }
+
+.lm-build rect { fill:rgba(34,197,94,.12); stroke:#22C55E; stroke-width:.5; transition:fill .3s, stroke .3s; }
+.lm-build path { fill:none; stroke:#4ADE80; stroke-width:.7; stroke-linecap:round; }
+.lm-build path { transition:opacity .3s; }
+.lm-build .lm-x { opacity:0; }
+.lm-timeout { font-family:var(--font-mono); font-size:2.8px; fill:#FCA5A5; text-anchor:middle; opacity:0; transition:opacity .3s; }
+
+.lm-cursor { stroke:#67E8F9; stroke-width:.4; opacity:0; }
+.lm-win { fill:rgba(245,158,11,.05); stroke:#F59E0B; stroke-width:.6; stroke-dasharray:2 1.6; opacity:0; transition:opacity .4s; }
+.lm-win-t { font-family:var(--font-mono); font-size:3px; fill:#FCD34D; text-anchor:middle; opacity:0; transition:opacity .4s; }
+.lm-go { stroke:#EF4444; }
+
+.lm-respond, .lm-recover { opacity:0; transition:opacity .35s; }
+.lm-led { fill:#334155; transition:fill .3s; }
+.lm-led-glow { fill:#EF4444; opacity:0; }
+.lm-buzz rect { fill:#1E293B; stroke:#94A3B8; stroke-width:.5; }
+.lm-wave { fill:none; stroke:#FCA5A5; stroke-width:.6; stroke-linecap:round; opacity:0; }
+.lm-draft rect { fill:#0E141C; stroke:#64748B; stroke-width:.5; }
+.lm-draft text { font-family:var(--font-mono); font-size:3px; fill:#CBD5E1; text-anchor:middle; }
+.lm-draft { opacity:0; }
+
+.lm-step rect { fill:#0E141C; stroke:#64748B; stroke-width:.45; }
+.lm-step path { fill:none; stroke:#84CC16; stroke-width:.6; stroke-linecap:round; opacity:0; }
+.lm-step text { font-family:var(--font-mono); font-size:3px; fill:#CBD5E1; }
+.lm-store ellipse, .lm-store path { fill:#0E141C; stroke:#84CC16; stroke-width:.5; }
+.lm-store text { font-family:var(--font-mono); font-size:3px; fill:#BEF264; }
+.lm-store { opacity:0; }
+
+/* step 0: two healthy streams */
+:global(.ss[data-step="0"]) .lm-cursor { animation:lm-sweep 2.4s linear infinite; }
+:global(.ss[data-step="0"]) .lm-build { animation:lm-in .3s var(--ease) backwards; animation-delay:var(--bd); }
+
+/* steps 1-3: the spike and the timeout stay visible */
+:global(.ss[data-step="1"]) .lm-calm, :global(.ss[data-step="2"]) .lm-calm, :global(.ss[data-step="3"]) .lm-calm { opacity:0; }
+:global(.ss[data-step="1"]) .lm-spiky, :global(.ss[data-step="2"]) .lm-spiky, :global(.ss[data-step="3"]) .lm-spiky { opacity:1; }
+:global(.ss[data-step="1"]) .lm-hot, :global(.ss[data-step="2"]) .lm-hot { opacity:1; }
+:global(.ss[data-step="3"]) .lm-hot { opacity:.35; }
+:global(.ss[data-step="1"]) .lm-build.is-bad rect, :global(.ss[data-step="2"]) .lm-build.is-bad rect { fill:rgba(239,68,68,.18); stroke:#EF4444; }
+:global(.ss[data-step="1"]) .lm-build.is-bad .lm-x, :global(.ss[data-step="2"]) .lm-build.is-bad .lm-x { opacity:1; stroke:#F87171; }
+:global(.ss[data-step="1"]) .lm-build.is-bad .lm-okm, :global(.ss[data-step="2"]) .lm-build.is-bad .lm-okm,
+:global(.ss[data-step="3"]) .lm-build.is-bad .lm-okm { opacity:0; }
+:global(.ss[data-step="3"]) .lm-build.is-bad rect { fill:rgba(239,68,68,.08); stroke:#7F1D1D; }
+:global(.ss[data-step="1"]) .lm-timeout, :global(.ss[data-step="2"]) .lm-timeout { opacity:1; }
+
+/* step 1: the window that joins them */
+:global(.ss[data-step="1"]) .lm-win, :global(.ss[data-step="2"]) .lm-win { opacity:1; }
+:global(.ss[data-step="1"]) .lm-win { animation:lm-snap .5s var(--ease) .3s backwards; }
+:global(.ss[data-step="1"]) .lm-win-t, :global(.ss[data-step="2"]) .lm-win-t { opacity:1; }
+
+/* step 2: respond */
+:global(.ss[data-step="2"]) .lm-go { opacity:.9; animation:lm-dash 1s linear infinite; }
+:global(.ss[data-step="2"]) .lm-respond { opacity:1; }
+:global(.ss[data-step="2"]) .lm-led { fill:#EF4444; }
+:global(.ss[data-step="2"]) .lm-led-glow { animation:lm-pulse 1s ease-out infinite; }
+:global(.ss[data-step="2"]) .lm-wave { animation:lm-buzz .8s ease-in-out infinite; }
+:global(.ss[data-step="2"]) .lm-wave--2 { animation-delay:.2s; }
+:global(.ss[data-step="2"]) .lm-draft { opacity:1; animation:lm-in .35s var(--ease) backwards; animation-delay:var(--dd); }
+
+/* step 3: recover and remember */
+:global(.ss[data-step="3"]) .lm-recover { opacity:1; }
+:global(.ss[data-step="3"]) .lm-respond { opacity:1; }
+:global(.ss[data-step="3"]) .lm-respond .lm-draft, :global(.ss[data-step="3"]) .lm-respond .lm-buzz,
+:global(.ss[data-step="3"]) .lm-respond text { opacity:0; }
+:global(.ss[data-step="3"]) .lm-led { fill:#84CC16; transition-delay:1.6s; }
+:global(.ss[data-step="3"]) .lm-step path { opacity:1; animation:lm-show .25s ease backwards; animation-delay:var(--sd); }
+:global(.ss[data-step="3"]) .lm-store { opacity:1; animation:lm-in .4s var(--ease) 1.7s backwards; }
+
+@keyframes lm-sweep { from { transform:translateX(0); opacity:.8; } 95% { opacity:.8; } to { transform:translateX(122px); opacity:0; } }
+@keyframes lm-in { from { opacity:0; transform:translateY(3px); } to { opacity:1; transform:none; } }
+@keyframes lm-snap { from { opacity:0; transform:scaleX(1.8); } to { opacity:1; transform:none; } }
+@keyframes lm-dash { to { stroke-dashoffset:-8 } }
+@keyframes lm-pulse { 0% { opacity:.7; transform:scale(.6); } 100% { opacity:0; transform:scale(1.6); } }
+@keyframes lm-buzz { 0%,100% { opacity:.2; } 50% { opacity:1; } }
+@keyframes lm-show { from { opacity:0; } to { opacity:1; } }
+.lm-win { transform-box:fill-box; transform-origin:center; }
+</style>

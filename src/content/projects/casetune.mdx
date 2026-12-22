@@ -36,15 +36,7 @@ nextSlug: "clearcase"
 nextTitle: "ClearCase: Case Digest Dashboard"
 ---
 
-<CitationFlow
-  caption="Every extracted fact carries its source"
-  rows={[
-    { field: "Filing date", value: "March 14, 2022", source: "p. 4", quote: "The complaint was filed in the Superior Court on March 14, 2022." },
-    { field: "Court", value: "Superior Court of Example County", source: "p. 1", quote: "IN THE SUPERIOR COURT OF EXAMPLE COUNTY" },
-    { field: "Claim amount", value: "$48,000", source: "p. 7", quote: "Plaintiff seeks damages in the amount of $48,000." },
-  ]}
-  note="Illustrative example of the output format, not real case data."
-/>
+<TuneScene />
 
 Law firms want facts pulled from case files, but sending client records to an external API is often a non-starter. A small model that runs on-premises solves privacy, but its output is only useful if an attorney can verify each fact without rereading the file. So every field has to point to the page and quote that supports it.
 

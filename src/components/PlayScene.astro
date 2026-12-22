@@ -203,7 +203,7 @@ const hitY = +(SLOT_Y(HIT) + 2.2).toFixed(1);
 .np[data-step="2"] .np-rank-box, .np[data-step="2"] .np-rank-t, .np[data-step="2"] .np-rank-s,
 .np[data-step="3"] .np-rank-box, .np[data-step="3"] .np-rank-t, .np[data-step="3"] .np-rank-s { opacity:1; }
 .np[data-step="2"] .np-rank-box { animation:rank-pulse 1.2s ease-in-out infinite; }
-.np[data-step="2"] .np-slot-fill { animation:slot-fill .45s var(--ease) forwards; animation-delay:calc(.5s + var(--sd)); }
+.np[data-step="2"] .np-slot-fill { opacity:.85; transform:scaleX(1); animation:slot-fill .45s var(--ease) backwards; animation-delay:calc(.5s + var(--sd)); }
 .np[data-step="2"] .np-read[data-for="2"] { opacity:1; }
 
 /* ---- step 3: the next play lands in the list ---- */

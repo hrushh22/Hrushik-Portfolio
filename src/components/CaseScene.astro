@@ -1,0 +1,167 @@
+---
+/* ClearCase narrative scene. Schematic illustration, not product output. */
+import StoryScene from './StoryScene.astro';
+
+const steps = [
+  { name: 'Pull the case', text: 'ClearCase connects to the firm\u2019s Clio account with read-only access and pulls one matter: about 660 pages, most of them scanned.' },
+  { name: 'Read the scans', text: 'Scans go through OCR. Agents then pull out the facts a lawyer needs from the text, such as the case stage, liens, coverage and medical providers.' },
+  { name: 'No quote, no claim', text: 'A verifier checks every extracted fact against the file. Anything it cannot back with an exact quote is hidden instead of shown.' },
+  { name: 'Click to the source', text: 'The attorney reviews a cited digest in about 90 seconds. Every figure opens the exact page it came from, with the supporting text highlighted, even inside a scan.' },
+];
+const facts = ['stage', 'lien', 'coverage', 'provider'];
+const BAD = 2;
+const lines = [18, 14, 20, 11, 19, 16, 12];
+---
+<StoryScene
+  caption="How ClearCase turns a case file into a cited digest"
+  note="Schematic illustration of the pipeline. The pages and figures are not real case data."
+  label="Schematic of a case pulled from Clio, read with OCR, checked by a verifier, and shown as a digest whose figures link back to their source page"
+  steps={steps}
+  states={['pulling', 'reading', 'verifying', 'cited']}
+  colors={['#22D3EE', '#F59E0B', '#A78BFA', '#84CC16']}
+>
+  <text class="ss-lbl" x="17" y="13">source</text>
+  <text class="ss-lbl" x="56" y="13">case file</text>
+  <text class="ss-lbl" x="103" y="13">facts</text>
+  <text class="ss-lbl" x="167" y="13">digest</text>
+
+  <!-- Clio, read-only -->
+  <g class="cc-clio">
+    <rect x="6" y="40" width="22" height="16" rx="3" fill="rgba(34,211,238,.07)" stroke="#22D3EE" stroke-width=".8"/>
+    <text x="17" y="49.6" class="cc-clio-t">Clio</text>
+    <rect x="14" y="62" width="6" height="4.5" rx=".8" fill="none" stroke="#67E8F9" stroke-width=".6"/>
+    <path d="M15.2,62 v-1.6 a1.8,1.8 0 0 1 3.6,0 v1.6" fill="none" stroke="#67E8F9" stroke-width=".6"/>
+    <text class="ss-t" x="17" y="72">read-only</text>
+  </g>
+  <path class="ss-flow cc-pull" d="M28,48 C34,48 36,50 41,50"/>
+
+  <!-- case file: a stack of pages, the front one scanned -->
+  <g class="cc-stack">
+    {[3, 2, 1].map(k => (
+      <rect class="cc-back" x={42 + k * 2} y={32 - k * 2} width="26" height="36" rx="1" style={`--pd:${(3 - k) * 0.12}s`}/>
+    ))}
+    <g class="cc-front">
+      <rect x="42" y="32" width="26" height="36" rx="1" fill="#E7E2D6"/>
+      <g class="cc-noise">
+        {lines.map((w, i) => <path d={`M45,${37 + i * 4} q${w / 3},-.8 ${w / 1.5},.3 t${w / 3},-.2`} stroke="#9A9283" stroke-width="1.1" fill="none" opacity=".7"/>)}
+      </g>
+      <rect class="cc-hl" x="44" y={37 + 2 * 4 - 1.6} width="22" height="3.2" rx=".6"/>
+      {lines.map((w, i) => (
+        <rect class="cc-line" x="45" y={36.4 + i * 4} width={w} height="1.2" rx=".4" style={`--ld:${i * 0.11}s`}/>
+      ))}
+      <rect class="cc-beam" x="42" y="32" width="26" height="1.6"/>
+    </g>
+    <text class="ss-t" x="56" y="76">660 pages</text>
+  </g>
+  <path class="ss-flow cc-extract" d="M68,50 C74,50 76,50 81,50"/>
+
+  <!-- extracted facts -->
+  <g class="cc-facts">
+    {facts.map((f, i) => (
+      <g class={`cc-chip${i === BAD ? ' is-bad' : ''}`} style={`--fd:${i * 0.18}s`}>
+        <rect class="cc-chip-box" x="82" y={26 + i * 12} width="42" height="8" rx="1.6"/>
+        <text class="cc-chip-k" x="85" y={31.1 + i * 12}>{f}</text>
+        <rect class="cc-chip-v" x="101" y={29.4 + i * 12} width={i === BAD ? 12 : 10 + i * 1.5} height="1.4" rx=".5"/>
+        <line class="cc-strike" x1="84" y1={30 + i * 12} x2="122" y2={30 + i * 12}/>
+        <g class="cc-mark ss-fb" style={`--md:${0.2 + i * 0.35}s`}>
+          <circle cx="119.5" cy={30 + i * 12} r="2.3"/>
+          {i === BAD
+            ? <path d={`M118.4,${28.9 + i * 12} l2.2,2.2 m0,-2.2 l-2.2,2.2`}/>
+            : <path d={`M118.3,${30.1 + i * 12} l.9,.9 l1.7,-1.8`}/>}
+        </g>
+      </g>
+    ))}
+  </g>
+  <path class="ss-flow cc-show" d="M124,50 C130,50 133,50 139,50"/>
+
+  <!-- digest -->
+  <g class="cc-digest">
+    <rect class="cc-panel" x="140" y="24" width="54" height="54" rx="3"/>
+    <text class="ss-t" x="167" y="31">case digest</text>
+    <line x1="143" y1="34" x2="191" y2="34" stroke="#1E293B" stroke-width=".4"/>
+    {[0, 1, 2, 3].map(r => (
+      <g class={`cc-row${r === 0 ? ' is-src' : ''}`} style={`--rd:${r * 0.15}s`}>
+        <rect x="145" y={40 + r * 9} width="14" height="1.6" rx=".5" fill="#334155"/>
+        <rect class="cc-val" x="168" y={39 + r * 9} width={20 - (r % 2) * 5} height="3.6" rx=".8"/>
+      </g>
+    ))}
+    <path class="cc-cursor" d="M184,41 l0,5.2 l1.4,-1.3 l1,2.1 l.9,-.4 l-1,-2.1 l1.9,0 z"/>
+  </g>
+  <path class="cc-trace" d="M168,40.8 C150,4 84,4 66,44.6"/>
+
+  <text class="ss-read" data-for="0" x="100" y="96">Clio, read-only → one matter, about 660 pages</text>
+  <text class="ss-read" data-for="1" x="100" y="96">OCR on the scans → agents extract the facts</text>
+  <text class="ss-read" data-for="2" x="100" y="96">verifier: no exact quote, no claim on screen</text>
+  <text class="ss-read ss-read--win" data-for="3" x="100" y="96">28/28 planted issues found · 94% of key facts quoted</text>
+</StoryScene>
+
+<style>
+.cc-clio-t { font-family:var(--font-mono); font-size:4.4px; font-weight:700; fill:#22D3EE; text-anchor:middle; }
+.cc-pull, .cc-extract { stroke:#22D3EE; }
+.cc-show { stroke:#A78BFA; }
+
+.cc-back { fill:#3B3730; stroke:#57514A; stroke-width:.3; }
+.cc-noise { opacity:0; transition:opacity .4s; }
+.cc-line { fill:#3F3A33; transform-box:fill-box; transform-origin:left center; }
+.cc-beam { fill:#22D3EE; opacity:0; filter:drop-shadow(0 0 2px rgba(34,211,238,.9)); }
+.cc-hl { fill:#FDE047; opacity:0; transition:opacity .4s; }
+
+.cc-chip-box { fill:#0E141C; stroke:#F59E0B; stroke-width:.6; }
+.cc-chip-k { font-family:var(--font-mono); font-size:3px; fill:#FCD34D; }
+.cc-chip-v { fill:#64748B; }
+.cc-chip { transition:opacity .4s; }
+.cc-strike { stroke:#F87171; stroke-width:.6; opacity:0; transition:opacity .3s; }
+.cc-mark { opacity:0; }
+.cc-mark circle { fill:#0E141C; stroke:#84CC16; stroke-width:.6; }
+.cc-mark path { fill:none; stroke:#84CC16; stroke-width:.7; stroke-linecap:round; }
+.cc-chip.is-bad .cc-mark circle, .cc-chip.is-bad .cc-mark path { stroke:#F87171; }
+
+.cc-panel { fill:#0D131B; stroke:#334155; stroke-width:.6; transition:stroke .4s; }
+.cc-digest { opacity:.4; transition:opacity .4s; }
+.cc-val { fill:#22D3EE; opacity:.85; transform-box:fill-box; transform-origin:left center; transform:scaleX(0); }
+.cc-cursor { fill:#F8FAFC; opacity:0; transform-box:fill-box; transform-origin:center; }
+.cc-trace { fill:none; stroke:#84CC16; stroke-width:.8; stroke-dasharray:2.2 2; opacity:0; transition:opacity .4s; }
+
+/* step 0: pull the matter */
+:global(.ss[data-step="0"]) .cc-pull { opacity:.9; animation:cc-dash 1s linear infinite; }
+:global(.ss[data-step="0"]) .cc-back { animation:cc-drop .5s var(--ease) backwards; animation-delay:var(--pd); }
+:global(.ss[data-step="0"]) .cc-front { animation:cc-drop .5s var(--ease) .36s backwards; }
+:global(.ss[data-step="0"]) .cc-noise { opacity:1; }
+:global(.ss[data-step="0"]) .cc-line { opacity:0; }
+:global(.ss[data-step="0"]) .cc-chip { opacity:.12; }
+
+/* step 1: OCR, then extraction */
+:global(.ss[data-step="1"]) .cc-noise { opacity:0; transition-delay:.9s; }
+:global(.ss[data-step="1"]) .cc-beam { animation:cc-scan 1.4s ease-in-out infinite; }
+:global(.ss[data-step="1"]) .cc-line { animation:cc-type .35s var(--ease) backwards; animation-delay:calc(.2s + var(--ld)); }
+:global(.ss[data-step="1"]) .cc-extract { opacity:.9; animation:cc-dash 1s linear infinite; }
+:global(.ss[data-step="1"]) .cc-chip { animation:cc-in .4s var(--ease) backwards; animation-delay:calc(1s + var(--fd)); }
+
+/* step 2: verify */
+:global(.ss[data-step="2"]) .cc-mark { opacity:1; animation:cc-pop .35s var(--ease) backwards; animation-delay:var(--md); }
+:global(.ss[data-step="2"]) .cc-chip.is-bad { opacity:.32; transition-delay:1.3s; }
+:global(.ss[data-step="2"]) .cc-chip.is-bad .cc-strike { opacity:1; transition-delay:1.3s; }
+
+/* step 3: cited digest */
+:global(.ss[data-step="3"]) .cc-mark { opacity:1; }
+:global(.ss[data-step="3"]) .cc-chip.is-bad { opacity:.2; }
+:global(.ss[data-step="3"]) .cc-chip.is-bad .cc-strike { opacity:1; }
+:global(.ss[data-step="3"]) .cc-show { opacity:.9; animation:cc-dash 1s linear infinite; }
+:global(.ss[data-step="3"]) .cc-digest { opacity:1; }
+:global(.ss[data-step="3"]) .cc-panel { stroke:#84CC16; }
+:global(.ss[data-step="3"]) .cc-val { transform:scaleX(1); animation:cc-fill .4s var(--ease) backwards; animation-delay:calc(.2s + var(--rd)); }
+:global(.ss[data-step="3"]) .cc-row.is-src .cc-val { fill:#84CC16; filter:drop-shadow(0 0 2px rgba(132,204,22,.8)); }
+:global(.ss[data-step="3"]) .cc-cursor { animation:cc-click 2.4s ease-in-out infinite; }
+:global(.ss[data-step="3"]) .cc-trace { opacity:1; animation:cc-dash 1s linear infinite; }
+:global(.ss[data-step="3"]) .cc-hl { opacity:.6; animation:cc-glow 1.6s ease-in-out infinite; }
+
+@keyframes cc-dash { to { stroke-dashoffset:-8 } }
+@keyframes cc-drop { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:none; } }
+@keyframes cc-scan { 0% { opacity:.9; transform:translateY(0); } 100% { opacity:.9; transform:translateY(34px); } }
+@keyframes cc-type { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+@keyframes cc-in { from { opacity:.12; transform:translateX(-4px); } to { opacity:1; transform:none; } }
+@keyframes cc-pop { 0% { opacity:0; transform:scale(.3); } 70% { opacity:1; transform:scale(1.25); } 100% { opacity:1; transform:scale(1); } }
+@keyframes cc-fill { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+@keyframes cc-click { 0%,100% { opacity:0; transform:translate(4px,4px); } 30%,70% { opacity:1; transform:none; } 45% { opacity:1; transform:scale(.85); } }
+@keyframes cc-glow { 0%,100% { opacity:.4; } 50% { opacity:.8; } }
+</style>

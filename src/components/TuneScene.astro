@@ -1,0 +1,210 @@
+---
+/* CaseTune narrative scene. Schematic illustration, not model output. */
+import StoryScene from './StoryScene.astro';
+
+const steps = [
+  { name: 'Read the case', text: 'The model is Qwen3 1.7B, small enough to run on a firm\u2019s own hardware. It reads a page of a case file and has to return each fact as JSON: the value, the page, and a quote that proves it.' },
+  { name: 'Learn the format', text: 'Supervised fine-tuning does most of the work. Grounded F1 on unseen templates goes from 0.547 for the untrained 4B model to 0.837 for the fine-tuned 1.7B.' },
+  { name: 'Earn the reward', text: 'GRPO samples several answers and rewards only what a program can check: the value is right, the quote is on the cited page, and the quote states the value. It adds a further +0.010.' },
+  { name: 'Quote on the page', text: 'The final model reaches 0.847 grounded F1 on unseen templates, and on case files every quote it returns sits on the page it cites.' },
+];
+
+/* angle for a value on a 0..1 half-dial, 0 = pointing left */
+const ang = (v: number) => +((v - 0.5) * 180).toFixed(1);
+const tick = (v: number, r1: number, r2: number) => {
+  const t = Math.PI - v * Math.PI;
+  return { x1: 76 + r1 * Math.cos(t), y1: 82 - r1 * Math.sin(t), x2: 76 + r2 * Math.cos(t), y2: 82 - r2 * Math.sin(t) };
+};
+const base = tick(0.547, 8.2, 11.6);
+
+const pageLines = [30, 26, 31, 22, 29, 30, 24, 28, 18];
+const QUOTE = 5;
+
+/* GRPO group: [value right, quote on cited page, quote states value] */
+const group = [
+  { x: 108, y: 21, ok: [1, 1, 1] },
+  { x: 152, y: 21, ok: [0, 1, 1] },
+  { x: 108, y: 47, ok: [1, 0, 1] },
+  { x: 152, y: 47, ok: [1, 1, 0] },
+];
+const checks = ['value', 'page', 'quote'];
+---
+<StoryScene
+  caption="How CaseTune teaches a small model to cite its sources"
+  note="Schematic illustration of the training story. The page, answers and dial are drawn for clarity; the F1 values are the measured ones."
+  label="Schematic of a case page read by a small model, trained with supervised fine-tuning and GRPO, until each extracted quote points to the page it came from"
+  steps={steps}
+  states={['reading', 'SFT', 'GRPO', 'grounded']}
+  colors={['#22D3EE', '#A78BFA', '#F59E0B', '#84CC16']}
+>
+  <text class="ss-lbl" x="26" y="13">case page</text>
+  <text class="ss-lbl" x="76" y="13">model</text>
+  <text class="ss-lbl" x="151" y="13">answer</text>
+
+  <!-- case page -->
+  <g class="ct-page">
+    <rect x="8" y="22" width="36" height="52" rx="1.2" fill="#E7E2D6"/>
+    <text class="ct-pno" x="41.5" y="26.6">p. 14</text>
+    <rect class="ct-hl" x="10" y={29 + QUOTE * 5 - 1.4} width="32" height="2.8" rx=".5"/>
+    {pageLines.map((w, i) => (
+      <rect class={`ct-pl${i === QUOTE ? ' is-q' : ''}`} x="11" y={28.4 + i * 5} width={w} height="1.2" rx=".4"/>
+    ))}
+  </g>
+  <path class="ss-flow ct-in" d="M44,48 C50,48 54,48 60,48"/>
+
+  <!-- the model -->
+  <g class="ct-chip">
+    {[0, 1, 2, 3, 4].map(i => <line x1={64 + i * 6} y1="35" x2={64 + i * 6} y2="38"/>)}
+    {[0, 1, 2, 3, 4].map(i => <line x1={64 + i * 6} y1="58" x2={64 + i * 6} y2="61"/>)}
+    <rect class="ct-chip-box" x="60" y="38" width="32" height="20" rx="2"/>
+    <text class="ct-chip-t" x="76" y="47.2">Qwen3</text>
+    <text class="ct-chip-s" x="76" y="53">1.7B</text>
+  </g>
+  <path class="ss-flow ct-out" d="M92,48 C98,48 101,48 107,48"/>
+
+  <!-- grounded F1 dial -->
+  <g class="ct-dial">
+    <text class="ct-dial-l" x="76" y="68.4">grounded F1</text>
+    <path d="M66,82 A10,10 0 0 1 86,82" fill="none" stroke="#263241" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1={base.x1.toFixed(2)} y1={base.y1.toFixed(2)} x2={base.x2.toFixed(2)} y2={base.y2.toFixed(2)} stroke="#64748B" stroke-width=".5"/>
+    <line class="ct-needle" x1="76" y1="82" x2="76" y2="73.6" style={`--a0:${ang(0.547)}deg;--a1:${ang(0.837)}deg;--a2:${ang(0.847)}deg`}/>
+    <circle cx="76" cy="82" r="1.1" fill="#CBD5E1"/>
+    <text class="ct-dial-v" data-v="0" x="76" y="88.6">0.547</text>
+    <text class="ct-dial-v" data-v="1" x="76" y="88.6">0.837</text>
+    <text class="ct-dial-v" data-v="2" x="76" y="88.6">0.847</text>
+  </g>
+
+  <!-- step 2: the format it learns -->
+  <g class="ct-json">
+    <rect x="110" y="30" width="80" height="34" rx="2" class="ct-card"/>
+    {checks.map((k, i) => (
+      <g class="ct-row" style={`--rd:${0.3 + i * 0.2}s`}>
+        <text class="ct-key" x="114" y={39.2 + i * 9}>{k}</text>
+        <rect class={`ct-v${k === 'quote' ? ' is-q' : ''}`} x="132" y={37.4 + i * 9} width={k === 'page' ? 9 : k === 'quote' ? 52 : 28} height="2.2" rx=".6"/>
+      </g>
+    ))}
+  </g>
+
+  <!-- step 3: a group of sampled answers, scored by a program -->
+  <g class="ct-group">
+    {group.map((g, gi) => {
+      const win = g.ok.every(Boolean);
+      return (
+        <g class={`ct-cand${win ? ' is-win' : ''}`} style={`--gd:${gi * 0.15}s`}>
+          <rect class="ct-cand-box" x={g.x} y={g.y} width="40" height="22" rx="1.8"/>
+          {checks.map((c, ci) => (
+            <g class="ct-chk" style={`--cd:${0.5 + gi * 0.15 + ci * 0.18}s`}>
+              <circle cx={g.x + 9 + ci * 11} cy={g.y + 8} r="2.4" class={g.ok[ci] ? 'is-ok' : 'is-no'}/>
+              {g.ok[ci]
+                ? <path class="is-ok" d={`M${g.x + 7.8 + ci * 11},${g.y + 8.1} l.9,.9 l1.7,-1.8`}/>
+                : <path class="is-no" d={`M${g.x + 7.9 + ci * 11},${g.y + 6.9} l2.2,2.2 m0,-2.2 l-2.2,2.2`}/>}
+              <text class="ct-chk-t" x={g.x + 9 + ci * 11} y={g.y + 14.4}>{c}</text>
+            </g>
+          ))}
+          <text class="ct-rw" x={g.x + 20} y={g.y + 19.6}>{win ? 'rewarded' : 'pushed down'}</text>
+        </g>
+      );
+    })}
+  </g>
+
+  <!-- step 4: the grounded answer -->
+  <g class="ct-final">
+    <rect x="110" y="30" width="80" height="34" rx="2" class="ct-card ct-card--win"/>
+    {checks.map((k, i) => (
+      <g>
+        <text class="ct-key" x="114" y={39.2 + i * 9}>{k}</text>
+        <rect class={`ct-v${k === 'quote' ? ' is-q' : ''}`} x="132" y={37.4 + i * 9} width={k === 'page' ? 9 : k === 'quote' ? 52 : 28} height="2.2" rx=".6"/>
+      </g>
+    ))}
+    <text class="ct-pref" x="143.5" y={39.2 + 9}>p. 14</text>
+  </g>
+  <path class="ct-trace" d={`M110,${38.5 + 18} C100,10 50,10 42,${29 + QUOTE * 5}`}/>
+
+  <text class="ss-read" data-for="0" x="100" y="97">case page → Qwen3 1.7B → value, page, quote</text>
+  <text class="ss-read" data-for="1" x="100" y="97">SFT: grounded F1 0.547 (untrained 4B) → 0.837</text>
+  <text class="ss-read" data-for="2" x="100" y="97">GRPO: reward only what a program can check</text>
+  <text class="ss-read ss-read--win" data-for="3" x="100" y="97">0.847 grounded F1 · every quote on the page it cites</text>
+</StoryScene>
+
+<style>
+.ct-pno { font-family:var(--font-mono); font-size:2.8px; fill:#6B6256; text-anchor:end; }
+.ct-pl { fill:#4A443B; }
+.ct-hl { fill:#FDE047; opacity:0; transition:opacity .4s; }
+.ct-in { stroke:#22D3EE; }
+.ct-out { stroke:#A78BFA; }
+
+.ct-chip line { stroke:#6D5BA8; stroke-width:.8; }
+.ct-chip-box { fill:#10131E; stroke:#A78BFA; stroke-width:.8; }
+.ct-chip-t { font-family:var(--font-mono); font-size:4.4px; font-weight:700; fill:#C4B5FD; text-anchor:middle; }
+.ct-chip-s { font-family:var(--font-mono); font-size:3.2px; fill:#8B7FC7; text-anchor:middle; }
+
+.ct-dial { opacity:.3; transition:opacity .4s; }
+.ct-dial-l { font-family:var(--font-mono); font-size:2.8px; fill:#64748B; text-anchor:middle; letter-spacing:.08em; }
+.ct-needle { stroke:#F8FAFC; stroke-width:.7; stroke-linecap:round; transform-box:view-box; transform-origin:76px 82px; transform:rotate(var(--a0)); transition:transform .8s var(--ease); }
+.ct-dial-v { font-family:var(--font-mono); font-size:3.4px; font-weight:700; fill:#C4B5FD; text-anchor:middle; opacity:0; transition:opacity .3s; }
+
+.ct-card { fill:#0E141C; stroke:#A78BFA; stroke-width:.7; }
+.ct-card--win { stroke:#84CC16; }
+.ct-key { font-family:var(--font-mono); font-size:3.2px; fill:#67E8F9; }
+.ct-v { fill:#475569; }
+.ct-v.is-q { fill:#CA8A04; }
+.ct-pref { font-family:var(--font-mono); font-size:3px; fill:#CBD5E1; }
+.ct-json, .ct-group, .ct-final { opacity:0; transition:opacity .35s; pointer-events:none; }
+
+.ct-cand-box { fill:#0E141C; stroke:#334155; stroke-width:.6; transition:stroke .3s; }
+.ct-chk { opacity:0; }
+.ct-chk circle { fill:#0E141C; stroke-width:.55; }
+.ct-chk circle.is-ok { stroke:#84CC16; }
+.ct-chk circle.is-no { stroke:#F87171; }
+.ct-chk path { fill:none; stroke-width:.7; stroke-linecap:round; }
+.ct-chk path.is-ok { stroke:#84CC16; }
+.ct-chk path.is-no { stroke:#F87171; }
+.ct-chk-t { font-family:var(--font-mono); font-size:2.5px; fill:#64748B; text-anchor:middle; }
+.ct-rw { font-family:var(--font-mono); font-size:2.8px; fill:#64748B; text-anchor:middle; opacity:0; }
+.ct-cand { transition:opacity .4s; }
+
+.ct-trace { fill:none; stroke:#84CC16; stroke-width:.8; stroke-dasharray:2.2 2; opacity:0; transition:opacity .4s; }
+
+/* step 0: read */
+:global(.ss[data-step="0"]) .ct-in { opacity:.9; animation:ct-dash 1s linear infinite; }
+:global(.ss[data-step="0"]) .ct-chip-box { animation:ct-think 1.3s ease-in-out infinite; }
+
+/* step 1: SFT */
+:global(.ss[data-step="1"]) .ct-out { opacity:.9; animation:ct-dash 1s linear infinite; }
+:global(.ss[data-step="1"]) .ct-json { opacity:1; }
+:global(.ss[data-step="1"]) .ct-row { animation:ct-in .4s var(--ease) backwards; animation-delay:var(--rd); }
+:global(.ss[data-step="1"]) .ct-dial,
+:global(.ss[data-step="2"]) .ct-dial,
+:global(.ss[data-step="3"]) .ct-dial { opacity:1; }
+:global(.ss[data-step="1"]) .ct-needle { transform:rotate(var(--a1)); animation:ct-sft 1.6s var(--ease) .4s both; }
+:global(.ss[data-step="1"]) .ct-dial-v[data-v="1"] { opacity:1; transition-delay:1.6s; }
+
+/* step 2: GRPO */
+:global(.ss[data-step="2"]) .ct-group { opacity:1; }
+:global(.ss[data-step="2"]) .ct-cand { animation:ct-in .35s var(--ease) backwards; animation-delay:var(--gd); }
+:global(.ss[data-step="2"]) .ct-chk { opacity:1; animation:ct-pop .3s var(--ease) backwards; animation-delay:var(--cd); }
+:global(.ss[data-step="2"]) .ct-rw { opacity:1; animation:ct-show .3s ease 1.9s backwards; }
+:global(.ss[data-step="2"]) .ct-cand.is-win .ct-cand-box { animation:ct-win 1.4s ease-in-out 1.9s infinite; }
+:global(.ss[data-step="2"]) .ct-cand.is-win .ct-rw { fill:#BEF264; }
+:global(.ss[data-step="2"]) .ct-cand:not(.is-win) { opacity:.35; transition:opacity .4s ease 2s; }
+:global(.ss[data-step="2"]) .ct-needle,
+:global(.ss[data-step="3"]) .ct-needle { transform:rotate(var(--a2)); }
+:global(.ss[data-step="2"]) .ct-dial-v[data-v="2"],
+:global(.ss[data-step="3"]) .ct-dial-v[data-v="2"] { opacity:1; }
+
+/* step 3: grounded answer */
+:global(.ss[data-step="3"]) .ct-final { opacity:1; }
+:global(.ss[data-step="3"]) .ct-trace { opacity:1; animation:ct-dash 1s linear infinite; }
+:global(.ss[data-step="3"]) .ct-hl { opacity:.6; animation:ct-glow 1.6s ease-in-out infinite; }
+:global(.ss[data-step="3"]) .ct-final .ct-v.is-q { fill:#FDE047; filter:drop-shadow(0 0 1.5px rgba(253,224,71,.7)); }
+:global(.ss[data-step="3"]) .ct-card--win { filter:drop-shadow(0 0 2px rgba(132,204,22,.5)); }
+
+@keyframes ct-dash { to { stroke-dashoffset:-8 } }
+@keyframes ct-think { 0%,100% { fill:#10131E; } 50% { fill:#1E1A36; } }
+@keyframes ct-in { from { opacity:0; transform:translateX(-4px); } to { opacity:1; transform:none; } }
+@keyframes ct-sft { from { transform:rotate(var(--a0)); } to { transform:rotate(var(--a1)); } }
+@keyframes ct-pop { from { opacity:0; } to { opacity:1; } }
+@keyframes ct-show { from { opacity:0; } to { opacity:1; } }
+@keyframes ct-win { 0%,100% { stroke:#84CC16; } 50% { stroke:#BEF264; } }
+@keyframes ct-glow { 0%,100% { opacity:.4; } 50% { opacity:.8; } }
+</style>
