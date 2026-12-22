@@ -32,15 +32,7 @@ nextSlug: "casetune"
 nextTitle: "CaseTune: Grounded Legal AI"
 ---
 
-<FunnelStack
-  caption="Two-stage recommender, Video Games catalog"
-  steps={[
-    { label: "Full catalog", count: "all items", width: 100, detail: "Every item in the Amazon Reviews 2023 Video Games catalog is a candidate for every user." },
-    { label: "Two-tower encoder", count: "top 200", width: 42, detail: "Users and items are embedded in one space, and a FAISS HNSW index returns the 200 nearest items. Fast, but coarse." },
-    { label: "DCN-v2 ranker", count: "top 10", width: 14, detail: "A Deep & Cross Network v2 scores the 200 candidates on 16 user-item features and keeps the best 10." },
-  ]}
-  note="The ranker only sees the 200 retrieved items. Anything retrieval misses is a miss for the whole system."
-/>
+<PlayScene />
 
 <ArchGraph
   caption="Two stages: retrieve, then rank"

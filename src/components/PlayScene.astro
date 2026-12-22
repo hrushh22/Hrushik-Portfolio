@@ -1,0 +1,277 @@
+---
+/* Narrative scene: how nextplay picks a player's next game.
+   Schematic illustration, not model output. */
+interface Props { caption?: string; note?: string; }
+const { caption = 'How nextplay picks the next game', note } = Astro.props;
+
+const steps = [
+  { name: 'What they played', text: 'It starts from the games this player picked most recently, up to 20 in order. The user tower turns that history into a single vector.' },
+  { name: 'Retrieve 200',     text: 'Games live in the same embedding space. A FAISS HNSW index pulls the 200 games nearest to the player\u2019s vector out of the whole Video Games catalog.' },
+  { name: 'Rank to 10',       text: 'A DCN-v2 ranker scores only those 200 candidates on 16 features, such as the retrieval score and item text, and keeps the best 10.' },
+  { name: 'The next play lands', text: 'Replayed on a holdout window locked before any model ran, the game each player actually picked next lands in the top 10 33% more often than with SASRec, across 26,700 users.' },
+];
+
+/* Catalog: a field of games, lightly jittered so it reads as a space, not a table. */
+const dots: { x: number; y: number; d: number; i: number }[] = [];
+for (let r = 0; r < 8; r++) for (let c = 0; c < 10; c++) {
+  const jx = ((c * 37 + r * 17) % 5) - 2;
+  const jy = ((c * 13 + r * 29) % 5) - 2;
+  dots.push({ x: +(54 + c * 7.4 + jx * 0.7).toFixed(1), y: +(21 + r * 8.6 + jy * 0.7).toFixed(1), d: 0, i: -1 });
+}
+const Q = { x: 87, y: 50 }, R = 15;
+dots.forEach(p => { p.d = Math.hypot(p.x - Q.x, p.y - Q.y); });
+const cands = dots.filter(p => p.d < R).sort((a, b) => a.d - b.d);
+cands.forEach((p, i) => { p.i = i; });
+const target = cands[Math.min(2, cands.length - 1)];
+
+const carts = ['#60A5FA', '#A78BFA', '#F472B6', '#34D399', '#FBBF24'];
+const SLOT_Y = (i: number) => 18 + i * 6.6;
+const HIT = 2;
+const hitY = +(SLOT_Y(HIT) + 2.2).toFixed(1);
+---
+<figure class="np" data-step="0">
+  <figcaption class="np-cap">{caption}</figcaption>
+
+  <div class="np-stage">
+    <svg viewBox="0 0 200 104" role="img" aria-label="Schematic of a player's history being turned into a vector, matched against a game catalog, ranked to a top 10, and the next game they played landing in that list">
+      <rect width="200" height="104" fill="#07090F"/>
+      <g class="np-grid">
+        {Array.from({ length: 9 }).map((_, i) => <line x1="0" y1={i * 13} x2="200" y2={i * 13}/>)}
+        {Array.from({ length: 11 }).map((_, i) => <line x1={i * 20} y1="0" x2={i * 20} y2="104"/>)}
+      </g>
+
+      <!-- section labels -->
+      <text class="np-lbl" x="19" y="13">history</text>
+      <text class="np-lbl" x="87" y="13">catalog</text>
+      <text class="np-lbl" x="179" y="13">top 10</text>
+
+      <!-- player history: recent games as cartridges -->
+      <g class="np-hist">
+        {carts.map((col, i) => (
+          <g class="np-cart" style={`--hd:${i * 0.18}s`}>
+            <rect x="10" y={18 + i * 11} width="18" height="8" rx="1.5" fill={col}/>
+            <rect x="12" y={20 + i * 11} width="7" height="4" rx=".6" fill="#07090F" opacity=".55"/>
+            <line x1="22" y1={22 + i * 11} x2="26" y2={22 + i * 11} stroke="#07090F" stroke-width=".7" opacity=".55"/>
+          </g>
+        ))}
+      </g>
+      <g class="np-merge">
+        {carts.map((_, i) => <path d={`M28,${22 + i * 11} C34,${22 + i * 11} 35,44 39,44`}/>)}
+      </g>
+
+      <!-- the player's vector -->
+      <g class="np-user">
+        <circle class="np-user-halo" cx="41" cy="44" r="4.2"/>
+        <circle class="np-user-dot" cx="41" cy="44" r="2.2"/>
+        <text class="np-sub" x="41" y="53">you</text>
+      </g>
+      <path class="np-query" d={`M43.5,44 Q65,40 ${Q.x},${Q.y}`}/>
+
+      <!-- catalog field -->
+      <g class="np-field">
+        {dots.map(p => (
+          <circle
+            class={`np-game${p.i >= 0 ? ' is-cand' : ''}${p === target ? ' is-target' : ''}`}
+            cx={p.x} cy={p.y} r="1.35"
+            style={p.i >= 0 ? `--cd:${p.i * 0.07}s` : undefined}
+          />
+        ))}
+      </g>
+      <circle class="np-ring" cx={Q.x} cy={Q.y} r={R}/>
+      <circle class="np-ring np-ring--2" cx={Q.x} cy={Q.y} r={R}/>
+      <text class="np-tag np-tag--cand" x={Q.x} y={Q.y + R + 6}>200 nearest</text>
+
+      <!-- candidates flow to the ranker -->
+      <g class="np-flow">
+        <path d={`M${Q.x + R - 3},${Q.y - 6} C116,${Q.y - 8} 120,46 130,46`}/>
+        <path d={`M${Q.x + R},${Q.y} C118,${Q.y} 120,52 130,52`}/>
+        <path d={`M${Q.x + R - 3},${Q.y + 6} C116,${Q.y + 8} 120,58 130,58`}/>
+      </g>
+
+      <!-- ranker -->
+      <g class="np-rank">
+        <rect class="np-rank-box" x="130" y="40" width="27" height="24" rx="3"/>
+        <text class="np-rank-t" x="143.5" y="51">DCN-v2</text>
+        <text class="np-rank-s" x="143.5" y="57">16 features</text>
+      </g>
+      <path class="np-out" d="M157,52 C161,52 161,52 164.5,52"/>
+
+      <!-- top-10 list -->
+      <g class="np-slots">
+        {Array.from({ length: 10 }).map((_, i) => (
+          <g class={`np-slot${i === HIT ? ' is-hit' : ''}`} style={`--sd:${i * 0.09}s`}>
+            <rect class="np-slot-frame" x="165" y={SLOT_Y(i)} width="28" height="4.4" rx="1"/>
+            <rect class="np-slot-fill" x="165" y={SLOT_Y(i)} width={28 - (i % 3) * 3} height="4.4" rx="1"/>
+          </g>
+        ))}
+      </g>
+      <text class="np-hit-t" x="179" y={SLOT_Y(9) + 11}>next play</text>
+      <circle class="np-hit-ring" cx="179" cy={hitY} r="5"/>
+
+      <!-- the game they actually played next, traced from the catalog -->
+      <path class="np-hitline" d={`M${target.x},${target.y} C${target.x + 18},${target.y - 30} 150,24 164.5,${hitY}`}/>
+
+      <!-- per-step readout -->
+      <text class="np-read" data-for="0" x="100" y="97">up to 20 recent games → one player vector</text>
+      <text class="np-read" data-for="1" x="100" y="97">two-tower + FAISS HNSW → 200 nearest games</text>
+      <text class="np-read" data-for="2" x="100" y="97">DCN-v2 scores 200 on 16 features → keeps 10</text>
+      <text class="np-read np-read--hit" data-for="3" x="100" y="97">hit@10 +33% vs SASRec · locked holdout, 26,700 users</text>
+    </svg>
+
+    <div class="np-badge" aria-live="polite"><span class="np-dot"></span><span class="np-state"></span></div>
+  </div>
+
+  <div class="np-steps" role="tablist">
+    {steps.map((s, i) => (
+      <button class="np-step" role="tab" data-i={i} aria-selected={i === 0 ? 'true' : 'false'}>
+        <span class="np-num">{String(i + 1).padStart(2, '0')}</span>
+        <span class="np-name">{s.name}</span>
+      </button>
+    ))}
+  </div>
+  <div class="np-detail">
+    {steps.map((s, i) => <p class={`np-text${i === 0 ? ' is-on' : ''}`} data-i={i}>{s.text}</p>)}
+  </div>
+  <p class="np-note">{note ?? 'Schematic illustration of the pipeline. The dots and slots are not real model output.'}</p>
+</figure>
+
+<style>
+.np { margin: var(--space-8) 0; }
+.np-cap { font-family: var(--font-mono); font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--text-muted); margin-bottom:var(--space-4); }
+.np-stage { max-width:720px; margin-inline:auto; position:relative; border:1px solid #1D2733; border-radius:8px; overflow:hidden; background:#07090F; }
+.np-stage svg { display:block; width:100%; height:auto; }
+.np-grid line { stroke:#111823; stroke-width:.3; }
+
+.np-lbl { font-family:var(--font-mono); font-size:3.6px; fill:#4B5B6E; text-anchor:middle; letter-spacing:.12em; text-transform:uppercase; }
+.np-sub { font-family:var(--font-mono); font-size:3.4px; fill:#67E8F9; text-anchor:middle; }
+
+/* history */
+.np-cart { opacity:1; }
+.np-merge path { fill:none; stroke:#22D3EE; stroke-width:.6; stroke-dasharray:1.6 1.6; opacity:.25; }
+
+/* player vector */
+.np-user-dot { fill:#22D3EE; filter:drop-shadow(0 0 2.5px rgba(34,211,238,.8)); }
+.np-user-halo { fill:none; stroke:#22D3EE; stroke-width:.5; opacity:.35; }
+.np-query { fill:none; stroke:#22D3EE; stroke-width:.7; stroke-dasharray:2 2; opacity:0; transition:opacity .4s; }
+
+/* catalog */
+.np-game { fill:#334155; transform-box:fill-box; transform-origin:center; transition:fill .45s, opacity .45s, transform .45s; }
+.np-ring { fill:none; stroke:#E879F9; stroke-width:.6; opacity:0; transform-box:fill-box; transform-origin:center; }
+.np-tag { font-family:var(--font-mono); font-size:3.4px; text-anchor:middle; opacity:0; transition:opacity .4s; }
+.np-tag--cand { fill:#F0ABFC; }
+
+/* flow + ranker */
+.np-flow path, .np-out { fill:none; stroke:#E879F9; stroke-width:.7; stroke-dasharray:2 2; opacity:0; transition:opacity .4s; }
+.np-out { stroke:#F59E0B; }
+.np-rank-box { fill:rgba(245,158,11,.07); stroke:#F59E0B; stroke-width:.8; opacity:.3; transition:opacity .4s; }
+.np-rank-t { font-family:var(--font-mono); font-size:4.6px; font-weight:700; fill:#F59E0B; text-anchor:middle; opacity:.35; transition:opacity .4s; }
+.np-rank-s { font-family:var(--font-mono); font-size:3px; fill:#B45309; text-anchor:middle; opacity:.35; transition:opacity .4s; }
+
+/* top 10 */
+.np-slot-frame { fill:none; stroke:#263241; stroke-width:.4; }
+.np-slot-fill { fill:#F59E0B; opacity:0; transform-box:fill-box; transform-origin:left center; transform:scaleX(0); }
+.np-hit-t { font-family:var(--font-mono); font-size:3.4px; fill:#BEF264; text-anchor:middle; opacity:0; transition:opacity .4s; }
+.np-hit-ring { fill:none; stroke:#84CC16; stroke-width:.6; opacity:0; transform-box:fill-box; transform-origin:center; }
+.np-hitline { fill:none; stroke:#84CC16; stroke-width:.8; stroke-dasharray:2.2 2; opacity:0; transition:opacity .4s; }
+
+.np-read { font-family:var(--font-mono); font-size:3.6px; fill:#8FA3B5; text-anchor:middle; letter-spacing:.04em; opacity:0; transition:opacity .35s; }
+.np-read--hit { fill:#BEF264; }
+
+/* ---- step 0: history becomes a vector ---- */
+.np[data-step="0"] .np-cart { animation:cart-in .55s var(--ease) backwards; animation-delay:var(--hd); }
+.np[data-step="0"] .np-merge path { opacity:.9; animation:np-dash 1s linear infinite; }
+.np[data-step="0"] .np-user-halo { animation:halo 1.6s ease-out infinite; }
+.np[data-step="0"] .np-read[data-for="0"] { opacity:1; }
+
+/* ---- step 1: retrieval lights up the neighbourhood ---- */
+.np[data-step="1"] .np-query,
+.np[data-step="2"] .np-query { opacity:.8; animation:np-dash 1s linear infinite; }
+.np[data-step="1"] .np-game:not(.is-cand),
+.np[data-step="2"] .np-game:not(.is-cand),
+.np[data-step="3"] .np-game:not(.is-cand) { opacity:.28; }
+.np[data-step="1"] .np-game.is-cand { fill:#E879F9; transform:scale(1.45); transition-delay:var(--cd); }
+.np[data-step="2"] .np-game.is-cand { fill:#E879F9; transform:scale(1.3); }
+.np[data-step="3"] .np-game.is-cand { fill:#A21CAF; transform:scale(1.15); }
+.np[data-step="1"] .np-ring { animation:ripple 1.8s ease-out infinite; }
+.np[data-step="1"] .np-ring--2 { animation-delay:.9s; }
+.np[data-step="1"] .np-tag--cand { opacity:1; }
+.np[data-step="1"] .np-read[data-for="1"] { opacity:1; }
+
+/* ---- step 2: rank down to ten ---- */
+.np[data-step="2"] .np-flow path,
+.np[data-step="2"] .np-out { opacity:.9; animation:np-dash .9s linear infinite; }
+.np[data-step="2"] .np-rank-box, .np[data-step="2"] .np-rank-t, .np[data-step="2"] .np-rank-s,
+.np[data-step="3"] .np-rank-box, .np[data-step="3"] .np-rank-t, .np[data-step="3"] .np-rank-s { opacity:1; }
+.np[data-step="2"] .np-rank-box { animation:rank-pulse 1.2s ease-in-out infinite; }
+.np[data-step="2"] .np-slot-fill { animation:slot-fill .45s var(--ease) forwards; animation-delay:calc(.5s + var(--sd)); }
+.np[data-step="2"] .np-read[data-for="2"] { opacity:1; }
+
+/* ---- step 3: the next play lands in the list ---- */
+.np[data-step="3"] .np-slot-fill { opacity:.55; transform:scaleX(1); }
+.np[data-step="3"] .np-slot.is-hit .np-slot-fill { fill:#84CC16; opacity:1; filter:drop-shadow(0 0 2.5px rgba(132,204,22,.8)); }
+.np[data-step="3"] .np-slot.is-hit .np-slot-frame { stroke:#84CC16; }
+.np[data-step="3"] .np-game.is-target { fill:#84CC16; transform:scale(1.8); opacity:1; filter:drop-shadow(0 0 2px rgba(132,204,22,.9)); }
+.np[data-step="3"] .np-hitline { opacity:1; animation:np-dash 1s linear infinite; }
+.np[data-step="3"] .np-hit-ring { animation:ripple-sm 1.6s ease-out infinite; }
+.np[data-step="3"] .np-hit-t { opacity:1; }
+.np[data-step="3"] .np-read[data-for="3"] { opacity:1; }
+
+@keyframes cart-in { from { opacity:0; transform:translateX(-6px); } to { opacity:1; transform:none; } }
+@keyframes np-dash { to { stroke-dashoffset:-8 } }
+@keyframes halo { 0% { opacity:.6; transform:scale(.8); } 100% { opacity:0; transform:scale(1.8); } }
+@keyframes ripple { 0% { opacity:.9; transform:scale(.15); } 100% { opacity:0; transform:scale(1); } }
+@keyframes ripple-sm { 0% { opacity:.9; transform:scale(.4); } 100% { opacity:0; transform:scale(1.4); } }
+@keyframes rank-pulse { 0%,100% { fill:rgba(245,158,11,.05); } 50% { fill:rgba(245,158,11,.2); } }
+@keyframes slot-fill { from { opacity:.9; transform:scaleX(0); } to { opacity:.85; transform:scaleX(1); } }
+.np-user-halo { transform-box:fill-box; transform-origin:center; }
+
+.np-badge { position:absolute; top:.6rem; left:.75rem; display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:.58rem; letter-spacing:.1em; text-transform:uppercase; color:#8FA3B5; }
+.np-dot { width:6px; height:6px; border-radius:50%; background:#22D3EE; }
+.np[data-step="1"] .np-dot { background:#E879F9; }
+.np[data-step="2"] .np-dot { background:#F59E0B; }
+.np[data-step="3"] .np-dot { background:#84CC16; }
+
+.np-steps { display:grid; grid-template-columns:repeat(4,1fr); gap:var(--space-2); margin-top:var(--space-4); }
+@media (max-width:640px){ .np-steps{ grid-template-columns:repeat(2,1fr) } }
+.np-step { font:inherit; cursor:pointer; text-align:left; background:var(--bg-alt); border:1px solid var(--border); border-radius:6px; padding:var(--space-3); display:flex; flex-direction:column; gap:2px; transition:all var(--dur) var(--ease); }
+.np-step:hover { border-color:var(--accent); }
+.np-step[aria-selected="true"] { border-color:var(--accent); background:var(--accent-bg); }
+.np-num { font-family:var(--font-mono); font-size:.6rem; color:var(--accent); font-weight:700; }
+.np-name { font-size:.78rem; font-weight:600; color:var(--text); line-height:1.25; }
+.np-detail { margin-top:var(--space-4); min-height:3.2rem; }
+.np-text { display:none; margin:0; font-size:.875rem; line-height:1.6; color:var(--text-muted); max-width:64ch; }
+.np-text.is-on { display:block; animation:np-fade .3s var(--ease); }
+@keyframes np-fade { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
+.np-note { margin-top:var(--space-4); font-size:.7rem; color:var(--text-muted); font-style:italic; }
+@media (prefers-reduced-motion:reduce){ .np *{animation:none !important; transition:none !important} }
+</style>
+
+<script>
+document.querySelectorAll('.np').forEach(fig => {
+  const steps = fig.querySelectorAll('.np-step');
+  const texts = fig.querySelectorAll('.np-text');
+  const state = fig.querySelector('.np-state');
+  const names = ['history', 'retrieving', 'ranking', 'hit'];
+  let i = 0, timer = null, held = false;
+
+  const show = (n) => {
+    i = n;
+    fig.setAttribute('data-step', String(n));
+    steps.forEach(s => s.setAttribute('aria-selected', String(+s.getAttribute('data-i') === n)));
+    texts.forEach(t => t.classList.toggle('is-on', +t.getAttribute('data-i') === n));
+    if (state) state.textContent = names[n];
+  };
+  const loop = () => { timer = setInterval(() => { if (!held) show((i + 1) % 4); }, 4200); };
+
+  steps.forEach(s => s.addEventListener('click', () => {
+    held = true; clearInterval(timer);
+    show(+s.getAttribute('data-i'));
+  }));
+
+  show(0);
+  const io = new IntersectionObserver(e => {
+    if (e[0].isIntersecting) { if (!timer) loop(); } else { clearInterval(timer); timer = null; }
+  }, { threshold: 0.25 });
+  io.observe(fig);
+});
+</script>
