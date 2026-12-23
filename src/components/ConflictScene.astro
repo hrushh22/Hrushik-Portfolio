@@ -126,4 +126,14 @@ const colorOf = (k: string) => classes.find(c => c.k === k)?.c ?? '#94A3B8';
 .cs2-key i { width:8px; height:8px; border-radius:2px; }
 .cs2-note { margin-top:var(--space-3); font-size:.68rem; color:var(--text-muted); font-style:italic; text-align:center; }
 @media (prefers-reduced-motion:reduce){ .cs2 *{animation:none !important} }
+/* phone: header strip above the drawing and the readout in flow, so nothing covers the scene */
+@media (max-width:640px){
+  .cs2-stage { padding-top:1.5rem; }
+  .cs2-hud { top:.5rem; font-size:.58rem; }
+  .cs2-readout { position:static; margin:0; border:0; border-top:1px solid #243226; border-radius:0; flex-direction:row; flex-wrap:wrap; gap:.25rem 1rem; padding:.6rem .75rem; background:rgba(5,10,7,.6); }
+  .cs2-row { font-size:.64rem; }
+  .cs2-key { font-size:.64rem; }
+  .cs2-note { font-size:.75rem; }
+  .cs2-lede { font-size:.92rem; }
+}
 </style>

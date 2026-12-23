@@ -46,7 +46,7 @@ const agentCount = nodes.filter(n => n.kind === 'agent').length;
 const sendsTo = (id: string) => edges.filter(e => e.from === id).map(e => byId[e.to]?.label).filter(Boolean);
 const getsFrom = (id: string) => edges.filter(e => e.to === id).map(e => byId[e.from]?.label).filter(Boolean);
 ---
-<figure class="ag">
+<figure class="ag" style={`--ag-w:${W + 4}`}>
   <div class="ag-head">
     <figcaption class="ag-cap">{caption}</figcaption>
     <div class="ag-right">
@@ -135,7 +135,7 @@ const getsFrom = (id: string) => edges.filter(e => e.to === id).map(e => byId[e.
 .ag-node { cursor:pointer; outline:none; }
 .ag-box { fill:var(--bg-alt); stroke:var(--border); stroke-width:1; transition:stroke .2s, fill .2s; }
 .ag-node:hover .ag-box, .ag-node:focus-visible .ag-box { stroke:var(--accent); }
-.ag-node.is-sel .ag-box { fill:var(--accent-bg); stroke:var(--accent); stroke-width:1.8; }
+.ag-node.is-sel .ag-box { fill:color-mix(in srgb, var(--accent) 14%, var(--bg-alt)); stroke:var(--accent); stroke-width:1.8; }
 .ag.has-sel .ag-node:not(.is-sel):not(.is-near) { opacity:.3; }
 .ag-node.is-near .ag-box { stroke:var(--accent); }
 .ag-strip{fill:var(--border)}
@@ -160,6 +160,19 @@ const getsFrom = (id: string) => edges.filter(e => e.to === id).map(e => byId[e.
 .ag-dflow { margin:5px 0 0; display:flex; flex-wrap:wrap; gap:var(--space-3); font-family:var(--font-mono); font-size:.64rem; color:var(--text-muted); }
 .ag-dflow b { color:var(--accent); font-weight:700; margin-right:3px; }
 .ag-note { margin-top:var(--space-3); font-size:.68rem; color:var(--text-muted); font-style:italic; }
+/* phone: draw the graph near its natural size so node text stays readable, and pan with snap */
+@media (max-width:640px){
+  .ag { padding:var(--space-3); }
+  .ag-canvas { scroll-snap-type:x proximity; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; padding-bottom:var(--space-2); margin-inline:calc(var(--space-3) * -1); padding-inline:var(--space-3); scrollbar-width:thin; }
+  .ag-canvas svg { min-width:calc(var(--ag-w) * 1px * 1.1); scroll-snap-align:start; }
+  .ag-cap, .ag-count { font-size:.68rem; }
+  .ag-hint { font-size:.72rem; }
+  .ag-key { font-size:.64rem; }
+  .ag-dtext { font-size:.92rem; }
+  .ag-dtop { font-size:.95rem; }
+  .ag-dflow { font-size:.7rem; }
+  .ag-note { font-size:.75rem; }
+}
 @media (prefers-reduced-motion:reduce){ .ag-dash,.ag-blip{animation:none} }
 </style>
 

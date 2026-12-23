@@ -121,7 +121,14 @@ btns.forEach(btn => {
   color: var(--text-muted);
   transition: all var(--dur) var(--ease);
 }
-.filter-btn.is-active, .filter-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+.filter-btn.is-active, .filter-btn:hover { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--bg-alt)); }
 .featured-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-6); }
 @media (max-width: 768px) { .featured-grid { grid-template-columns: 1fr; } }
+.page-title, .page-sub { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .breadcrumb { margin-bottom: var(--space-6); }
+  .page-sub { margin-bottom: var(--space-6); }
+  .domain-filters { gap: var(--space-2); margin-bottom: var(--space-8); }
+  .filter-btn { min-height: 44px; padding: 0 1.1em; font-size: 0.875rem; }
+}
 </style>

@@ -146,7 +146,7 @@ btns.forEach(btn => {
 </script>
 
 <style>
-.cs-page { min-height: 100vh; }
+.cs-page { min-height: 100vh; min-height: 100svh; }
 
 .cs-header {
   padding: var(--space-16) 0 var(--space-12);
@@ -208,7 +208,7 @@ btns.forEach(btn => {
 .cs-metrics-section { margin-bottom: var(--space-12); }
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
   gap: var(--space-4);
 }
 
@@ -293,4 +293,28 @@ btns.forEach(btn => {
 .next-label { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
 .next-title { font-size: 1.125rem; font-weight: 600; color: var(--accent); }
 .next-title:hover { text-decoration: underline; }
+
+/* phones: wrap long titles/breadcrumbs, 44px reading-mode taps, scrollable tables and code */
+.cs-title, .cs-summary, .cs-content h2, .cs-content h3, .cs-content p, .cs-content li { overflow-wrap: anywhere; }
+.cs-content pre { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+.cs-content img, .cs-content svg, .cs-content video { max-width: 100%; height: auto; }
+@media (max-width: 640px) {
+  .cs-header { padding: var(--space-10) 0 var(--space-8); }
+  .cs-breadcrumb { flex-wrap: wrap; row-gap: var(--space-1); margin-bottom: var(--space-4); }
+  .cs-breadcrumb span[aria-current] { overflow-wrap: anywhere; }
+  .cs-title { max-width: none; }
+  .cs-summary { font-size: 1rem; }
+  .cs-meta { gap: var(--space-4) var(--space-6); }
+  .cs-meta-item { min-width: 0; }
+  .cs-links .btn { min-height: 44px; }
+  .cs-body { padding-top: var(--space-8); padding-bottom: var(--space-16); }
+  .reading-mode-bar { flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+  .reading-mode-btns { width: 100%; }
+  .reading-mode-btns .rm-btn { flex: 1; min-height: 44px; font-size: 0.85rem; }
+  .cs-content table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: normal; }
+  .cs-content th, .cs-content td { padding: var(--space-2) var(--space-3); min-width: 6rem; }
+  .cs-content h2 { margin-top: var(--space-10); }
+  .next-link { min-height: 44px; justify-content: center; }
+}
+@media (max-width: 340px) { .metrics-grid { grid-template-columns: 1fr; } }
 </style>
