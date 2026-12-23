@@ -1,0 +1,128 @@
+---
+/* PrepPal narrative scene. Schematic illustration, not real output. */
+import StoryScene from './StoryScene.astro';
+
+const steps = [
+  { name: 'Match', text: 'You upload a resume and paste the job description. Semantic matching finds the skills, experience and gaps, then writes behavioral, technical and situational questions for that role.' },
+  { name: 'Ask out loud', text: 'Amazon Polly speaks each question, so the session feels like a conversation instead of a form.' },
+  { name: 'Watch every 5 s', text: 'While you answer, Claude Vision samples the webcam every 5 seconds and comments on posture, eye contact and presentation. A fixed timer keeps latency and cost predictable.' },
+  { name: 'Keep the session', text: 'DynamoDB holds the questions, answers and feedback outside the request cycle, so you can come back and see how you improve.' },
+];
+const qs = [['Q1', 'behavioral'], ['Q2', 'technical'], ['Q3', 'situational']];
+---
+<StoryScene
+  caption="One PrepPal session, end to end"
+  note="Schematic illustration of the session flow. The figure and feedback are drawn for clarity."
+  label="Schematic of a resume and job description turned into spoken interview questions, with webcam body language feedback every five seconds and the session saved to DynamoDB"
+  steps={steps}
+  states={['matching', 'speaking', 'watching', 'saved']}
+  colors={['#22D3EE', '#A78BFA', '#F59E0B', '#84CC16']}
+>
+  <text class="ss-lbl" x="22" y="13">inputs</text>
+  <text class="ss-lbl" x="82" y="13">match</text>
+  <text class="ss-lbl" x="150" y="13">session</text>
+
+  <!-- inputs -->
+  <g>
+    <rect x="8" y="24" width="28" height="22" rx="1.2" fill="#E7E2D6"/>
+    <text class="pp-doc" x="22" y="37">resume</text>
+    <rect x="8" y="52" width="28" height="22" rx="1.2" fill="#D7E3EA"/>
+    <text class="pp-doc" x="22" y="65">job desc</text>
+  </g>
+  <path class="ss-flow pp-f1" d="M36,35 C50,35 56,48 68,48"/>
+  <path class="ss-flow pp-f1" d="M36,63 C50,63 56,48 68,48"/>
+  <rect class="pp-match" x="68" y="38" width="28" height="20" rx="2"/>
+  <text class="pp-mt" x="82" y="47">semantic</text>
+  <text class="pp-ms" x="82" y="53">match</text>
+  <path class="ss-flow pp-f2" d="M96,48 C104,48 108,48 114,48"/>
+
+  <!-- questions + speaker -->
+  <g class="pp-qs">
+    {qs.map((q, i) => (
+      <g class="pp-q" style={`--qd:${0.3 + i * 0.2}s`}>
+        <rect x="116" y={24 + i * 18} width="60" height="14" rx="1.6"/>
+        <text class="pp-qn" x="120" y={33 + i * 18}>{q[0]}</text>
+        <text class="pp-qk" x="130" y={33 + i * 18}>{q[1]}</text>
+      </g>
+    ))}
+    <g class="pp-speak">
+      <path d="M182,27 l4,-3 v10 l-4,-3 h-3 v-4 z" class="pp-spk"/>
+      <path class="pp-wave" d="M188,27 q3,3 0,6"/>
+      <path class="pp-wave pp-w2" d="M191,25 q5,5 0,10"/>
+    </g>
+  </g>
+
+  <!-- webcam -->
+  <g class="pp-cam">
+    <rect x="116" y="22" width="76" height="52" rx="2" class="pp-frame"/>
+    <circle class="pp-head" cx="154" cy="42" r="8"/>
+    <path class="pp-body" d="M138,74 C138,58 146,54 154,54 C162,54 170,58 170,74 Z"/>
+    <path class="pp-br" d="M121,30 v-4 h4 M187,26 h4 v4 M191,66 v4 h-4 M125,70 h-4 v-4"/>
+    <rect class="pp-scan" x="118" y="23" width="72" height="1.6"/>
+    <g class="pp-fb"><rect x="119" y="63" width="26" height="7" rx="3.5"/><text x="132" y="67.7">posture</text></g>
+    <g class="pp-fb pp-fb2"><rect x="164" y="26" width="26" height="7" rx="3.5"/><text x="177" y="30.7">eye contact</text></g>
+    <text class="pp-timer" x="154" y="20">every 5 s</text>
+  </g>
+
+  <!-- dynamodb -->
+  <g class="pp-db">
+    <ellipse cx="154" cy="28" rx="16" ry="4.5" class="pp-dbc"/>
+    <path d="M138,28 v34 a16,4.5 0 0 0 32,0 v-34" class="pp-dbc"/>
+    <ellipse cx="154" cy="44" rx="16" ry="4.5" class="pp-dbl"/>
+    <ellipse cx="154" cy="58" rx="16" ry="4.5" class="pp-dbl"/>
+    <text class="pp-dbt" x="154" y="39">questions</text>
+    <text class="pp-dbt" x="154" y="53">feedback</text>
+    <text class="pp-dbt" x="154" y="69">DynamoDB</text>
+  </g>
+
+  <text class="ss-read" data-for="0" x="100" y="97">resume + job description → role-specific questions</text>
+  <text class="ss-read" data-for="1" x="100" y="97">Amazon Polly reads each question aloud</text>
+  <text class="ss-read" data-for="2" x="100" y="97">Claude Vision samples the webcam every 5 seconds</text>
+  <text class="ss-read ss-read--win" data-for="3" x="100" y="97">1st Place · AWS × Cal Poly AI Hackathon 2025</text>
+</StoryScene>
+
+<style>
+.pp-doc { font-family:var(--font-mono); font-size:3px; fill:#4A443B; text-anchor:middle; }
+.pp-f1 { stroke:#22D3EE; } .pp-f2 { stroke:#A78BFA; }
+.pp-match { fill:#10131E; stroke:#22D3EE; stroke-width:.8; }
+.pp-mt, .pp-ms { font-family:var(--font-mono); font-size:3.6px; fill:#67E8F9; text-anchor:middle; font-weight:700; }
+.pp-ms { font-weight:400; font-size:3.2px; }
+.pp-qs, .pp-cam, .pp-db { opacity:0; transition:opacity .35s; pointer-events:none; }
+.pp-q rect { fill:#0E141C; stroke:#334155; stroke-width:.6; }
+.pp-qn { font-family:var(--font-mono); font-size:3.2px; font-weight:700; fill:#67E8F9; }
+.pp-qk { font-family:var(--font-mono); font-size:3px; fill:#94A3B8; }
+.pp-speak { opacity:0; }
+.pp-spk { fill:#A78BFA; }
+.pp-wave { fill:none; stroke:#A78BFA; stroke-width:.7; stroke-linecap:round; }
+.pp-frame { fill:#0A0E16; stroke:#F59E0B; stroke-width:.7; }
+.pp-head, .pp-body { fill:#1E293B; stroke:#475569; stroke-width:.6; }
+.pp-br { fill:none; stroke:#F59E0B; stroke-width:.7; }
+.pp-scan { fill:#F59E0B; opacity:.35; }
+.pp-fb rect { fill:#2A1D08; stroke:#F59E0B; stroke-width:.5; }
+.pp-fb text { font-family:var(--font-mono); font-size:2.8px; fill:#FCD34D; text-anchor:middle; }
+.pp-timer { font-family:var(--font-mono); font-size:3px; fill:#F59E0B; text-anchor:middle; }
+.pp-dbc { fill:#10200B; stroke:#84CC16; stroke-width:.8; }
+.pp-dbl { fill:none; stroke:#84CC16; stroke-width:.5; opacity:.6; }
+.pp-dbt { font-family:var(--font-mono); font-size:3px; fill:#BEF264; text-anchor:middle; }
+
+:global(.ss[data-step="0"]) .pp-qs,
+:global(.ss[data-step="1"]) .pp-qs { opacity:1; }
+:global(.ss[data-step="0"]) .pp-f1,
+:global(.ss[data-step="0"]) .pp-f2 { opacity:.9; animation:pp-dash 1s linear infinite; }
+:global(.ss[data-step="0"]) .pp-q { animation:pp-in .35s var(--ease) backwards; animation-delay:var(--qd); }
+:global(.ss[data-step="1"]) .pp-speak { opacity:1; }
+:global(.ss[data-step="1"]) .pp-q:first-child rect { stroke:#A78BFA; }
+:global(.ss[data-step="1"]) .pp-wave { animation:pp-wave 1.1s ease-in-out infinite; }
+:global(.ss[data-step="1"]) .pp-w2 { animation-delay:.25s; }
+:global(.ss[data-step="2"]) .pp-cam { opacity:1; }
+:global(.ss[data-step="2"]) .pp-scan { animation:pp-scan 2.4s linear infinite; }
+:global(.ss[data-step="2"]) .pp-fb { animation:pp-in .4s var(--ease) 1s backwards; }
+:global(.ss[data-step="2"]) .pp-fb2 { animation-delay:1.6s; }
+:global(.ss[data-step="3"]) .pp-db { opacity:1; }
+:global(.ss[data-step="3"]) .pp-dbc { filter:drop-shadow(0 0 2px rgba(132,204,22,.5)); }
+
+@keyframes pp-dash { to { stroke-dashoffset:-8 } }
+@keyframes pp-in { from { opacity:0; transform:translateX(-3px); } to { opacity:1; transform:none; } }
+@keyframes pp-wave { 0%,100% { opacity:.3; } 50% { opacity:1; } }
+@keyframes pp-scan { from { transform:translateY(0); } to { transform:translateY(48px); } }
+</style>

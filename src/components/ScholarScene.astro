@@ -1,0 +1,135 @@
+---
+/* ScholarStack narrative scene. Schematic illustration, not model output. */
+import StoryScene from './StoryScene.astro';
+
+const steps = [
+  { name: 'Read the posting', text: 'You paste a job posting. The browser pulls out the title and the required skills, because the encoder only reads the first 256 tokens and a company intro would crowd them out.' },
+  { name: 'Search real resumes', text: 'MiniLM turns that query into a vector in the browser. Postgres with pgvector finds the closest chunks among 27,207 pieces of 2,480 real resumes.' },
+  { name: 'Write from evidence', text: 'gpt-oss-120b writes the reference resume from those chunks only and must cite chunk ids. A citation to a chunk that was never retrieved is thrown out.' },
+  { name: 'Every line backed', text: 'A second model from a different family checks each line. 84.6% are backed by real resumes, against 55.6% for the same LLM with no retrieval.' },
+];
+
+/* seeded scatter for the resume-chunk field */
+let s = 7;
+const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+const Q = { x: 104, y: 47 };
+const pts = Array.from({ length: 78 }, () => ({ x: 68 + rnd() * 72, y: 24 + rnd() * 50 }));
+const ranked = pts.map((p, i) => ({ i, d: Math.hypot(p.x - Q.x, p.y - Q.y) })).sort((a, b) => a.d - b.d);
+const near = new Set(ranked.slice(0, 8).map(r => r.i));
+const top = ranked.slice(0, 8).map(r => r.i);
+
+const lines = [
+  { w: 28, c: 'c1' }, { w: 24, c: 'c2' }, { w: 30, c: 'c9', bad: true }, { w: 26, c: 'c3' }, { w: 20, c: 'c4' },
+];
+const docLines = [30, 26, 31, 22, 29, 24];
+const chips = ['title', 'Python', 'SQL', 'ETL'];
+---
+<StoryScene
+  caption="How ScholarStack grounds a resume in real ones"
+  note="Schematic illustration of the pipeline. Points and lines are drawn for clarity; the percentages are the measured results."
+  label="Schematic of a job posting turned into a query, matched to chunks of real resumes, and written into a resume whose lines each cite a source chunk"
+  steps={steps}
+  states={['posting', 'retrieve', 'write', 'checked']}
+  colors={['#22D3EE', '#A78BFA', '#F59E0B', '#84CC16']}
+>
+  <text class="ss-lbl" x="26" y="13">job posting</text>
+  <text class="ss-lbl" x="104" y="13">27,207 resume chunks</text>
+  <text class="ss-lbl" x="168" y="13">cited resume</text>
+
+  <!-- posting -->
+  <g>
+    <rect x="8" y="22" width="36" height="52" rx="1.2" fill="#E7E2D6"/>
+    {docLines.map((w, i) => <rect class={`sc-dl${i === 1 || i === 3 ? ' is-skill' : ''}`} x="11" y={28 + i * 6} width={w} height="1.5" rx=".4"/>)}
+  </g>
+  <g class="sc-chips">
+    {chips.map((c, i) => (
+      <g class="sc-chip" style={`--cd:${0.3 + i * 0.18}s`}>
+        <rect x={8 + (i % 2) * 19} y={78 + Math.floor(i / 2) * 7} width="17" height="5.6" rx="2.8"/>
+        <text x={16.5 + (i % 2) * 19} y={81.9 + Math.floor(i / 2) * 7}>{c}</text>
+      </g>
+    ))}
+  </g>
+
+  <!-- chunk field -->
+  <g class="sc-field">
+    {pts.map((p, i) => <circle class={`sc-dot${near.has(i) ? ' is-near' : ''}`} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={near.has(i) ? 1.5 : 1}/>)}
+    <circle class="sc-ring" cx={Q.x} cy={Q.y} r="19"/>
+    <circle class="sc-q" cx={Q.x} cy={Q.y} r="2.2"/>
+    <text class="sc-qt" x={Q.x} y={Q.y + 24.6}>MiniLM query, top 8</text>
+  </g>
+
+  <!-- cited resume -->
+  <g class="sc-resume">
+    <rect x="146" y="22" width="46" height="52" rx="1.2" class="sc-paper"/>
+    {lines.map((l, i) => (
+      <g class={`sc-line${l.bad ? ' is-bad' : ''}`} style={`--ld:${0.2 + i * 0.25}s`}>
+        <rect class="sc-lb" x="149" y={28 + i * 9} width={l.w} height="1.8" rx=".5"/>
+        <text class="sc-cite" x="190" y={31.4 + i * 9}>{l.bad ? 'c9' : l.c}</text>
+        {l.bad && <text class="sc-out" x="168" y={34.4 + i * 9}>not retrieved</text>}
+        <g class="sc-ok"><path d={`M${149 + l.w + 3},${28.9 + i * 9} l.9,.9 l1.7,-1.8`}/></g>
+      </g>
+    ))}
+  </g>
+  <path class="ss-flow sc-f1" d="M44,48 C52,48 58,48 66,48"/>
+  <path class="ss-flow sc-f2" d="M142,48 C144,48 144,48 146,48"/>
+  <path class="sc-trace" d={`M149,${28.9} C130,6 ${top[0] !== undefined ? pts[top[0]].x.toFixed(1) : 100},10 ${pts[top[0]].x.toFixed(1)},${pts[top[0]].y.toFixed(1)}`}/>
+
+  <text class="ss-read" data-for="0" x="100" y="97">title + extracted skills → one short query</text>
+  <text class="ss-read" data-for="1" x="100" y="97">MiniLM + pgvector → 8 closest chunks of 2,480 resumes</text>
+  <text class="ss-read" data-for="2" x="100" y="97">gpt-oss-120b cites chunk ids · unretrieved citations dropped</text>
+  <text class="ss-read ss-read--win" data-for="3" x="100" y="97">84.6% of lines backed · vs 55.6% with no retrieval</text>
+</StoryScene>
+
+<style>
+.sc-dl { fill:#4A443B; }
+.sc-dl.is-skill { fill:#4A443B; }
+.sc-chips, .sc-field, .sc-resume { opacity:0; transition:opacity .35s; pointer-events:none; }
+.sc-chip rect { fill:#0E2A33; stroke:#22D3EE; stroke-width:.5; }
+.sc-chip text { font-family:var(--font-mono); font-size:2.8px; fill:#67E8F9; text-anchor:middle; }
+.sc-dot { fill:#334155; transition:fill .4s; }
+.sc-ring { fill:none; stroke:#A78BFA; stroke-width:.5; stroke-dasharray:1.6 1.6; opacity:0; }
+.sc-q { fill:#A78BFA; }
+.sc-qt { font-family:var(--font-mono); font-size:2.8px; fill:#A78BFA; text-anchor:middle; }
+.sc-paper { fill:#0E141C; stroke:#334155; stroke-width:.6; }
+.sc-lb { fill:#64748B; }
+.sc-cite { font-family:var(--font-mono); font-size:2.6px; fill:#F59E0B; text-anchor:end; }
+.sc-out { font-family:var(--font-mono); font-size:2.4px; fill:#F87171; text-anchor:middle; }
+.sc-line.is-bad .sc-out { opacity:0; }
+.sc-ok { opacity:0; }
+.sc-ok path { fill:none; stroke:#84CC16; stroke-width:.7; stroke-linecap:round; }
+.sc-f1 { stroke:#A78BFA; } .sc-f2 { stroke:#F59E0B; }
+.sc-trace { fill:none; stroke:#84CC16; stroke-width:.7; stroke-dasharray:2.2 2; opacity:0; transition:opacity .4s; }
+
+:global(.ss[data-step="0"]) .sc-chips,
+:global(.ss[data-step="1"]) .sc-chips { opacity:1; }
+:global(.ss[data-step="0"]) .sc-chip { animation:sc-in .35s var(--ease) backwards; animation-delay:var(--cd); }
+:global(.ss[data-step="0"]) .sc-dl.is-skill { fill:#22D3EE; }
+
+:global(.ss[data-step="1"]) .sc-field,
+:global(.ss[data-step="2"]) .sc-field,
+:global(.ss[data-step="3"]) .sc-field { opacity:1; }
+:global(.ss[data-step="1"]) .sc-f1 { opacity:.9; animation:sc-dash 1s linear infinite; }
+:global(.ss[data-step="1"]) .sc-ring { opacity:.9; animation:sc-ripple 1.6s ease-out infinite; }
+:global(.ss[data-step="1"]) .sc-dot.is-near,
+:global(.ss[data-step="2"]) .sc-dot.is-near,
+:global(.ss[data-step="3"]) .sc-dot.is-near { fill:#A78BFA; }
+
+:global(.ss[data-step="2"]) .sc-resume,
+:global(.ss[data-step="3"]) .sc-resume { opacity:1; }
+:global(.ss[data-step="2"]) .sc-f2 { opacity:.9; animation:sc-dash 1s linear infinite; }
+:global(.ss[data-step="2"]) .sc-line { animation:sc-in .35s var(--ease) backwards; animation-delay:var(--ld); }
+:global(.ss[data-step="2"]) .sc-line.is-bad .sc-out,
+:global(.ss[data-step="3"]) .sc-line.is-bad .sc-out { opacity:1; }
+:global(.ss[data-step="2"]) .sc-line.is-bad .sc-lb,
+:global(.ss[data-step="3"]) .sc-line.is-bad .sc-lb { fill:#7F1D1D; }
+:global(.ss[data-step="2"]) .sc-line.is-bad .sc-cite,
+:global(.ss[data-step="3"]) .sc-line.is-bad .sc-cite { fill:#F87171; text-decoration:line-through; }
+
+:global(.ss[data-step="3"]) .sc-line:not(.is-bad) .sc-ok { opacity:1; animation:sc-in .3s var(--ease) backwards; animation-delay:var(--ld); }
+:global(.ss[data-step="3"]) .sc-line:not(.is-bad) .sc-lb { fill:#84CC16; }
+:global(.ss[data-step="3"]) .sc-trace { opacity:1; animation:sc-dash 1s linear infinite; }
+
+@keyframes sc-dash { to { stroke-dashoffset:-8 } }
+@keyframes sc-in { from { opacity:0; transform:translateX(-3px); } to { opacity:1; transform:none; } }
+@keyframes sc-ripple { 0% { opacity:.9; } 100% { opacity:.1; } }
+</style>
