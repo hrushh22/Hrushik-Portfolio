@@ -81,3 +81,24 @@
   .teach-item { grid-template-columns: minmax(0, 1fr); padding: var(--space-5); }
   .teach-dates { white-space: normal; }
 }
+
+/* tap targets and narrow-screen polish for the home sections */
+@media (pointer: coarse), (max-width: 640px) {
+  .btn { min-height: 44px; }
+  .lab-pi { display: inline-flex; align-items: center; min-height: 44px; }
+  .pillar-proofs a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (max-width: 640px) {
+  .sx { padding: clamp(3rem, 12vw, 4.5rem) 0; }
+  .sx-title.section-label { margin-bottom: var(--space-8); }
+  .sx-grid { grid-template-columns: minmax(0, 1fr); }
+  .sx-cta { margin-top: var(--space-8); }
+  .sx-cta .btn { width: 100%; justify-content: center; }
+  .lab-card:hover, .award-item:hover { transform: none; }
+  .award-item { gap: var(--space-4); }
+  .award-title, .lab-name, .teach-role, .edu-degree { overflow-wrap: anywhere; }
+}
+@media (max-width: 640px) {
+  .section:not(.sx) { padding: var(--space-12) 0; }
+  .contact.band { padding-top: var(--space-12); }
+}

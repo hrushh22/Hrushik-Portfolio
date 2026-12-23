@@ -147,6 +147,11 @@ const accentColor = domainVars[domain] || 'var(--accent)';
 
 @media (max-width: 640px) {
   .project-card--featured { min-height: 0; }
+  .card-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+  .card-links .btn { justify-content: center; text-align: center; padding-inline: 0.6em; }
+  .card-links .btn--primary { grid-column: 1 / -1; }
+  .card-link-note { grid-column: 1 / -1; }
+  .project-card:hover { transform: none; }
   .project-card--compact { padding: var(--space-6); min-height: 0; }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
