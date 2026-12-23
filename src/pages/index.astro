@@ -55,33 +55,110 @@ const awards = [
 <Base title="Hrushik Mehta · ML Engineer & Researcher">
 
   <!-- HERO -->
-  <section id="hero" class="hero section">
+  <section id="hero" class="hero">
+    <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
     <div class="container hero-inner">
       <div class="hero-text">
-        <div class="eyebrow" style="margin-bottom:1rem">MS Big Data Analytics · San Diego State University · 2027</div>
-        <h1 class="hero-name">Hrushik<br/>Mehta</h1>
-        <p class="hero-role">ML Engineer &amp; Researcher</p>
-        <p class="hero-thesis">
+        <div class="eyebrow reveal" style="margin-bottom:1rem">MS Big Data Analytics · San Diego State University · 2027</div>
+        <h1 class="hero-name reveal" data-delay="1">Hrushik<br/>Mehta</h1>
+        <p class="hero-role reveal" data-delay="2">ML Engineer &amp; Researcher</p>
+        <p class="hero-thesis reveal" data-delay="3">
           Building systems checked against something real: a circuit simulator, labeled video, or a held-out A/B replay. From neural RF models at Qualcomm to two-stage recommenders and fine-tuned legal LLMs, end-to-end ML from research to production.
         </p>
-        <div class="hero-chips">
+        <div class="hero-chips reveal" data-delay="3">
           <span class="avail-chip">Open to 2027 full-time</span>
           <span class="domain-chip chip--signal">RF &amp; Signal</span>
           <span class="domain-chip chip--vision">Computer Vision</span>
           <span class="domain-chip chip--language">LLMs</span>
           <span class="domain-chip chip--systems">Systems</span>
         </div>
-        <div class="hero-actions">
+        <div class="hero-actions reveal" data-delay="4">
           <a href="#projects" class="btn btn--primary">View work</a>
           <a href={`${base}/resume.pdf`} class="btn btn--outline" target="_blank" rel="noopener">Resume</a>
           <a href="mailto:mehtahrushik1@gmail.com" class="btn btn--outline">Email</a>
         </div>
       </div>
-      <div class="hero-photo-wrap">
+      <div class="hero-photo-wrap reveal" data-delay="2">
         <PhotoCarousel images={heroPhotos} alt="Hrushik Mehta" />
       </div>
     </div>
   </section>
+
+  <script is:inline>
+    (function () {
+      var c = document.getElementById('heroCanvas');
+      if (!c) return;
+      var ctx = c.getContext('2d');
+      var hero = document.getElementById('hero');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var nodes = [], w = 0, h = 0, dpr = 1, running = false, raf = 0;
+      var mouse = { x: -9999, y: -9999 };
+      var color = [14, 165, 233], color2 = [2, 132, 199];
+      function readColors() {
+        var cs = getComputedStyle(document.documentElement);
+        function parse(v) {
+          v = v.trim();
+          if (v[0] === '#') { if (v.length === 4) v = '#' + v[1]+v[1]+v[2]+v[2]+v[3]+v[3]; return [parseInt(v.slice(1,3),16), parseInt(v.slice(3,5),16), parseInt(v.slice(5,7),16)]; }
+          return null;
+        }
+        color = parse(cs.getPropertyValue('--accent')) || color;
+        color2 = parse(cs.getPropertyValue('--accent-2')) || color2;
+      }
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = hero.clientWidth; h = hero.clientHeight;
+        c.width = w * dpr; c.height = h * dpr;
+        c.style.width = w + 'px'; c.style.height = h + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var n = Math.max(28, Math.min(90, Math.round(w * h / 16000)));
+        nodes = [];
+        for (var i = 0; i < n; i++) nodes.push({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35, r: 1.4 + Math.random() * 2, k: Math.random() < 0.25 });
+      }
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        var link = Math.min(170, Math.max(110, w / 9));
+        for (var i = 0; i < nodes.length; i++) {
+          var a = nodes[i];
+          if (!reduce) {
+            a.x += a.vx; a.y += a.vy;
+            if (a.x < 0 || a.x > w) a.vx *= -1;
+            if (a.y < 0 || a.y > h) a.vy *= -1;
+            var dx = a.x - mouse.x, dy = a.y - mouse.y, d = Math.sqrt(dx*dx + dy*dy);
+            if (d < 160 && d > 0.1) { var f = (160 - d) / 160 * 0.9; a.x += dx / d * f; a.y += dy / d * f; }
+          }
+        }
+        for (var i = 0; i < nodes.length; i++) {
+          var a = nodes[i];
+          for (var j = i + 1; j < nodes.length; j++) {
+            var b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d = Math.sqrt(dx*dx + dy*dy);
+            if (d < link) {
+              var m = Math.hypot((a.x + b.x) / 2 - mouse.x, (a.y + b.y) / 2 - mouse.y);
+              var al = (1 - d / link) * (m < 180 ? 0.7 : 0.28);
+              ctx.strokeStyle = 'rgba(' + color[0] + ',' + color[1] + ',' + color[2] + ',' + al + ')';
+              ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            }
+          }
+        }
+        for (var i = 0; i < nodes.length; i++) {
+          var a = nodes[i], col = a.k ? color2 : color;
+          ctx.fillStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + (a.k ? 0.85 : 0.55) + ')';
+          ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, 6.2832); ctx.fill();
+        }
+      }
+      function loop() { draw(); if (running) raf = requestAnimationFrame(loop); }
+      function start() { if (running || reduce) return; running = true; raf = requestAnimationFrame(loop); }
+      function stop() { running = false; cancelAnimationFrame(raf); }
+      resize(); readColors(); draw();
+      var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { resize(); draw(); }, 150); });
+      hero.addEventListener('pointermove', function (e) { var r = hero.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+      hero.addEventListener('pointerleave', function () { mouse.x = mouse.y = -9999; });
+      new MutationObserver(function () { readColors(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (es) { es[0].isIntersecting ? start() : stop(); }).observe(hero);
+      } else start();
+    })();
+  </script>
 
   <!-- PROOF STRIP -->
   <div class="proof-strip">
@@ -97,11 +174,11 @@ const awards = [
   </div>
 
   <!-- WHAT I DO -->
-  <section class="section--tight">
+  <section class="band section">
     <div class="container">
-      <div class="section-label">What I do</div>
+      <div class="section-label reveal">What I do</div>
       <div class="pillars">
-        <div class="pillar">
+        <div class="pillar reveal" data-delay="1">
           <div class="pillar-icon">Model</div>
           <h3>Train models with a hard target</h3>
           <p>Neural RF behavioral models checked against ADS waveforms. CV pipelines evaluated on annotated field data. LLMs fine-tuned with verifiable rewards. If there is no ground truth, I build one before training starts.</p>
@@ -110,7 +187,7 @@ const awards = [
             <a href={`${base}/projects/casetune/`}>CaseTune · 0.860 grounded F1</a>
           </div>
         </div>
-        <div class="pillar">
+        <div class="pillar reveal" data-delay="2">
           <div class="pillar-icon">Ship</div>
           <h3>Build retrieval-to-serving pipelines</h3>
           <p>Two-tower retrieval + FAISS HNSW + DCN-v2 ranker. ONNX Runtime Web for in-browser inference. vLLM throughput benchmarking. FastAPI services, Docker, AWS, a robot arm on a bench.</p>
@@ -119,7 +196,7 @@ const awards = [
             <a href={`${base}/projects/clearcase/`}>ClearCase · MCP server, Ed25519 signed links</a>
           </div>
         </div>
-        <div class="pillar">
+        <div class="pillar reveal" data-delay="3">
           <div class="pillar-icon">Prove</div>
           <h3>Evaluate in a way that holds</h3>
           <p>Pre-registered three-window protocols. Locked holdout A/B replay. Bootstrap confidence intervals. Verifiable rewards with human-validated scorers. Ablations that isolate what actually worked.</p>
@@ -133,8 +210,8 @@ const awards = [
   </section>
 
   <!-- NOW -->
-  <div class="now-strip">
-    <div class="container now-inner">
+  <div class="now-strip band band--alt">
+    <div class="container now-inner reveal">
       <div class="section-label" style="margin-bottom:0;min-width:3rem">Now</div>
       <div class="now-items">
         <div class="now-item"><span class="now-dot"></span>Computer Vision Project Lead, STAR Lab, tracking multimodal road-user interactions from FAA-certified drone video</div>
@@ -301,12 +378,12 @@ const awards = [
   </section>
 
   <!-- CONTACT -->
-  <section id="contact" class="section">
+  <section id="contact" class="contact band">
     <div class="container contact-inner">
-      <div class="section-label">Contact</div>
-      <h2 class="contact-heading">Let's build something great.</h2>
-      <p class="contact-sub">Open to full-time roles starting 2027 in ML engineering, deep learning and applied AI, including forward-deployed roles where I build next to the people who use the model.</p>
-      <div class="contact-links">
+      <div class="section-label reveal">Contact</div>
+      <h2 class="contact-heading reveal" data-delay="1">Let's build something great.</h2>
+      <p class="contact-sub reveal" data-delay="2">Open to full-time roles starting 2027 in ML engineering, deep learning and applied AI, including forward-deployed roles where I build next to the people who use the model.</p>
+      <div class="contact-links reveal" data-delay="3">
         <a href="mailto:mehtahrushik1@gmail.com" class="btn btn--primary">mehtahrushik1@gmail.com</a>
         <a href="https://linkedin.com/in/hrushik-mehta-668a9221b/" class="btn btn--outline" target="_blank" rel="noopener">LinkedIn</a>
         <a href="https://github.com/hrushh22" class="btn btn--outline" target="_blank" rel="noopener">GitHub</a>
@@ -314,7 +391,7 @@ const awards = [
       </div>
     </div>
 
-    <div class="toolstrip">
+    <div class="toolstrip reveal">
       <div class="container"><span class="toolstrip-label">Tools I work with</span></div>
       <ToolTicker src={`${base}/img/tools.svg`} />
     </div>
@@ -323,11 +400,13 @@ const awards = [
 </Base>
 
 <style>
-.hero { padding-top: var(--space-16); }
-.hero-inner { display: grid; grid-template-columns: 1fr 360px; gap: var(--space-16); align-items: center; }
-.hero-name { font-size: clamp(3.5rem, 8vw, 6rem); font-weight: 800; letter-spacing: -0.04em; line-height: 0.95; margin-bottom: var(--space-4); }
-.hero-role { font-size: 1.125rem; font-weight: 500; color: var(--accent); margin-bottom: var(--space-6); font-family: var(--font-mono); letter-spacing: 0.03em; }
-.hero-thesis { font-size: 1.0625rem; line-height: 1.7; color: var(--text-muted); max-width: 56ch; margin-bottom: var(--space-6); }
+.hero { position: relative; min-height: 100svh; display: flex; align-items: center; overflow: hidden; padding: calc(var(--header-h) + var(--space-8)) 0 var(--space-16); background: radial-gradient(120% 90% at 85% 20%, var(--accent-bg), transparent 60%), var(--bg); }
+.hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.75; -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0.35), #000 55%); mask-image: linear-gradient(90deg, rgba(0,0,0,0.35), #000 55%); }
+.hero-inner { position: relative; z-index: 1; }
+.hero-inner { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+.hero-name { font-size: clamp(3.75rem, 11vw, 9.5rem); font-weight: 800; letter-spacing: -0.045em; line-height: 0.92; margin-bottom: var(--space-6); }
+.hero-role { font-size: clamp(1.1rem, 2vw, 1.6rem); font-weight: 500; color: var(--accent); margin-bottom: var(--space-6); font-family: var(--font-mono); letter-spacing: 0.03em; }
+.hero-thesis { font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.7; color: var(--text-muted); max-width: 58ch; margin-bottom: var(--space-6); }
 .hero-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-8); }
 .domain-chip { font-family: var(--font-mono); font-size: 0.7rem; padding: 0.25em 0.75em; border-radius: 999px; border: 1px solid; font-weight: 500; }
 .chip--signal  { color: #22D3EE; border-color: #22D3EE; background: rgba(34,211,238,0.08); }
@@ -362,19 +441,21 @@ const awards = [
 .proof-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
 .proof-sep { width: 1px; height: 32px; background: var(--border); }
 
-.pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
-.pillar { display: flex; flex-direction: column; gap: var(--space-3); }
+.pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2vw, 2rem); }
+.pillar { display: flex; flex-direction: column; gap: var(--space-4); padding: clamp(1.5rem, 2.4vw, 2.5rem); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; transition: transform 250ms var(--ease), box-shadow 250ms var(--ease), border-color 250ms var(--ease); }
+.pillar:hover { transform: translateY(-6px); box-shadow: var(--shadow-lift); border-color: var(--accent); }
 .pillar-icon { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
-.pillar h3 { font-size: 1rem; }
-.pillar p { font-size: 0.875rem; color: var(--text-muted); line-height: 1.65; max-width: none; }
+.pillar h3 { font-size: clamp(1.1rem, 1.5vw, 1.35rem); }
+.pillar p { font-size: 0.95rem; color: var(--text-muted); line-height: 1.7; max-width: none; }
 .pillar-proofs { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-2); }
-.pillar-proofs a { font-size: 0.75rem; color: var(--accent); font-family: var(--font-mono); text-decoration: none; }
+.pillar-proofs a { font-size: 0.78rem; color: var(--accent); font-family: var(--font-mono); text-decoration: none; }
 .pillar-proofs a:hover { text-decoration: underline; }
 
-.now-strip { background: var(--bg-alt); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: var(--space-6) 0; }
-.now-inner { display: flex; gap: var(--space-8); align-items: flex-start; flex-wrap: wrap; }
-.now-items { display: flex; flex-direction: column; gap: var(--space-3); flex: 1; }
-.now-item { display: flex; align-items: flex-start; gap: var(--space-3); font-size: 0.875rem; color: var(--text-muted); line-height: 1.5; }
+.now-strip { padding: var(--space-12) 0; }
+.now-inner { display: flex; flex-direction: column; gap: var(--space-6); }
+.now-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2vw, 2rem); }
+.now-item { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-6); background: var(--surface); border: 1px solid var(--border); border-radius: 14px; font-size: 0.95rem; color: var(--text-muted); line-height: 1.6; transition: transform 250ms var(--ease), box-shadow 250ms var(--ease), border-color 250ms var(--ease); }
+.now-item:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); border-color: var(--accent); }
 .now-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex-shrink: 0; }
 
 .featured-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-6); }
@@ -399,16 +480,19 @@ const awards = [
 .edu-school { font-size: 0.875rem; color: var(--text-muted); margin-top: 2px; }
 .edu-meta { font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px; }
 
-.contact-inner { max-width: 56ch; }
-.contact-heading { font-size: 2rem; margin-bottom: var(--space-4); }
-.contact-sub { font-size: 1rem; color: var(--text-muted); margin-bottom: var(--space-8); line-height: 1.65; }
-.contact-links { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.contact { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: clamp(4rem, 9vw, 8rem) 0 var(--space-12); background: radial-gradient(90% 70% at 15% 100%, var(--accent-bg), transparent 65%), var(--bg-alt); }
+.contact-inner { max-width: var(--max-w); }
+.contact-heading { font-size: clamp(2.75rem, 8vw, 7rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin-bottom: var(--space-8); }
+.contact-sub { font-size: clamp(1.05rem, 1.5vw, 1.35rem); color: var(--text-muted); margin-bottom: var(--space-10); line-height: 1.65; max-width: 62ch; }
+.contact-links { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.contact-links .btn { font-size: clamp(0.95rem, 1.3vw, 1.15rem); padding: 0.8em 1.6em; border-radius: 10px; }
 
 @media (max-width: 900px) {
-  .hero-inner { grid-template-columns: 1fr; }
-  .hero-photo-wrap { max-width: 320px; }
+  .hero-inner { grid-template-columns: minmax(0, 1fr); }
+  .hero-photo-wrap { max-width: 360px; }
+  .hero { min-height: auto; }
   .featured-grid { grid-template-columns: 1fr; }
-  .pillars { grid-template-columns: 1fr; gap: var(--space-6); }
+  .pillars, .now-items { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
   .proof-sep { display: none; }
