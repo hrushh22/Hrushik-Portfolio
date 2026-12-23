@@ -28,6 +28,7 @@ export default function CommandPalette({ items }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+  const cleanupRef = useRef<(() => void) | null>(null);
 
   const results = useMemo(() => items.filter((i) => matches(i, query)), [items, query]);
 
@@ -60,12 +61,34 @@ export default function CommandPalette({ items }: Props) {
       setActive(0);
       document.documentElement.style.overflow = 'hidden';
       requestAnimationFrame(() => inputRef.current?.focus());
+      // Track the visible area so the on-screen keyboard never covers the results
+      const vv = window.visualViewport;
+      const sync = () => {
+        const h = vv ? vv.height : window.innerHeight;
+        const top = vv ? vv.offsetTop : 0;
+        document.documentElement.style.setProperty('--cp-vh', `${h}px`);
+        document.documentElement.style.setProperty('--cp-top', `${top}px`);
+      };
+      sync();
+      vv?.addEventListener('resize', sync);
+      vv?.addEventListener('scroll', sync);
+      const prevCleanup = () => {
+        vv?.removeEventListener('resize', sync);
+        vv?.removeEventListener('scroll', sync);
+        document.documentElement.style.removeProperty('--cp-vh');
+        document.documentElement.style.removeProperty('--cp-top');
+      };
+      cleanupRef.current = prevCleanup;
     } else {
+      cleanupRef.current?.();
+      cleanupRef.current = null;
       document.documentElement.style.overflow = '';
       returnFocus.current?.focus?.();
     }
     return () => {
       document.documentElement.style.overflow = '';
+      cleanupRef.current?.();
+      cleanupRef.current = null;
     };
   }, [open]);
 
@@ -101,6 +124,7 @@ export default function CommandPalette({ items }: Props) {
   return (
     <div className="cp-overlay" onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}>
       <div className="cp" role="dialog" aria-modal="true" aria-label="Search the portfolio">
+        <div className="cp-head">
         <input
           ref={inputRef}
           className="cp-input"
@@ -114,8 +138,15 @@ export default function CommandPalette({ items }: Props) {
           aria-controls="cp-list"
           aria-activedescendant={results[active] ? `cp-${results[active].id}` : undefined}
           autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
+          enterKeyHint="go"
           spellCheck={false}
         />
+        <button type="button" className="cp-close" aria-label="Close search" onClick={() => setOpen(false)}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+        </div>
         <ul id="cp-list" className="cp-list" role="listbox" ref={listRef}>
           {results.map((item, i) => {
             const header = item.group !== lastGroup;

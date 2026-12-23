@@ -1,16 +1,30 @@
-.cp-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-start; justify-content: center; padding: 12vh var(--space-4) var(--space-4); background: rgba(8, 11, 18, 0.55); backdrop-filter: blur(6px); }
-.cp { width: 100%; max-width: 640px; max-height: 70vh; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45); overflow: hidden; }
-.cp-input { width: 100%; padding: 1rem 1.25rem; font: inherit; font-size: 1.05rem; color: var(--text); background: transparent; border: 0; border-bottom: 1px solid var(--border); outline: none; }
+.cp-overlay { position: fixed; inset: 0; overscroll-behavior: contain; z-index: 1000; display: flex; align-items: flex-start; justify-content: center; padding: 12vh var(--space-4) var(--space-4); background: rgba(8, 11, 18, 0.55); backdrop-filter: blur(6px); }
+.cp { width: 100%; max-width: 640px; max-height: 70vh; max-height: 70dvh; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45); overflow: hidden; }
+.cp-head { display: flex; align-items: center; border-bottom: 1px solid var(--border); }
+.cp-close { display: none; flex: none; width: 44px; height: 44px; margin-right: var(--space-2); place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); cursor: pointer; }
+.cp-close:active { background: var(--bg-alt); }
+.cp-input { flex: 1; min-width: 0; padding: 1rem 1.25rem; font: inherit; font-size: 1.05rem; color: var(--text); background: transparent; border: 0; outline: none; }
 .cp-input::placeholder { color: var(--text-muted); }
-.cp-list { list-style: none; margin: 0; padding: var(--space-2); overflow-y: auto; }
+.cp-list { list-style: none; margin: 0; padding: var(--space-2); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .cp-group { padding: var(--space-3) var(--space-3) var(--space-1); font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
 .cp-item { display: flex; align-items: baseline; gap: var(--space-3); padding: 0.6rem var(--space-3); border-radius: 8px; cursor: pointer; color: var(--text); }
 .cp-item.is-active { background: var(--accent-bg); color: var(--accent); }
 .cp-label { font-size: 0.95rem; font-weight: 500; }
-.cp-hint { font-size: 0.78rem; color: var(--text-muted); margin-left: auto; text-align: right; }
+.cp-hint { min-width: 0; font-size: 0.78rem; color: var(--text-muted); margin-left: auto; text-align: right; }
 .cp-ext { font-size: 0.8rem; color: var(--text-muted); }
 .cp-empty { padding: var(--space-6); text-align: center; color: var(--text-muted); font-size: 0.9rem; }
 .cp-foot { display: flex; gap: var(--space-4); padding: 0.6rem var(--space-4); border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); }
 @media (prefers-reduced-motion: no-preference) { .cp { animation: cp-in 160ms var(--ease) both; } }
 @keyframes cp-in { from { opacity: 0; transform: translateY(-8px) scale(0.98); } to { opacity: 1; transform: none; } }
-@media (max-width: 640px) { .cp-foot { display: none; } .cp-hint { display: none; } }
+@media (max-width: 640px), (max-height: 520px) {
+  .cp-overlay { padding: 0; align-items: stretch; top: var(--cp-top, 0px); bottom: auto; height: 100vh; height: 100dvh; height: var(--cp-vh, 100dvh); }
+  .cp { max-width: none; max-height: none; height: 100%; border-radius: 0; border-width: 0; box-shadow: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  .cp-input { font-size: 1rem; padding: 0.9rem max(1rem, 0px); }
+  .cp-close { display: grid; }
+  .cp-list { flex: 1; padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom)); }
+  .cp-item { flex-wrap: wrap; align-items: center; min-height: 52px; row-gap: 0; padding: 0.55rem var(--space-3); }
+  .cp-label { font-size: 1rem; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .cp-hint { flex-basis: 100%; order: 3; margin-left: 0; text-align: left; font-size: 0.78rem; }
+  .cp-foot { display: none; }
+}
+.cp-item:active { background: var(--accent-bg); }

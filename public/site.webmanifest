@@ -1,0 +1,13 @@
+{
+  "name": "Hrushik Mehta",
+  "short_name": "Hrushik",
+  "description": "ML Engineer and Researcher portfolio.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAFAFA",
+  "theme_color": "#FAFAFA",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

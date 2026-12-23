@@ -24,7 +24,11 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 <html lang="en" data-domain={domain}>
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#FAFAFA" id="themeColor" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href={`${base}/site.webmanifest`} />
   <meta name="description" content={description} />
   <title>{title}</title>
   <link rel="canonical" href={canonicalUrl} />
@@ -48,6 +52,8 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
       const theme = stored || (prefersDark ? 'dark' : 'light');
       document.documentElement.setAttribute('data-theme', theme);
       document.documentElement.classList.add('js');
+      const tc = document.getElementById('themeColor');
+      if (tc) tc.setAttribute('content', theme === 'dark' ? '#0F172A' : '#FAFAFA');
     })();
   </script>
 </head>
@@ -71,7 +77,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
           <span class="search-label">Search</span>
           <kbd class="search-kbd" id="searchKbd">Ctrl K</kbd>
         </button>
-        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
           <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
             <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
@@ -82,17 +88,18 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
           </svg>
         </button>
-        <button class="nav-mobile-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+        <button class="nav-mobile-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navMobile">
           <span></span><span></span><span></span>
         </button>
       </div>
     </div>
-    <div class="nav-mobile-menu" id="navMobile" aria-hidden="true">
+    <div class="nav-mobile-menu" id="navMobile" aria-hidden="true" inert>
       <ul role="list">
         {navLinks.map(l => <li><a href={`${base}${l.path}`}>{l.label}</a></li>)}
         <li><a href={`${base}${mobileResumeLink.path}`} target="_blank" rel="noopener">{mobileResumeLink.label}</a></li>
       </ul>
     </div>
+    <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
   </nav>
 
   <main id="main">
@@ -125,6 +132,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     root.classList.add('theme-anim');
     root.setAttribute('data-theme', next);
     localStorage.setItem('theme', next);
+    document.getElementById('themeColor')?.setAttribute('content', next === 'dark' ? '#0F172A' : '#FAFAFA');
     window.setTimeout(() => root.classList.remove('theme-anim'), 400);
   });
 
@@ -132,6 +140,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
     if (localStorage.getItem('theme')) return;
     document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+    document.getElementById('themeColor')?.setAttribute('content', e.matches ? '#0F172A' : '#FAFAFA');
   });
 
   // Search button opens the command palette
@@ -221,20 +230,36 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     heads.forEach(h => to.observe(h));
   }
 
-  // Mobile nav
+  // Mobile nav: opens as a sheet, traps focus, locks page scroll, closes on link, Escape, backdrop or resize
   const navToggle = document.getElementById('navToggle');
   const navMobile = document.getElementById('navMobile');
-  navToggle?.addEventListener('click', () => {
-    const open = navMobile?.getAttribute('aria-hidden') === 'true';
-    navMobile?.setAttribute('aria-hidden', open ? 'false' : 'true');
+  const navBackdrop = document.getElementById('navBackdrop');
+  const siteNav = document.querySelector<HTMLElement>('.site-nav');
+  const setNav = (open: boolean, restoreFocus = false) => {
+    if (!navToggle || !navMobile) return;
+    navMobile.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (open) navMobile.removeAttribute('inert'); else navMobile.setAttribute('inert', '');
     navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     navToggle.classList.toggle('is-open', open);
+    document.documentElement.classList.toggle('nav-open', open);
+    if (!open && restoreFocus) navToggle.focus();
+  };
+  navToggle?.addEventListener('click', () => setNav(navMobile?.getAttribute('aria-hidden') === 'true'));
+  navBackdrop?.addEventListener('click', () => setNav(false));
+  navMobile?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setNav(false)));
+  document.addEventListener('keydown', (e) => {
+    if (!document.documentElement.classList.contains('nav-open') || !siteNav) return;
+    if (e.key === 'Escape') { setNav(false, true); return; }
+    if (e.key !== 'Tab') return;
+    const f = Array.from(siteNav.querySelectorAll<HTMLElement>('a[href], button:not([hidden])')).filter(el => el.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
-  navMobile?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-    navMobile.setAttribute('aria-hidden', 'true');
-    navToggle?.setAttribute('aria-expanded', 'false');
-    navToggle?.classList.remove('is-open');
-  }));
+  window.matchMedia('(min-width: 769px)').addEventListener('change', (e) => { if (e.matches) setNav(false); });
+  window.addEventListener('palette:open', () => setNav(false));
 
   // Reveal on enter
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -347,7 +372,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 .theme-toggle {
   background: none;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 6px 8px;
   cursor: pointer;
   color: var(--text-muted);
@@ -364,11 +389,15 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 .nav-mobile-toggle {
   display: none;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 4px;
+  width: 44px;
+  height: 44px;
   background: none;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 8px;
+  border-radius: 8px;
+  padding: 0;
   cursor: pointer;
 }
 .nav-mobile-toggle span {
@@ -376,27 +405,64 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
   width: 18px;
   height: 2px;
   background: var(--text);
-  transition: all var(--dur) var(--ease);
+  transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
   border-radius: 2px;
 }
-.nav-mobile-toggle.is-open span:nth-child(1) { transform: rotate(45deg) translate(4px, 4px); }
+.nav-mobile-toggle.is-open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
 .nav-mobile-toggle.is-open span:nth-child(2) { opacity: 0; }
-.nav-mobile-toggle.is-open span:nth-child(3) { transform: rotate(-45deg) translate(4px, -4px); }
+.nav-mobile-toggle.is-open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
 .nav-mobile-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 2;
   background: var(--bg);
   border-bottom: 1px solid var(--border);
-  overflow: hidden;
-  max-height: 0;
-  transition: max-height 200ms var(--ease);
+  max-height: calc(100vh - var(--header-h));
+  max-height: calc(100dvh - var(--header-h));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 180ms var(--ease), transform 180ms var(--ease), visibility 0s linear 180ms;
 }
-.nav-mobile-menu[aria-hidden="false"] { max-height: 300px; }
-.nav-mobile-menu ul { list-style: none; padding: var(--space-4) var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
-.nav-mobile-menu a { font-size: 1rem; color: var(--text); font-weight: 500; text-decoration: none; }
+.nav-mobile-menu[aria-hidden="false"] { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.nav-mobile-menu ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) max(var(--gutter), env(safe-area-inset-right)) calc(var(--space-4) + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+}
+.nav-mobile-menu li + li { border-top: 1px solid var(--border); }
+.nav-mobile-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  font-size: 1.0625rem;
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+}
+.nav-mobile-menu a:active { color: var(--accent); }
+.nav-backdrop {
+  position: fixed;
+  inset: var(--header-h) 0 0 0;
+  z-index: 1;
+  background: rgba(8, 11, 18, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 180ms var(--ease), visibility 0s linear 180ms;
+}
+html.nav-open { overflow: hidden; }
+html.nav-open .nav-backdrop { opacity: 1; visibility: visible; transition-delay: 0s; }
+@media (min-width: 769px) { .nav-mobile-menu, .nav-backdrop { display: none; } }
 
 .site-footer {
   border-top: 1px solid var(--border);
-  padding: var(--space-8) 0;
+  padding: var(--space-8) 0 calc(var(--space-8) + env(safe-area-inset-bottom));
   background: var(--bg-alt);
 }
 .footer-inner {
@@ -420,6 +486,19 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
   .nav-mobile-toggle { display: flex; }
   .footer-inner { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
   .footer-note { margin-left: 0; }
+  .nav-inner { gap: var(--space-4); }
+}
+@media (max-width: 520px) {
+  .nav-actions .btn--outline { display: none; }
+  .nav-actions { gap: var(--space-2); }
+  .footer-links { gap: var(--space-2) var(--space-5); }
+}
+@media (pointer: coarse) {
+  .theme-toggle, .search-btn { min-width: 44px; min-height: 44px; justify-content: center; }
+  .btn--sm { min-height: 44px; }
+  .nav-logo { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  .footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
+  .footer-links { gap: 0 var(--space-5); }
 }
 
 /* Search button */
@@ -431,7 +510,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 @media (hover: none) { .search-label, .search-kbd { display: none; } }
 
 /* Back to top */
-.to-top { position: fixed; right: clamp(0.75rem, 1.6vw, 1.5rem); bottom: clamp(0.75rem, 1.6vw, 1.5rem); z-index: 95; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); cursor: pointer; box-shadow: 0 6px 20px -8px rgba(0,0,0,0.35); transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.to-top { position: fixed; right: max(clamp(0.75rem, 1.6vw, 1.5rem), env(safe-area-inset-right)); bottom: max(clamp(0.75rem, 1.6vw, 1.5rem), env(safe-area-inset-bottom)); z-index: 95; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); cursor: pointer; box-shadow: 0 6px 20px -8px rgba(0,0,0,0.35); transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease); }
 .to-top[hidden] { display: none; }
 .to-top:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-2px); }
 @media (prefers-reduced-motion: no-preference) { .to-top { animation: to-top-in 200ms var(--ease) both; } }
