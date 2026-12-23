@@ -10,8 +10,7 @@ const allProjects = await getCollection('projects');
 const featuredSlugs = ['qualcomm-rf-model', 'nextplay', 'casetune', 'clearcase'];
 const compactSlugs  = ['star-lab', 'food2recipe-vlm', 'labmate', 'preppal', 'infercert-agent', 'scholarstack', 'skyroute'];
 
-const featured = featuredSlugs.map(s => allProjects.find(p => p.data.slug === s)).filter(Boolean);
-const compact  = compactSlugs.map(s => allProjects.find(p => p.data.slug === s)).filter(Boolean);
+const ordered = [...featuredSlugs, ...compactSlugs].map(s => allProjects.find(p => p.data.slug === s)).filter(Boolean);
 
 const domainLabels: Record<string, string> = {
   signal: 'RF & Signal', vision: 'Computer Vision', language: 'LLMs & NLP', systems: 'Applied ML & Systems'
@@ -40,33 +39,9 @@ const domainLabels: Record<string, string> = {
       ))}
     </div>
 
-    <section aria-labelledby="featured-label">
-      <div class="section-label" id="featured-label">Featured</div>
-      <div class="work-grid" id="featuredGrid">
-        {featured.map((p, i) => p && (
-          <div class="filter-card" data-pdomain={p.data.domain}>
-            <ProjectCard
-              delay={(i % 2) + 1}
-              slug={p.data.slug}
-              title={p.data.title}
-              domain={p.data.domain}
-              summary={p.data.summary}
-              metric={p.data.metrics[0]?.value}
-              metricLabel={p.data.metrics[0]?.label}
-              tags={p.data.stack ? p.data.stack.split(' · ').slice(0,4) : []}
-              links={p.data.links ?? []}
-              award={p.data.award}
-              featured={true}
-            />
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <section style="margin-top:var(--space-16)" aria-labelledby="more-label">
-      <div class="section-label" id="more-label">More</div>
+    <section aria-label="All projects">
       <div class="more-grid" id="compactList">
-        {compact.map((p, i) => p && (
+        {ordered.map((p, i) => p && (
           <div class="filter-card" data-pdomain={p.data.domain}>
             <ProjectCard
               delay={(i % 3) + 1}
