@@ -248,3 +248,27 @@ hr.rule { border: none; border-top: 1px solid var(--border); margin: var(--space
   0%, 100% { opacity: 1; }
   50% { opacity: 0.4; }
 }
+
+/* Smooth colour change when the theme is toggled */
+html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
+  transition: background-color 300ms var(--ease), color 300ms var(--ease), border-color 300ms var(--ease), fill 300ms var(--ease), stroke 300ms var(--ease) !important;
+}
+
+.skip-link:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* Print: one clean document */
+@media print {
+  :root, [data-theme="dark"], [data-theme="light"] { --bg: #fff; --bg-alt: #fff; --surface: #fff; --text: #111; --text-muted: #333; --border: #bbb; }
+  html, body { background: #fff !important; color: #111 !important; }
+  .site-nav, .dot-nav, .scroll-progress, .hero-canvas, .to-top, .skip-link, .cs-toc,
+  .site-footer, .hero-photo-wrap, .toolstrip, .domain-filters, .reading-mode-bar, .cp-overlay, astro-island,
+  .copy-btn { display: none !important; }
+  .js .reveal { opacity: 1 !important; transform: none !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; box-shadow: none !important; }
+  .project-card, section, article { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+  section { padding: 1rem 0 !important; }
+  a { color: #111; text-decoration: none; }
+  .cs-content { display: block !important; }
+  .cs-brief { display: none !important; }
+}

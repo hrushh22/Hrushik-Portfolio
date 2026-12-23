@@ -32,6 +32,11 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Hrushik Mehta" />
+  <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  {ogImage && <meta name="twitter:image" content={ogImage} />}
   <meta property="og:url" content={canonicalUrl} />
   {ogImage && <meta property="og:image" content={ogImage} />}
   <!-- Theme init: avoid flash of wrong theme -->
@@ -63,6 +68,11 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
       </ul>
       <div class="nav-actions">
         <a href={`${base}/resume.pdf`} class="btn btn--outline btn--sm" target="_blank" rel="noopener">Resume</a>
+        <button class="search-btn" id="searchBtn" type="button" aria-label="Search" aria-haspopup="dialog" hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="search-label">Search</span>
+          <kbd class="search-kbd" id="searchKbd">Ctrl K</kbd>
+        </button>
         <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
           <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
@@ -106,6 +116,9 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
       <span class="footer-note">San Diego, CA · Open to 2027 roles</span>
     </div>
   </footer>
+  <button class="to-top" id="toTop" type="button" aria-label="Back to top" hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
   <PaletteHost />
 </body>
 </html>
@@ -116,9 +129,105 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
   toggle?.addEventListener('click', () => {
     const current = document.documentElement.getAttribute('data-theme');
     const next = current === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
+    const root = document.documentElement;
+    root.classList.add('theme-anim');
+    root.setAttribute('data-theme', next);
     localStorage.setItem('theme', next);
+    window.setTimeout(() => root.classList.remove('theme-anim'), 400);
   });
+
+  // Follow the system preference until the visitor picks a theme
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (localStorage.getItem('theme')) return;
+    document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+  });
+
+  // Search button opens the command palette
+  const searchBtn = document.getElementById('searchBtn');
+  if (searchBtn) {
+    searchBtn.hidden = false;
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+    const kbd = document.getElementById('searchKbd');
+    if (kbd) kbd.textContent = mac ? '\u2318K' : 'Ctrl K';
+    searchBtn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('palette:open')));
+  }
+
+  // Back to top
+  const toTop = document.getElementById('toTop');
+  if (toTop) {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const toggleTop = () => { toTop.hidden = window.scrollY < 700; };
+    window.addEventListener('scroll', toggleTop, { passive: true });
+    toggleTop();
+    toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }));
+  }
+
+  // Count-up for stats (final values are in the HTML already)
+  const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+  if (counters.length && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const co = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        co.unobserve(e.target);
+        const el = e.target as HTMLElement;
+        const end = Number(el.dataset.count);
+        const t0 = performance.now();
+        const dur = 1100;
+        const tick = (now: number) => {
+          const p = Math.min(1, (now - t0) / dur);
+          el.textContent = String(Math.round(end * (1 - Math.pow(1 - p, 3))));
+          if (p < 1) requestAnimationFrame(tick);
+          else el.textContent = String(end);
+        };
+        requestAnimationFrame(tick);
+      });
+    }, { threshold: 0.6 });
+    counters.forEach(el => co.observe(el));
+  }
+
+  // Copy the email address shown in the adjacent mailto link
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach(btn => {
+    const label = btn.querySelector('.copy-label');
+    btn.hidden = false;
+    btn.addEventListener('click', async () => {
+      const link = btn.parentElement?.querySelector<HTMLAnchorElement>('a[href^="mailto:"]');
+      const text = (link?.getAttribute('href') || '').replace(/^mailto:/, '');
+      if (!text) return;
+      try { await navigator.clipboard.writeText(text); } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch {}
+        ta.remove();
+      }
+      btn.classList.add('is-copied');
+      if (label) label.textContent = 'Copied';
+      window.setTimeout(() => { btn.classList.remove('is-copied'); if (label) label.textContent = 'Copy'; }, 1600);
+    });
+  });
+
+  // "On this page" mini table of contents on case studies
+  const toc = document.getElementById('csToc');
+  const tocList = toc?.querySelector('ol');
+  const heads = Array.from(document.querySelectorAll<HTMLElement>('.cs-content h2[id]'));
+  if (toc && tocList && heads.length > 1) {
+    heads.forEach(h => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent || '';
+      li.appendChild(a);
+      tocList.appendChild(li);
+    });
+    toc.hidden = false;
+    const links = tocList.querySelectorAll('a');
+    const to = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) links.forEach(l => l.classList.toggle('is-active', l.getAttribute('href') === '#' + e.target.id));
+      });
+    }, { rootMargin: '-15% 0px -75% 0px' });
+    heads.forEach(h => to.observe(h));
+  }
 
   // Mobile nav
   const navToggle = document.getElementById('navToggle');
@@ -320,4 +429,19 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
   .footer-inner { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
   .footer-note { margin-left: 0; }
 }
+
+/* Search button */
+.search-btn { display: inline-flex; align-items: center; gap: 8px; background: none; border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; cursor: pointer; color: var(--text-muted); font: inherit; font-size: 0.8rem; transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+.search-btn[hidden] { display: none; }
+.search-btn:hover { color: var(--accent); border-color: var(--accent); }
+.search-kbd { font-family: var(--font-mono); font-size: 0.68rem; padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-alt); color: var(--text-muted); }
+@media (max-width: 1024px) { .search-label, .search-kbd { display: none; } .search-btn { padding: 6px 8px; } }
+@media (hover: none) { .search-label, .search-kbd { display: none; } }
+
+/* Back to top */
+.to-top { position: fixed; right: clamp(0.75rem, 1.6vw, 1.5rem); bottom: clamp(0.75rem, 1.6vw, 1.5rem); z-index: 95; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); cursor: pointer; box-shadow: 0 6px 20px -8px rgba(0,0,0,0.35); transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.to-top[hidden] { display: none; }
+.to-top:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-2px); }
+@media (prefers-reduced-motion: no-preference) { .to-top { animation: to-top-in 200ms var(--ease) both; } }
+@keyframes to-top-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 </style>

@@ -44,8 +44,13 @@ export default function CommandPalette({ items }: Props) {
         setOpen(false);
       }
     };
+    const onOpen = () => setOpen(true);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('palette:open', onOpen);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('palette:open', onOpen);
+    };
   }, [open]);
 
   useEffect(() => {
