@@ -29,14 +29,15 @@ document.querySelectorAll('.pc').forEach(pc => {
   const dots = pc.querySelectorAll('.pc-dot');
   if (imgs.length < 2) return;
   const wait = Number(pc.getAttribute('data-interval')) || 3500;
-  let i = 0, timer = null;
-  const go = n => {
+  let i = 0;
+  let timer: ReturnType<typeof setInterval> | null = null;
+  const go = (n: number) => {
     i = n;
     imgs.forEach((im, k) => im.classList.toggle('is-on', k === n));
     dots.forEach((d, k) => d.classList.toggle('is-on', k === n));
   };
   const start = () => { if (!timer) timer = setInterval(() => go((i + 1) % imgs.length), wait); };
-  const stop = () => { clearInterval(timer); timer = null; };
+  const stop = () => { if (timer) clearInterval(timer); timer = null; };
   new IntersectionObserver(e => e[0].isIntersecting ? start() : stop(), { threshold: .1 }).observe(pc);
 });
 </script>

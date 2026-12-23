@@ -165,13 +165,13 @@ const getsFrom = (id: string) => edges.filter(e => e.to === id).map(e => byId[e.
 
 <script>
 document.querySelectorAll('.ag').forEach(fig => {
-  const nodes = fig.querySelectorAll('.ag-node');
+  const nodes = fig.querySelectorAll<HTMLElement>('.ag-node');
   const edges = fig.querySelectorAll('.ag-edge');
   const dets  = fig.querySelectorAll('.ag-d');
 
-  const select = (id) => {
+  const select = (id: string | null) => {
     fig.classList.add('has-sel');
-    const near = new Set();
+    const near = new Set<string | null>();
     edges.forEach(e => {
       const f = e.getAttribute('data-from'), t = e.getAttribute('data-to');
       const live = f === id || t === id;

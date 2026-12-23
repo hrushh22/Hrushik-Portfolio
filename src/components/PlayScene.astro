@@ -253,25 +253,26 @@ document.querySelectorAll('.np').forEach(fig => {
   const texts = fig.querySelectorAll('.np-text');
   const state = fig.querySelector('.np-state');
   const names = ['history', 'retrieving', 'ranking', 'hit'];
-  let i = 0, timer = null, held = false;
+  let i = 0, held = false;
+  let timer: ReturnType<typeof setInterval> | null = null;
 
-  const show = (n) => {
+  const show = (n: number) => {
     i = n;
     fig.setAttribute('data-step', String(n));
-    steps.forEach(s => s.setAttribute('aria-selected', String(+s.getAttribute('data-i') === n)));
-    texts.forEach(t => t.classList.toggle('is-on', +t.getAttribute('data-i') === n));
+    steps.forEach(s => s.setAttribute('aria-selected', String(Number(s.getAttribute('data-i')) === n)));
+    texts.forEach(t => t.classList.toggle('is-on', Number(t.getAttribute('data-i')) === n));
     if (state) state.textContent = names[n];
   };
   const loop = () => { timer = setInterval(() => { if (!held) show((i + 1) % 4); }, 4200); };
 
   steps.forEach(s => s.addEventListener('click', () => {
-    held = true; clearInterval(timer);
-    show(+s.getAttribute('data-i'));
+    held = true; if (timer) clearInterval(timer);
+    show(Number(s.getAttribute('data-i')));
   }));
 
   show(0);
   const io = new IntersectionObserver(e => {
-    if (e[0].isIntersecting) { if (!timer) loop(); } else { clearInterval(timer); timer = null; }
+    if (e[0].isIntersecting) { if (!timer) loop(); } else { if (timer) clearInterval(timer); timer = null; }
   }, { threshold: 0.25 });
   io.observe(fig);
 });

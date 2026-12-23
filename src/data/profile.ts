@@ -1,11 +1,95 @@
-// Typed profile data. Content is unchanged from the original page; only the home is new.
+// Typed site data. Text, order and links are rendered as-is by the pages.
 
-export interface ExperienceRole {
-  org: string; title: string; dates: string; location: string;
-  headline: string; bullets: string[];
+export interface Role {
+  org: string;
+  title: string;
+  dates: string;
+  location: string;
+  headline: string;
+  bullets: string[];
+  domain?: string;
 }
 
-export const experience: ExperienceRole[] = [
+export interface Lab {
+  lab: string;
+  full?: string;
+  abbr: string;
+  inst: string;
+  pi: string;
+  href: string;
+}
+
+export interface Paper {
+  title: string;
+  venue: string;
+  venueShort: string;
+  year: number;
+  badge: string;
+  href: string;
+  authors: string;
+}
+
+export interface Award {
+  icon: string;
+  title: string;
+  year: string;
+  note: string;
+}
+
+export interface NavLink {
+  label: string;
+  /** Path appended to the site base, e.g. '/#experience'. */
+  path: string;
+}
+
+export interface ExternalLink {
+  label: string;
+  /** Absolute URL, used as-is. */
+  href: string;
+  external: boolean;
+}
+
+export interface ContactLink extends ExternalLink {
+  primary: boolean;
+}
+
+export interface Chip {
+  label: string;
+  className: string;
+}
+
+export interface ProofStat {
+  num: string;
+  label: string;
+}
+
+export interface PillarProof {
+  label: string;
+  /** Path appended to the site base. */
+  path: string;
+}
+
+export interface Pillar {
+  icon: string;
+  heading: string;
+  text: string;
+  proofs: PillarProof[];
+}
+
+export interface TeachingItem {
+  org: string;
+  role: string;
+  dates: string;
+  note: string;
+}
+
+export interface EducationItem {
+  degree: string;
+  school: string;
+  meta: string;
+}
+
+export const experience: Role[] = [
   { org: 'Qualcomm Technologies', title: 'AIML Engineering Intern', dates: 'May - Aug 2026', location: 'San Diego, CA', headline: '−42.69 dB NMSE at 8,448 params, ~18 dB over Parallel Hammerstein baseline', bullets: ['Engineered a PyTorch behavioral model of a GaAs RF power amplifier (AM-AM/AM-PM distortion, memory effects) with millisecond inference, checked against Keysight ADS reference data, replacing simulations that took minutes to hours.', 'Benchmarked four parameter-matched baselines (GRU, LSTM, 2D CNN, GMP) to select a dilated causal TCN achieving −42.69 dB NMSE at 8,448 parameters, ~18 dB better than Parallel Hammerstein.', 'Eliminated retraining with a shared backbone and per-condition linear heads, giving sub-second calibration and zero-shot generalization.'] },
   { org: 'STAR Lab · SDSU Research Foundation', title: 'Computer Vision Project Lead', dates: 'Dec 2025 - present', location: 'San Diego, CA', headline: '10,000+ multimodal interactions tracked from FAA-certified drone video', bullets: ['Lead data collection and analysis for a campus traffic safety study using FAA TRUST-certified drone-captured video, applying YOLOv8 object detection and Deep SORT tracking.', 'Designed an end-to-end CV pipeline from data collection through CVAT AI annotation, model training and statistical analysis to identify near-miss events.', 'Manage terabyte-scale video datasets to extract behavioral insights, speed distributions and conflict frequencies.'] },
   { org: 'DICE Lab · SDSU Research Foundation', title: 'Machine Learning Research Assistant', dates: 'Apr - Aug 2026', location: 'San Diego, CA', headline: 'ML pipeline for Caltrans-funded driver distraction study', bullets: ['Engineered automated multi-source data pipelines integrating statewide geospatial, traffic and roadway network data (Caltrans ArcGIS, HPMS, AADT, SWITRS).', 'Developed geometric feature engineering algorithms using Shapely and Pyproj to derive road curvature metrics across the California highway network.', 'Contributed to experimental design for a multimodal sensor study (eye-tracking, EEG, driving simulator).'] },
@@ -15,10 +99,6 @@ export const experience: ExperienceRole[] = [
   { org: 'Apps Magnet', title: 'AI/ML Engineer Intern', dates: 'Jul - Dec 2023', location: 'Remote', headline: 'Ad-processing latency −65% (2.3 s to 0.8 s) over 100K+ daily records', bullets: ['Cut ad-processing latency 65% (2.3 s to 0.8 s) over 100K+ daily records by parallelizing API calls and adding a Redis cache.', 'Lifted summary quality +25% ROUGE for 10K+ daily articles via sentence-transformers ranking and spaCy NER.'] },
 ];
 
-export interface Lab {
-  lab: string; full?: string; abbr: string; inst: string; pi: string; href: string;
-}
-
 export const labs: Lab[] = [
   { lab: 'STAR Lab', full: 'Smart Transportation Analytics Research', abbr: 'STAR', inst: 'San Diego State University', pi: 'Dr. Arash Jahangiri', href: 'https://ccee.sdsu.edu/people/arash-jahangiri' },
   { lab: 'DiCE Lab', full: 'Data-informed Construction Engineering', abbr: 'DiCE', inst: 'San Diego State University', pi: 'Dr. Reza Akhavian', href: 'https://dice.sdsu.edu/reza-akhavian/' },
@@ -26,11 +106,6 @@ export const labs: Lab[] = [
   { lab: 'Wireless Research Lab', abbr: 'WRL', inst: 'San Diego State University', pi: 'Dr. Tharm Ratnarajah', href: 'https://electrical.sdsu.edu/people/tharm-ratnarajah' },
   { lab: 'AI-NLP-ML Lab', abbr: 'AI', inst: 'IIT Patna', pi: 'Dr. Sriparna Saha', href: 'https://www.iitp.ac.in/~sriparna/' },
 ];
-
-export interface Paper {
-  title: string; venue: string; venueShort: string; year: number;
-  badge: string; href: string; authors: string;
-}
 
 export const papers: Paper[] = [
   { title: 'From Conversations to Insights: A Multimodal Approach to Discussion Summarization', venue: 'ICDAR 2025, pp. 373-391', venueShort: 'ICDAR', year: 2025, badge: 'Core A', href: 'https://link.springer.com/chapter/10.1007/978-3-032-04614-7_21', authors: 'P.K. Singh, N. Kumar, H. Mehta, S. Saha' },
@@ -40,14 +115,96 @@ export const papers: Paper[] = [
   { title: 'Benchmarking Large Language Models: A Comprehensive Comparison of Architectures and Their Implications', venue: 'Congress on Smart Computing Technologies, pp. 615-634', venueShort: 'CSCT', year: 2024, badge: '', href: 'https://link.springer.com/chapter/10.1007/978-981-96-6250-0_42', authors: 'A. Shah, Y. Shah, H. Mehta, D. Panchal et al.' },
 ];
 
-export interface Award {
-  icon: string; title: string; year: string; note: string;
-}
-
 export const awards: Award[] = [
   { icon: '🏆', title: 'Best Proposal · Qualcomm Snapdragon Multiverse Hackathon', year: 'Aug 2026', note: 'LabMate' },
   { icon: '🥇', title: '1st Place · AWS x Cal Poly AI Hackathon', year: 'Oct 2025', note: 'PrepPal' },
   { icon: '💡', title: 'Most Innovative · Big Data Hackathon San Diego', year: 'Nov 2025', note: '' },
   { icon: '🎖️', title: 'Top 10 · TSEC HACKS', year: '2024', note: '' },
   { icon: '🚀', title: "Local People's Choice · NASA SpaceApps", year: 'Oct 2023', note: 'Thane' },
+];
+
+export const navLinks: NavLink[] = [
+  { label: 'Experience', path: '/#experience' },
+  { label: 'Projects', path: '/projects/' },
+  { label: 'Research', path: '/#research' },
+  { label: 'Contact', path: '/#contact' },
+];
+
+/** Extra item shown only in the mobile menu. */
+export const mobileResumeLink: NavLink = { label: 'Resume ↗', path: '/resume.pdf' };
+
+export const footerLinks: ExternalLink[] = [
+  { label: 'Email', href: 'mailto:mehtahrushik1@gmail.com', external: false },
+  { label: 'LinkedIn', href: 'https://linkedin.com/in/hrushik-mehta-668a9221b/', external: true },
+  { label: 'GitHub', href: 'https://github.com/hrushh22', external: true },
+  { label: 'Scholar', href: 'https://scholar.google.com/citations?user=kSepaYwAAAAJ', external: true },
+];
+
+export const heroChips: Chip[] = [
+  { label: 'RF & Signal', className: 'domain-chip chip--signal' },
+  { label: 'Computer Vision', className: 'domain-chip chip--vision' },
+  { label: 'LLMs', className: 'domain-chip chip--language' },
+  { label: 'Systems', className: 'domain-chip chip--systems' },
+];
+
+export const proofStats: ProofStat[] = [
+  { num: '5', label: 'Publications' },
+  { num: '5', label: 'Hackathon Awards' },
+  { num: '7', label: 'Internships' },
+  { num: '5', label: 'Research Labs' },
+];
+
+export const pillars: Pillar[] = [
+  {
+    icon: 'Model',
+    heading: 'Train models with a hard target',
+    text: 'Neural RF behavioral models checked against ADS waveforms. CV pipelines evaluated on annotated field data. LLMs fine-tuned with verifiable rewards. If there is no ground truth, I build one before training starts.',
+    proofs: [
+      { label: 'Qualcomm TCN · −42.69 dB NMSE', path: '/projects/qualcomm-rf-model/' },
+      { label: 'CaseTune · 0.860 grounded F1', path: '/projects/casetune/' },
+    ],
+  },
+  {
+    icon: 'Ship',
+    heading: 'Build retrieval-to-serving pipelines',
+    text: 'Two-tower retrieval + FAISS HNSW + DCN-v2 ranker. ONNX Runtime Web for in-browser inference. vLLM throughput benchmarking. FastAPI services, Docker, AWS, a robot arm on a bench.',
+    proofs: [
+      { label: 'nextplay · ONNX in-browser, FAISS 1.6M items', path: '/projects/nextplay/' },
+      { label: 'ClearCase · MCP server, Ed25519 signed links', path: '/projects/clearcase/' },
+    ],
+  },
+  {
+    icon: 'Prove',
+    heading: 'Evaluate in a way that holds',
+    text: 'Pre-registered three-window protocols. Locked holdout A/B replay. Bootstrap confidence intervals. Verifiable rewards with human-validated scorers. Ablations that isolate what actually worked.',
+    proofs: [
+      { label: 'nextplay · SRM check, CUPED, 3 tests agree', path: '/projects/nextplay/' },
+      { label: 'CaseTune · scorer validated on 65 human pairs', path: '/projects/casetune/' },
+    ],
+  },
+];
+
+export const nowItems: string[] = [
+  'Computer Vision Project Lead, STAR Lab, tracking multimodal road-user interactions from FAA-certified drone video',
+  'Graduate Teaching Assistant, CS559 Machine Learning at SDSU, 60+ graduate students',
+  'MS Big Data Analytics at SDSU, graduating Spring 2027, open to full-time roles in ML engineering and applied AI',
+];
+
+export const teaching: TeachingItem[] = [
+  { org: 'SDSU', role: 'Graduate TA · CS559: Machine Learning', dates: 'Aug 2026 - present', note: '60+ graduate students; supervised/unsupervised learning, model evaluation, neural networks' },
+  { org: 'SDSU', role: 'Graduate TA · CS210: Data Structures & Algorithms', dates: 'Aug - Jan 2026', note: '50+ students; trees, graphs, dynamic programming, Big-O in Python' },
+  { org: 'SDSU', role: 'Graduate TA · CS653: Data Mining', dates: 'Aug - Dec 2025', note: '60+ graduate students; K-means, random forests, neural network capstone projects' },
+  { org: 'IIT Patna', role: 'Research Mentor', dates: '2024 - 2025', note: 'Mentored undergraduate researchers in NLP and multimodal AI' },
+];
+
+export const education: EducationItem[] = [
+  { degree: 'Master of Science, Big Data Analytics', school: 'San Diego State University · San Diego, CA', meta: 'Aug 2025 - May 2027 (Expected) · Advisor: Dr. Ming-Hsiang Tsou' },
+  { degree: 'B.Tech, Artificial Intelligence & Data Science', school: 'University of Mumbai · Mumbai, India', meta: 'Dec 2021 - May 2025 · Minors: IoT & Industry 4.0 · Advisor: Dr. Pratik Kanani' },
+];
+
+export const contactLinks: ContactLink[] = [
+  { label: 'mehtahrushik1@gmail.com', href: 'mailto:mehtahrushik1@gmail.com', primary: true, external: false },
+  { label: 'LinkedIn', href: 'https://linkedin.com/in/hrushik-mehta-668a9221b/', primary: false, external: true },
+  { label: 'GitHub', href: 'https://github.com/hrushh22', primary: false, external: true },
+  { label: 'Scholar', href: 'https://scholar.google.com/citations?user=kSepaYwAAAAJ', primary: false, external: true },
 ];

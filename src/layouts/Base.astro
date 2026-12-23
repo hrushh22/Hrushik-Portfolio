@@ -1,6 +1,7 @@
 ---
 import '../styles/base.css';
 import PaletteHost from '../components/PaletteHost.astro';
+import { navLinks, mobileResumeLink, footerLinks } from '../data/profile';
 
 interface Props {
   title?: string;
@@ -61,10 +62,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
         <span class="nav-logo-text">HM</span>
       </a>
       <ul class="nav-links" role="list">
-        <li><a href={`${base}/#experience`}>Experience</a></li>
-        <li><a href={`${base}/projects/`}>Projects</a></li>
-        <li><a href={`${base}/#research`}>Research</a></li>
-        <li><a href={`${base}/#contact`}>Contact</a></li>
+        {navLinks.map(l => <li><a href={`${base}${l.path}`}>{l.label}</a></li>)}
       </ul>
       <div class="nav-actions">
         <a href={`${base}/resume.pdf`} class="btn btn--outline btn--sm" target="_blank" rel="noopener">Resume</a>
@@ -91,11 +89,8 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     </div>
     <div class="nav-mobile-menu" id="navMobile" aria-hidden="true">
       <ul role="list">
-        <li><a href={`${base}/#experience`}>Experience</a></li>
-        <li><a href={`${base}/projects/`}>Projects</a></li>
-        <li><a href={`${base}/#research`}>Research</a></li>
-        <li><a href={`${base}/#contact`}>Contact</a></li>
-        <li><a href={`${base}/resume.pdf`} target="_blank" rel="noopener">Resume ↗</a></li>
+        {navLinks.map(l => <li><a href={`${base}${l.path}`}>{l.label}</a></li>)}
+        <li><a href={`${base}${mobileResumeLink.path}`} target="_blank" rel="noopener">{mobileResumeLink.label}</a></li>
       </ul>
     </div>
   </nav>
@@ -108,10 +103,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <div class="container footer-inner">
       <span class="footer-name">Hrushik Mehta</span>
       <div class="footer-links">
-        <a href="mailto:mehtahrushik1@gmail.com">Email</a>
-        <a href="https://linkedin.com/in/hrushik-mehta-668a9221b/" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://github.com/hrushh22" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://scholar.google.com/citations?user=kSepaYwAAAAJ" target="_blank" rel="noopener">Scholar</a>
+        {footerLinks.map(l => <a href={l.href} {...(l.external ? { target: '_blank', rel: 'noopener' } : {})}>{l.label}</a>)}
       </div>
       <span class="footer-note">San Diego, CA · Open to 2027 roles</span>
     </div>

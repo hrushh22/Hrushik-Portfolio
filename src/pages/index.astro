@@ -7,7 +7,9 @@ import PhotoCarousel from '../components/PhotoCarousel.astro';
 import ToolTicker from '../components/ToolTicker.astro';
 import '../styles/lower-sections.css';
 import { getCollection } from 'astro:content';
-import { experience, labs, papers, awards } from '../data/profile';
+import {
+  experience, labs, papers, awards, heroChips, proofStats, pillars, nowItems, teaching, education, contactLinks,
+} from '../data/profile';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -15,14 +17,11 @@ const featuredSlugs = ['qualcomm-rf-model', 'nextplay', 'casetune', 'clearcase']
 const compactSlugs = ['star-lab', 'food2recipe-vlm', 'labmate', 'preppal', 'infercert-agent', 'scholarstack'];
 
 const allProjects = await getCollection('projects');
-const featured = featuredSlugs.map(s => allProjects.find(p => p.data.slug === s)).filter(Boolean);
-const compact = compactSlugs.map(s => allProjects.find(p => p.data.slug === s)).filter(Boolean);
-
+const isDefined = <T,>(x: T | undefined): x is T => x !== undefined;
+const featured = featuredSlugs.map(s => allProjects.find(p => p.data.slug === s)).filter(isDefined);
+const compact = compactSlugs.map(s => allProjects.find(p => p.data.slug === s)).filter(isDefined);
 
 const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
-
-
-
 ---
 <Base title="Hrushik Mehta · ML Engineer & Researcher">
 
@@ -39,10 +38,7 @@ const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
         </p>
         <div class="hero-chips reveal" data-delay="3">
           <span class="avail-chip">Open to 2027 full-time</span>
-          <span class="domain-chip chip--signal">RF &amp; Signal</span>
-          <span class="domain-chip chip--vision">Computer Vision</span>
-          <span class="domain-chip chip--language">LLMs</span>
-          <span class="domain-chip chip--systems">Systems</span>
+          {heroChips.map(c => <span class={c.className}>{c.label}</span>)}
         </div>
         <div class="hero-actions reveal" data-delay="4">
           <a href="#projects" class="btn btn--primary">View work</a>
@@ -135,13 +131,12 @@ const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
   <!-- PROOF STRIP -->
   <div class="proof-strip">
     <div class="container proof-inner">
-      <div class="proof-stat"><span class="proof-num" data-count="5">5</span><span class="proof-label">Publications</span></div>
-      <div class="proof-sep"></div>
-      <div class="proof-stat"><span class="proof-num" data-count="5">5</span><span class="proof-label">Hackathon Awards</span></div>
-      <div class="proof-sep"></div>
-      <div class="proof-stat"><span class="proof-num" data-count="7">7</span><span class="proof-label">Internships</span></div>
-      <div class="proof-sep"></div>
-      <div class="proof-stat"><span class="proof-num" data-count="5">5</span><span class="proof-label">Research Labs</span></div>
+      {proofStats.map((st, i) => (
+        <>
+          {i > 0 && <div class="proof-sep"></div>}
+          <div class="proof-stat"><span class="proof-num" data-count={st.num}>{st.num}</span><span class="proof-label">{st.label}</span></div>
+        </>
+      ))}
     </div>
   </div>
 
@@ -150,33 +145,16 @@ const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
     <div class="container">
       <div class="section-label reveal">What I do</div>
       <div class="pillars">
-        <div class="pillar reveal" data-delay="1">
-          <div class="pillar-icon">Model</div>
-          <h3>Train models with a hard target</h3>
-          <p>Neural RF behavioral models checked against ADS waveforms. CV pipelines evaluated on annotated field data. LLMs fine-tuned with verifiable rewards. If there is no ground truth, I build one before training starts.</p>
-          <div class="pillar-proofs">
-            <a href={`${base}/projects/qualcomm-rf-model/`}>Qualcomm TCN · −42.69 dB NMSE</a>
-            <a href={`${base}/projects/casetune/`}>CaseTune · 0.860 grounded F1</a>
+        {pillars.map((pl, i) => (
+          <div class="pillar reveal" data-delay={String(i + 1)}>
+            <div class="pillar-icon">{pl.icon}</div>
+            <h3>{pl.heading}</h3>
+            <p>{pl.text}</p>
+            <div class="pillar-proofs">
+              {pl.proofs.map(pr => <a href={`${base}${pr.path}`}>{pr.label}</a>)}
+            </div>
           </div>
-        </div>
-        <div class="pillar reveal" data-delay="2">
-          <div class="pillar-icon">Ship</div>
-          <h3>Build retrieval-to-serving pipelines</h3>
-          <p>Two-tower retrieval + FAISS HNSW + DCN-v2 ranker. ONNX Runtime Web for in-browser inference. vLLM throughput benchmarking. FastAPI services, Docker, AWS, a robot arm on a bench.</p>
-          <div class="pillar-proofs">
-            <a href={`${base}/projects/nextplay/`}>nextplay · ONNX in-browser, FAISS 1.6M items</a>
-            <a href={`${base}/projects/clearcase/`}>ClearCase · MCP server, Ed25519 signed links</a>
-          </div>
-        </div>
-        <div class="pillar reveal" data-delay="3">
-          <div class="pillar-icon">Prove</div>
-          <h3>Evaluate in a way that holds</h3>
-          <p>Pre-registered three-window protocols. Locked holdout A/B replay. Bootstrap confidence intervals. Verifiable rewards with human-validated scorers. Ablations that isolate what actually worked.</p>
-          <div class="pillar-proofs">
-            <a href={`${base}/projects/nextplay/`}>nextplay · SRM check, CUPED, 3 tests agree</a>
-            <a href={`${base}/projects/casetune/`}>CaseTune · scorer validated on 65 human pairs</a>
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   </section>
@@ -186,9 +164,7 @@ const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
     <div class="container now-inner reveal">
       <div class="section-label" style="margin-bottom:0;min-width:3rem">Now</div>
       <div class="now-items">
-        <div class="now-item"><span class="now-dot"></span>Computer Vision Project Lead, STAR Lab, tracking multimodal road-user interactions from FAA-certified drone video</div>
-        <div class="now-item"><span class="now-dot"></span>Graduate Teaching Assistant, CS559 Machine Learning at SDSU, 60+ graduate students</div>
-        <div class="now-item"><span class="now-dot"></span>MS Big Data Analytics at SDSU, graduating Spring 2027, open to full-time roles in ML engineering and applied AI</div>
+        {nowItems.map(n => <div class="now-item"><span class="now-dot"></span>{n}</div>)}
       </div>
     </div>
   </div>
@@ -304,30 +280,14 @@ const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
     <div class="container">
       <div class="section-label sx-title reveal">Teaching</div>
       <div class="teaching-list sx-split">
-        <div class="teach-item reveal">
-          <span class="teach-org">SDSU</span>
-          <span class="teach-role">Graduate TA · CS559: Machine Learning</span>
-          <span class="teach-dates">Aug 2026 - present</span>
-          <span class="teach-note">60+ graduate students; supervised/unsupervised learning, model evaluation, neural networks</span>
-        </div>
-        <div class="teach-item reveal">
-          <span class="teach-org">SDSU</span>
-          <span class="teach-role">Graduate TA · CS210: Data Structures &amp; Algorithms</span>
-          <span class="teach-dates">Aug - Jan 2026</span>
-          <span class="teach-note">50+ students; trees, graphs, dynamic programming, Big-O in Python</span>
-        </div>
-        <div class="teach-item reveal">
-          <span class="teach-org">SDSU</span>
-          <span class="teach-role">Graduate TA · CS653: Data Mining</span>
-          <span class="teach-dates">Aug - Dec 2025</span>
-          <span class="teach-note">60+ graduate students; K-means, random forests, neural network capstone projects</span>
-        </div>
-        <div class="teach-item reveal">
-          <span class="teach-org">IIT Patna</span>
-          <span class="teach-role">Research Mentor</span>
-          <span class="teach-dates">2024 - 2025</span>
-          <span class="teach-note">Mentored undergraduate researchers in NLP and multimodal AI</span>
-        </div>
+        {teaching.map(t => (
+          <div class="teach-item reveal">
+            <span class="teach-org">{t.org}</span>
+            <span class="teach-role">{t.role}</span>
+            <span class="teach-dates">{t.dates}</span>
+            <span class="teach-note">{t.note}</span>
+          </div>
+        ))}
       </div>
     </div>
   </section>
@@ -337,16 +297,13 @@ const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
     <div class="container">
       <div class="section-label sx-title reveal">Education</div>
       <div class="edu-list sx-split">
-        <div class="edu-item reveal">
-          <div class="edu-degree">Master of Science, Big Data Analytics</div>
-          <div class="edu-school">San Diego State University · San Diego, CA</div>
-          <div class="edu-meta">Aug 2025 - May 2027 (Expected) · Advisor: Dr. Ming-Hsiang Tsou</div>
-        </div>
-        <div class="edu-item reveal">
-          <div class="edu-degree">B.Tech, Artificial Intelligence &amp; Data Science</div>
-          <div class="edu-school">University of Mumbai · Mumbai, India</div>
-          <div class="edu-meta">Dec 2021 - May 2025 · Minors: IoT &amp; Industry 4.0 · Advisor: Dr. Pratik Kanani</div>
-        </div>
+        {education.map(e => (
+          <div class="edu-item reveal">
+            <div class="edu-degree">{e.degree}</div>
+            <div class="edu-school">{e.school}</div>
+            <div class="edu-meta">{e.meta}</div>
+          </div>
+        ))}
       </div>
     </div>
   </section>
@@ -358,11 +315,12 @@ const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
       <h2 class="contact-heading reveal" data-delay="1">Let's build something great.</h2>
       <p class="contact-sub reveal" data-delay="2">Open to full-time roles starting 2027 in ML engineering, deep learning and applied AI, including forward-deployed roles where I build next to the people who use the model.</p>
       <div class="contact-links reveal" data-delay="3">
-        <a href="mailto:mehtahrushik1@gmail.com" class="btn btn--primary">mehtahrushik1@gmail.com</a>
-        <button type="button" class="btn btn--outline copy-btn" data-copy aria-label="Copy email address" hidden><span class="copy-label" aria-live="polite">Copy</span></button>
-        <a href="https://linkedin.com/in/hrushik-mehta-668a9221b/" class="btn btn--outline" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://github.com/hrushh22" class="btn btn--outline" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://scholar.google.com/citations?user=kSepaYwAAAAJ" class="btn btn--outline" target="_blank" rel="noopener">Scholar</a>
+        {contactLinks.map(l => (
+          <>
+            <a href={l.href} class={l.primary ? 'btn btn--primary' : 'btn btn--outline'} {...(l.external ? { target: '_blank', rel: 'noopener' } : {})}>{l.label}</a>
+            {l.primary && <button type="button" class="btn btn--outline copy-btn" data-copy aria-label="Copy email address" hidden><span class="copy-label" aria-live="polite">Copy</span></button>}
+          </>
+        ))}
       </div>
     </div>
 
