@@ -122,6 +122,16 @@ const getsFrom = (id: string) => edges.filter(e => e.to === id).map(e => byId[e.
 .ag-sw--tool{background:#A78BFA} .ag-sw--data{background:#64748B} .ag-sw--out{background:#84CC16}
 
 .ag-canvas { overflow-x:auto; }
+@media (max-width: 640px) {
+  /* edge shadows show there is more to scroll, and disappear at the ends */
+  .ag-canvas {
+    background:
+      linear-gradient(to right, var(--surface) 30%, transparent) left center / 28px 100% no-repeat local,
+      linear-gradient(to left, var(--surface) 30%, transparent) right center / 28px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.28), transparent) left center / 12px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.28), transparent) right center / 12px 100% no-repeat scroll;
+  }
+}
 .ag-canvas svg { display:block; width:100%; min-width:33rem; height:auto; }
 
 .ag-wire { fill:none; stroke:var(--border); stroke-width:1.4; transition:stroke .25s, opacity .25s; }
