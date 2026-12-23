@@ -5,6 +5,7 @@ import ProjectCard from '../components/ProjectCard.astro';
 import PaperCard from '../components/PaperCard.astro';
 import PhotoCarousel from '../components/PhotoCarousel.astro';
 import ToolTicker from '../components/ToolTicker.astro';
+import '../styles/lower-sections.css';
 import { getCollection } from 'astro:content';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -268,20 +269,20 @@ const awards = [
   </section>
 
   <!-- EXPERIENCE -->
-  <section id="experience" class="section">
+  <section id="experience" class="section sx sx--exp">
     <div class="container">
-      <div class="section-label">Experience</div>
+      <div class="section-label sx-title reveal">Experience</div>
       <Timeline roles={experience} />
     </div>
   </section>
 
   <!-- RESEARCH LABS -->
-  <section id="labs" class="section--tight">
+  <section id="labs" class="section sx sx--alt">
     <div class="container">
-      <div class="section-label">Research labs</div>
-      <div class="labs-grid">
+      <div class="section-label sx-title reveal">Research labs</div>
+      <div class="labs-grid sx-grid">
         {labs.map(l => (
-          <div class="lab-card">
+          <div class="lab-card reveal">
             <div class="lab-top">
               <span class="lab-badge" aria-hidden="true">{l.abbr}</span>
               <div class="lab-heads">
@@ -297,25 +298,25 @@ const awards = [
   </section>
 
   <!-- RESEARCH -->
-  <section id="research" class="section--tight">
+  <section id="research" class="section sx">
     <div class="container">
-      <div class="section-label">Research</div>
-      <div class="papers-list">
+      <div class="section-label sx-title reveal">Research</div>
+      <div class="papers-list sx-grid">
         {papers.map(p => <PaperCard {...p} />)}
       </div>
-      <div style="margin-top:2rem">
+      <div class="sx-cta">
         <a href="https://scholar.google.com/citations?user=kSepaYwAAAAJ" class="btn btn--outline" target="_blank" rel="noopener">Google Scholar ↗</a>
       </div>
     </div>
   </section>
 
   <!-- AWARDS -->
-  <section id="awards" class="section--tight">
+  <section id="awards" class="section sx sx--alt">
     <div class="container">
-      <div class="section-label">Recognition</div>
-      <div class="awards-list">
+      <div class="section-label sx-title reveal">Recognition</div>
+      <div class="awards-list sx-grid">
         {awards.map(a => (
-          <div class="award-item">
+          <div class="award-item reveal">
             <span class="award-icon">{a.icon}</span>
             <div class="award-body">
               <div class="award-title">{a.title}</div>
@@ -328,29 +329,29 @@ const awards = [
   </section>
 
   <!-- TEACHING -->
-  <section class="section--tight">
+  <section class="section sx">
     <div class="container">
-      <div class="section-label">Teaching</div>
-      <div class="teaching-list">
-        <div class="teach-item">
+      <div class="section-label sx-title reveal">Teaching</div>
+      <div class="teaching-list sx-split">
+        <div class="teach-item reveal">
           <span class="teach-org">SDSU</span>
           <span class="teach-role">Graduate TA · CS559: Machine Learning</span>
           <span class="teach-dates">Aug 2026 - present</span>
           <span class="teach-note">60+ graduate students; supervised/unsupervised learning, model evaluation, neural networks</span>
         </div>
-        <div class="teach-item">
+        <div class="teach-item reveal">
           <span class="teach-org">SDSU</span>
           <span class="teach-role">Graduate TA · CS210: Data Structures &amp; Algorithms</span>
           <span class="teach-dates">Aug - Jan 2026</span>
           <span class="teach-note">50+ students; trees, graphs, dynamic programming, Big-O in Python</span>
         </div>
-        <div class="teach-item">
+        <div class="teach-item reveal">
           <span class="teach-org">SDSU</span>
           <span class="teach-role">Graduate TA · CS653: Data Mining</span>
           <span class="teach-dates">Aug - Dec 2025</span>
           <span class="teach-note">60+ graduate students; K-means, random forests, neural network capstone projects</span>
         </div>
-        <div class="teach-item">
+        <div class="teach-item reveal">
           <span class="teach-org">IIT Patna</span>
           <span class="teach-role">Research Mentor</span>
           <span class="teach-dates">2024 - 2025</span>
@@ -361,16 +362,16 @@ const awards = [
   </section>
 
   <!-- EDUCATION -->
-  <section class="section--tight">
+  <section class="section sx sx--alt">
     <div class="container">
-      <div class="section-label">Education</div>
-      <div class="edu-list">
-        <div class="edu-item">
+      <div class="section-label sx-title reveal">Education</div>
+      <div class="edu-list sx-split">
+        <div class="edu-item reveal">
           <div class="edu-degree">Master of Science, Big Data Analytics</div>
           <div class="edu-school">San Diego State University · San Diego, CA</div>
           <div class="edu-meta">Aug 2025 - May 2027 (Expected) · Advisor: Dr. Ming-Hsiang Tsou</div>
         </div>
-        <div class="edu-item">
+        <div class="edu-item reveal">
           <div class="edu-degree">B.Tech, Artificial Intelligence &amp; Data Science</div>
           <div class="edu-school">University of Mumbai · Mumbai, India</div>
           <div class="edu-meta">Dec 2021 - May 2025 · Minors: IoT &amp; Industry 4.0 · Advisor: Dr. Pratik Kanani</div>
@@ -418,24 +419,6 @@ const awards = [
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .hero-photo-wrap { width: 100%; }
 
-.labs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-4); }
-.lab-card { display: flex; flex-direction: column; gap: 4px; padding: var(--space-4); border: 1px solid var(--border); border-radius: 12px; background: var(--bg-alt); transition: border-color var(--dur) var(--ease); }
-.lab-card:hover { border-color: var(--accent); }
-.lab-top { display: flex; gap: var(--space-3); align-items: flex-start; }
-.lab-badge {
-  flex: 0 0 auto; display: grid; place-items: center;
-  min-width: 2.6rem; height: 2.6rem; padding: 0 .4rem;
-  border-radius: 8px; background: var(--accent-bg);
-  border: 1px solid var(--accent);
-  font-family: var(--font-mono); font-size: .62rem; font-weight: 700;
-  letter-spacing: .04em; color: var(--accent);
-}
-.lab-heads { min-width: 0; }
-.lab-name { font-size: 0.9rem; font-weight: 650; line-height: 1.3; }
-.lab-inst { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
-.lab-pi { margin-top: var(--space-2); font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); text-decoration: none; }
-.lab-pi:hover { text-decoration: underline; }
-
 .proof-strip { background: var(--bg-alt); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: var(--space-8) 0; margin: var(--space-12) 0 0; }
 .proof-inner { display: flex; align-items: center; justify-content: center; gap: var(--space-8); flex-wrap: wrap; }
 .proof-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; }
@@ -462,25 +445,6 @@ const awards = [
 
 .featured-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-6); }
 
-.awards-list { display: flex; flex-direction: column; }
-.award-item { display: flex; gap: var(--space-4); align-items: flex-start; padding: var(--space-4) 0; border-bottom: 1px solid var(--border); }
-.award-item:last-child { border-bottom: none; }
-.award-icon { font-size: 1.25rem; flex-shrink: 0; }
-.award-title { font-size: 0.95rem; font-weight: 600; }
-.award-meta { font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px; }
-
-.teaching-list { display: flex; flex-direction: column; }
-.teach-item { display: grid; grid-template-columns: 60px 1fr auto; row-gap: 2px; column-gap: var(--space-4); padding: var(--space-4) 0; border-bottom: 1px solid var(--border); align-items: baseline; }
-.teach-item:last-child { border-bottom: none; }
-.teach-org { font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent); font-weight: 600; }
-.teach-role { font-size: 0.875rem; font-weight: 500; }
-.teach-dates { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; }
-.teach-note { grid-column: 2; font-size: 0.8rem; color: var(--text-muted); }
-
-.edu-list { display: flex; flex-direction: column; gap: var(--space-6); }
-.edu-degree { font-size: 1rem; font-weight: 600; }
-.edu-school { font-size: 0.875rem; color: var(--text-muted); margin-top: 2px; }
-.edu-meta { font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px; }
 
 .contact { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: clamp(4rem, 9vw, 8rem) 0 var(--space-12); background: radial-gradient(90% 70% at 15% 100%, var(--accent-bg), transparent 65%), var(--bg-alt); }
 .contact-inner { max-width: var(--max-w); }
@@ -498,9 +462,6 @@ const awards = [
 }
 @media (max-width: 600px) {
   .proof-sep { display: none; }
-  .teach-item { grid-template-columns: 1fr auto; }
-  .teach-org { grid-column: 1; }
-  .teach-note { grid-column: 1 / -1; }
 }
 
 .toolstrip { margin-top: var(--space-16); }
