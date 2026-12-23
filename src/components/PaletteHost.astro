@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+import CommandPalette from './react/CommandPalette';
+import type { PaletteItem } from './react/CommandPalette';
+import { experience, papers, labs } from '../data/profile';
+import '../styles/palette.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const home = (id: string) => `${base}/#${id}`;
+
+const sections: [string, string][] = [
+  ['hero', 'Top'], ['projects', 'Projects'], ['experience', 'Experience'],
+  ['labs', 'Research labs'], ['research', 'Papers'], ['awards', 'Awards'], ['contact', 'Contact'],
+];
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+
+const items: PaletteItem[] = [
+  ...sections.map(([id, label]) => ({ id: `s-${id}`, label, group: 'Sections', href: home(id) })),
+  ...projects.map((p) => ({
+    id: `p-${p.data.slug}`, label: p.data.title, group: 'Projects',
+    hint: p.data.eyebrow, href: `${base}/projects/${p.data.slug}/`,
+  })),
+  ...experience.map((e, i) => ({
+    id: `e-${i}`, label: e.org, group: 'Experience', hint: e.title, href: home('experience'),
+  })),
+  ...papers.map((p, i) => ({
+    id: `r-${i}`, label: p.title, group: 'Papers', hint: p.venueShort, href: p.href, external: true,
+  })),
+  ...labs.map((l, i) => ({
+    id: `l-${i}`, label: l.lab, group: 'Research labs', hint: l.pi, href: l.href, external: true,
+  })),
+  { id: 'x-resume', label: 'Resume (PDF)', group: 'Links', href: `${base}/resume.pdf`, external: true },
+  { id: 'x-email', label: 'Email', group: 'Links', href: 'mailto:mehtahrushik1@gmail.com' },
+  { id: 'x-linkedin', label: 'LinkedIn', group: 'Links', href: 'https://linkedin.com/in/hrushik-mehta-668a9221b/', external: true },
+  { id: 'x-github', label: 'GitHub', group: 'Links', href: 'https://github.com/hrushh22', external: true },
+  { id: 'x-scholar', label: 'Google Scholar', group: 'Links', href: 'https://scholar.google.com/citations?user=kSepaYwAAAAJ', external: true },
+];
+---
+<CommandPalette client:idle items={items} />

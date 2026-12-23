@@ -1,0 +1,146 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+export interface PaletteItem {
+  id: string;
+  label: string;
+  group: string;
+  hint?: string;
+  href: string;
+  external?: boolean;
+}
+
+interface Props {
+  items: PaletteItem[];
+}
+
+const norm = (s: string) => s.toLowerCase();
+
+function matches(item: PaletteItem, query: string): boolean {
+  if (!query) return true;
+  const hay = norm(`${item.label} ${item.hint ?? ''} ${item.group}`);
+  return norm(query).split(/\s+/).filter(Boolean).every((t) => hay.includes(t));
+}
+
+export default function CommandPalette({ items }: Props) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
+
+  const results = useMemo(() => items.filter((i) => matches(i, query)), [items, query]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement)?.closest?.('input, textarea, [contenteditable]');
+      if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setOpen((o) => !o);
+      } else if (e.key === '/' && !typing && !open) {
+        e.preventDefault();
+        setOpen(true);
+      } else if (e.key === 'Escape' && open) {
+        setOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  useEffect(() => {
+    if (open) {
+      returnFocus.current = document.activeElement as HTMLElement | null;
+      setQuery('');
+      setActive(0);
+      document.documentElement.style.overflow = 'hidden';
+      requestAnimationFrame(() => inputRef.current?.focus());
+    } else {
+      document.documentElement.style.overflow = '';
+      returnFocus.current?.focus?.();
+    }
+    return () => {
+      document.documentElement.style.overflow = '';
+    };
+  }, [open]);
+
+  useEffect(() => setActive(0), [query]);
+
+  useEffect(() => {
+    listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [active, results]);
+
+  const go = (item: PaletteItem | undefined) => {
+    if (!item) return;
+    setOpen(false);
+    if (item.external) window.open(item.href, '_blank', 'noopener,noreferrer');
+    else window.location.assign(item.href);
+  };
+
+  const onInputKey = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActive((a) => Math.min(a + 1, Math.max(results.length - 1, 0)));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActive((a) => Math.max(a - 1, 0));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      go(results[active]);
+    }
+  };
+
+  if (!open) return null;
+
+  let lastGroup = '';
+  return (
+    <div className="cp-overlay" onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}>
+      <div className="cp" role="dialog" aria-modal="true" aria-label="Search the portfolio">
+        <input
+          ref={inputRef}
+          className="cp-input"
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={onInputKey}
+          placeholder="Search projects, papers, experience"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="cp-list"
+          aria-activedescendant={results[active] ? `cp-${results[active].id}` : undefined}
+          autoComplete="off"
+          spellCheck={false}
+        />
+        <ul id="cp-list" className="cp-list" role="listbox" ref={listRef}>
+          {results.map((item, i) => {
+            const header = item.group !== lastGroup;
+            lastGroup = item.group;
+            return (
+              <li key={item.id} role="presentation">
+                {header && <div className="cp-group">{item.group}</div>}
+                <div
+                  id={`cp-${item.id}`}
+                  role="option"
+                  aria-selected={i === active}
+                  className={`cp-item${i === active ? ' is-active' : ''}`}
+                  onMouseMove={() => setActive(i)}
+                  onClick={() => go(item)}
+                >
+                  <span className="cp-label">{item.label}</span>
+                  {item.hint && <span className="cp-hint">{item.hint}</span>}
+                  {item.external && <span className="cp-ext" aria-hidden="true">↗</span>}
+                </div>
+              </li>
+            );
+          })}
+          {results.length === 0 && <li className="cp-empty">No matches</li>}
+        </ul>
+        <div className="cp-foot" aria-hidden="true">
+          <span>↑↓ move</span>
+          <span>Enter open</span>
+          <span>Esc close</span>
+        </div>
+      </div>
+    </div>
+  );
+}
