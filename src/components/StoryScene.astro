@@ -74,7 +74,7 @@ const vars = colors.map((c, i) => `--c${i}:${c}`).join(';');
 @media (max-width:640px){ .ss-steps{ grid-template-columns:repeat(2,1fr) } }
 .ss-step { font:inherit; cursor:pointer; text-align:left; background:var(--bg-alt); border:1px solid var(--border); border-radius:6px; padding:var(--space-3); display:flex; flex-direction:column; gap:2px; transition:all var(--dur) var(--ease); }
 .ss-step:hover { border-color:var(--accent); }
-.ss-step[aria-selected="true"] { border-color:var(--accent); background:var(--accent-bg); }
+.ss-step[aria-selected="true"] { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 14%, var(--bg-alt)); }
 .ss-num { font-family:var(--font-mono); font-size:.6rem; color:var(--accent); font-weight:700; }
 .ss-name { font-size:.78rem; font-weight:600; color:var(--text); line-height:1.25; }
 .ss-detail { margin-top:var(--space-4); min-height:3.2rem; }
@@ -83,6 +83,18 @@ const vars = colors.map((c, i) => `--c${i}:${c}`).join(';');
 @keyframes ss-fade { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
 .ss-note { margin-top:var(--space-4); font-size:.7rem; color:var(--text-muted); font-style:italic; }
 @media (prefers-reduced-motion:reduce){ .ss :global(*){animation:none !important; transition:none !important} }
+/* phone: readable scene, no badge overlap, 44px tap targets */
+@media (max-width:640px){
+  .ss-stage{ display:flex; flex-direction:column; }
+  .ss-badge{ position:static; order:-1; padding:.6rem .75rem .1rem; font-size:.62rem; }
+  .ss-step{ min-height:48px; justify-content:center; padding:var(--space-2) var(--space-3); }
+  .ss-num{ font-size:.66rem; }
+  .ss-name{ font-size:.85rem; }
+  .ss-text{ font-size:.95rem; line-height:1.65; }
+  .ss-detail{ min-height:6.5rem; }
+  .ss-note{ font-size:.75rem; }
+}
+@media (max-width:340px){ .ss-steps{ grid-template-columns:1fr } }
 </style>
 
 <script>

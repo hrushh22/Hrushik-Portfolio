@@ -143,7 +143,7 @@ const steps = [
 @media (max-width:640px){ .jam-steps{ grid-template-columns:repeat(2,1fr) } }
 .jam-step { font:inherit; cursor:pointer; text-align:left; background:var(--bg-alt); border:1px solid var(--border); border-radius:6px; padding:var(--space-3); display:flex; flex-direction:column; gap:2px; transition:all var(--dur) var(--ease); }
 .jam-step:hover { border-color:var(--accent); }
-.jam-step[aria-selected="true"] { border-color:var(--accent); background:var(--accent-bg); }
+.jam-step[aria-selected="true"] { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 14%, var(--bg-alt)); }
 .jam-num { font-family:var(--font-mono); font-size:.6rem; color:var(--accent); font-weight:700; }
 .jam-name { font-size:.78rem; font-weight:600; color:var(--text); line-height:1.25; }
 .jam-detail { margin-top:var(--space-4); min-height:3.2rem; }
@@ -152,6 +152,18 @@ const steps = [
 @keyframes jfade { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
 .jam-note { margin-top:var(--space-4); font-size:.7rem; color:var(--text-muted); font-style:italic; }
 @media (prefers-reduced-motion:reduce){ .jam *{animation:none !important} }
+/* phone: readable scene, no badge overlap, 44px tap targets */
+@media (max-width:640px){
+  .jam-stage{ display:flex; flex-direction:column; }
+  .jam-badge{ position:static; order:-1; padding:.6rem .75rem .1rem; font-size:.62rem; }
+  .jam-step{ min-height:48px; justify-content:center; padding:var(--space-2) var(--space-3); }
+  .jam-num{ font-size:.66rem; }
+  .jam-name{ font-size:.85rem; }
+  .jam-text{ font-size:.95rem; line-height:1.65; }
+  .jam-detail{ min-height:6.5rem; }
+  .jam-note{ font-size:.75rem; }
+}
+@media (max-width:340px){ .jam-steps{ grid-template-columns:1fr } }
 </style>
 
 <script>

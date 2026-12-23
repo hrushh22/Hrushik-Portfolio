@@ -236,7 +236,7 @@ const hitY = +(SLOT_Y(HIT) + 2.2).toFixed(1);
 @media (max-width:640px){ .np-steps{ grid-template-columns:repeat(2,1fr) } }
 .np-step { font:inherit; cursor:pointer; text-align:left; background:var(--bg-alt); border:1px solid var(--border); border-radius:6px; padding:var(--space-3); display:flex; flex-direction:column; gap:2px; transition:all var(--dur) var(--ease); }
 .np-step:hover { border-color:var(--accent); }
-.np-step[aria-selected="true"] { border-color:var(--accent); background:var(--accent-bg); }
+.np-step[aria-selected="true"] { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 14%, var(--bg-alt)); }
 .np-num { font-family:var(--font-mono); font-size:.6rem; color:var(--accent); font-weight:700; }
 .np-name { font-size:.78rem; font-weight:600; color:var(--text); line-height:1.25; }
 .np-detail { margin-top:var(--space-4); min-height:3.2rem; }
@@ -245,6 +245,18 @@ const hitY = +(SLOT_Y(HIT) + 2.2).toFixed(1);
 @keyframes np-fade { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
 .np-note { margin-top:var(--space-4); font-size:.7rem; color:var(--text-muted); font-style:italic; }
 @media (prefers-reduced-motion:reduce){ .np *{animation:none !important; transition:none !important} }
+/* phone: readable scene, no badge overlap, 44px tap targets */
+@media (max-width:640px){
+  .np-stage{ display:flex; flex-direction:column; }
+  .np-badge{ position:static; order:-1; padding:.6rem .75rem .1rem; font-size:.62rem; }
+  .np-step{ min-height:48px; justify-content:center; padding:var(--space-2) var(--space-3); }
+  .np-num{ font-size:.66rem; }
+  .np-name{ font-size:.85rem; }
+  .np-text{ font-size:.95rem; line-height:1.65; }
+  .np-detail{ min-height:6.5rem; }
+  .np-note{ font-size:.75rem; }
+}
+@media (max-width:340px){ .np-steps{ grid-template-columns:1fr } }
 </style>
 
 <script>
