@@ -21,6 +21,10 @@ html {
   -webkit-tap-highlight-color: transparent;
   overflow-wrap: break-word;
 }
+/* Big monitors: scale the layout (it is rem-based) so a 1920px screen looks like the same
+   page on a laptop, just larger. Width sets the scale, but never so large that the
+   first screen (about 55 root-font heights tall) stops fitting the window height. */
+@media (min-width: 1536px) { html { font-size: clamp(16px, min(1.0417vw, 1.8vh), 34px); } }
 
 body { min-height: 100vh; min-height: 100dvh; overflow-x: clip; }
 a, button, summary, [role="button"], input { touch-action: manipulation; }

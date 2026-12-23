@@ -1,5 +1,5 @@
 .cp-overlay { position: fixed; inset: 0; overscroll-behavior: contain; z-index: 1000; display: flex; align-items: flex-start; justify-content: center; padding: 12vh var(--space-4) var(--space-4); background: rgba(8, 11, 18, 0.55); backdrop-filter: blur(6px); }
-.cp { width: 100%; max-width: 640px; max-height: 70vh; max-height: 70dvh; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45); overflow: hidden; }
+.cp { width: 100%; max-width: 40rem; max-height: 70vh; max-height: 70dvh; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45); overflow: hidden; }
 .cp-head { display: flex; align-items: center; border-bottom: 1px solid var(--border); }
 .cp-close { display: none; flex: none; width: 44px; height: 44px; margin-right: var(--space-2); place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); cursor: pointer; }
 .cp-close:active { background: var(--bg-alt); }
