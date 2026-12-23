@@ -8,8 +8,7 @@ role: "Solo project"
 timeline: "2025"
 stack: "Qwen3.5-4B · LoRA · mlx-lm · mlx-vlm · MCP · Python"
 award: ""
-links:
-  - { label: "(in progress)" }
+links: []
 metrics:
   - value: "0%"
     label: "Invalid responses across all test cases"
@@ -77,6 +76,12 @@ Its re-request decisions were compared against a hand-coded rule written by doma
 <summary>Full methodology and honest limits</summary>
 
 **Stack.** Qwen3.5-4B at 4-bit, LoRA fine-tuning, mlx-lm and mlx-vlm for Apple Silicon inference, MCP, Python.
+
+**Link evaluation in the repo.** On 24 real prepared frames, with jammers at 5 dB SJR and up to 3 re-request rounds, the local model gave a valid action every time. It matched the targeted rule within 2 points and 2 kbit in 7 of 8 settings, and was about 2 points lower under barrage jamming. Re-requesting every lost packet costs up to 3.8x the bits for no gain.
+
+**Decision head, two tries.** A LoRA-tuned Qwen3.5-4B vision model reads a rebuilt frame plus a map of which pixels were inferred, and returns a JSON alert. On 92 test frames at 0, 10, 30 and 50% packet loss, the first try localised the drone as well as CenterNet (82.3% vs 82.9%, difference -0.5 points, 95% CI [-6.0, +4.6]). Its 94.0% score on whether the evidence was received or inferred turned out to be a shortcut: it said "inferred" whenever any packet was lost anywhere. A second try with retrained data swapped the shortcut for always answering "received" (31.0% on that call, 80.4% hit rate). The conclusion I kept: for the alert itself, CenterNet plus an exact provenance rule is better (48.6% coverage at 91.6% precision, against 25.0% at 87.0% for the first try), because the receiver already knows which packets it inferred.
+
+**Data.** The frames come from DeepSense 6G (CC BY-NC-ND), so the dataset and the trained adapter stay local.
 
 **What "matching" means.** The rule is the reference, so the agent is scored on agreeing with it, not on beating it. Agreeing with a hand-coded rule shows the agent can reproduce expert logic. It does not show it is better.
 
