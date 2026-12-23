@@ -6,6 +6,9 @@ import PaperCard from '../components/PaperCard.astro';
 import PhotoCarousel from '../components/PhotoCarousel.astro';
 import ToolTicker from '../components/ToolTicker.astro';
 import { getCollection } from 'astro:content';
+import {
+  experience, labs, papers, awards, heroChips, proofStats, pillars, nowItems, teaching, education, contactLinks,
+} from '../data/profile';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -13,44 +16,11 @@ const featuredSlugs = ['qualcomm-rf-model', 'nextplay', 'casetune', 'clearcase']
 const compactSlugs = ['star-lab', 'food2recipe-vlm', 'labmate', 'preppal', 'infercert-agent', 'scholarstack'];
 
 const allProjects = await getCollection('projects');
-const featured = featuredSlugs.map(s => allProjects.find(p => p.data.slug === s)).filter(Boolean);
-const compact = compactSlugs.map(s => allProjects.find(p => p.data.slug === s)).filter(Boolean);
-
-const experience = [
-  { org: 'Qualcomm Technologies', title: 'AIML Engineering Intern', dates: 'May - Aug 2026', location: 'San Diego, CA', headline: '−42.69 dB NMSE at 8,448 params, ~18 dB over Parallel Hammerstein baseline', bullets: ['Engineered a PyTorch behavioral model of a GaAs RF power amplifier (AM-AM/AM-PM distortion, memory effects) with millisecond inference, checked against Keysight ADS reference data, replacing simulations that took minutes to hours.', 'Benchmarked four parameter-matched baselines (GRU, LSTM, 2D CNN, GMP) to select a dilated causal TCN achieving −42.69 dB NMSE at 8,448 parameters, ~18 dB better than Parallel Hammerstein.', 'Eliminated retraining with a shared backbone and per-condition linear heads, giving sub-second calibration and zero-shot generalization.'] },
-  { org: 'STAR Lab · SDSU Research Foundation', title: 'Computer Vision Project Lead', dates: 'Dec 2025 - present', location: 'San Diego, CA', headline: '10,000+ multimodal interactions tracked from FAA-certified drone video', bullets: ['Lead data collection and analysis for a campus traffic safety study using FAA TRUST-certified drone-captured video, applying YOLOv8 object detection and Deep SORT tracking.', 'Designed an end-to-end CV pipeline from data collection through CVAT AI annotation, model training and statistical analysis to identify near-miss events.', 'Manage terabyte-scale video datasets to extract behavioral insights, speed distributions and conflict frequencies.'] },
-  { org: 'DICE Lab · SDSU Research Foundation', title: 'Machine Learning Research Assistant', dates: 'Apr - Aug 2026', location: 'San Diego, CA', headline: 'ML pipeline for Caltrans-funded driver distraction study', bullets: ['Engineered automated multi-source data pipelines integrating statewide geospatial, traffic and roadway network data (Caltrans ArcGIS, HPMS, AADT, SWITRS).', 'Developed geometric feature engineering algorithms using Shapely and Pyproj to derive road curvature metrics across the California highway network.', 'Contributed to experimental design for a multimodal sensor study (eye-tracking, EEG, driving simulator).'] },
-  { org: 'MVP Lab · SDSU', title: 'Robotics Software Developer', dates: 'Aug 2025 - Jan 2026', location: 'San Diego, CA', headline: 'Autonomous pick-and-place for a 6-DOF arm in Gazebo simulation with ROS 2', bullets: ['Developed an autonomous pick-and-place system for a 6-DOF Lebai robotic arm using ROS 2 Humble and Gazebo.', 'Configured ros2_control hardware abstraction layer with JointTrajectoryController and ForwardCommandController.', 'Built a containerized robotics development environment with Docker.'] },
-  { org: 'IIT Patna · AI-NLP-ML Lab', title: 'NLP Research Intern', dates: 'Jan 2024 - Jul 2025', location: 'Remote', headline: 'ROUGE-1 +19% on QMSum; RCMS published at ICDAR 2025 (Core A)', bullets: ['Built RCMS: a BERT-encoder/GPT-2-decoder summarizer with cross-attention ablations on two novel multimodal datasets (7,130 threads each, including Hinglish), gaining ~6% ROUGE; published at ICDAR 2025.', 'Raised ROUGE-1 +19% on QMSum by building a timeline knowledge graph (REBEL, Neo4j) over 1,800+ transcripts.', 'Isolated +21% accuracy gain from Chain-of-Thought prompting by benchmarking six LLMs; served open weights via vLLM and TensorRT-LLM.'] },
-  { org: 'Hum1AI', title: 'Machine Learning Engineer Intern', dates: 'Dec 2024 - May 2025', location: 'Remote', headline: 'Saved analysts 8+ hours/week; 99.5% uptime with K-S drift detection', bullets: ['Saved analysts 8+ hours/week by LoRA fine-tuning Mistral 7B on 5K domain documents for reliable dashboard function-calling, with a RAG layer grounding answers.', 'Sustained 99.5% uptime with a production MLOps pipeline (DVC, pytest, AWS Lambda, Kubernetes) whose K-S drift detection caught 20+ data-quality issues and triggered 12 automated retraining cycles.', 'Shipped a real-time 3D avatar (STT, LLM, lip-synced TTS) on NVIDIA A10G via AWS SageMaker; Nsight Systems profiling cut deployment time 40%.'] },
-  { org: 'Apps Magnet', title: 'AI/ML Engineer Intern', dates: 'Jul - Dec 2023', location: 'Remote', headline: 'Ad-processing latency −65% (2.3 s to 0.8 s) over 100K+ daily records', bullets: ['Cut ad-processing latency 65% (2.3 s to 0.8 s) over 100K+ daily records by parallelizing API calls and adding a Redis cache.', 'Lifted summary quality +25% ROUGE for 10K+ daily articles via sentence-transformers ranking and spaCy NER.'] },
-];
+const isDefined = <T,>(x: T | undefined): x is T => x !== undefined;
+const featured = featuredSlugs.map(s => allProjects.find(p => p.data.slug === s)).filter(isDefined);
+const compact = compactSlugs.map(s => allProjects.find(p => p.data.slug === s)).filter(isDefined);
 
 const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
-
-const labs = [
-  { lab: 'STAR Lab', full: 'Smart Transportation Analytics Research', abbr: 'STAR', inst: 'San Diego State University', pi: 'Dr. Arash Jahangiri', href: 'https://ccee.sdsu.edu/people/arash-jahangiri' },
-  { lab: 'DiCE Lab', full: 'Data-informed Construction Engineering', abbr: 'DiCE', inst: 'San Diego State University', pi: 'Dr. Reza Akhavian', href: 'https://dice.sdsu.edu/reza-akhavian/' },
-  { lab: 'MVP Lab', full: 'Multimedia, Vision, and Perception', abbr: 'MVP', inst: 'San Diego State University', pi: 'Dr. Xiaobai Liu', href: 'https://cs.sdsu.edu/people/xiaobai-liu/' },
-  { lab: 'Wireless Research Lab', abbr: 'WRL', inst: 'San Diego State University', pi: 'Dr. Tharm Ratnarajah', href: 'https://electrical.sdsu.edu/people/tharm-ratnarajah' },
-  { lab: 'AI-NLP-ML Lab', abbr: 'AI', inst: 'IIT Patna', pi: 'Dr. Sriparna Saha', href: 'https://www.iitp.ac.in/~sriparna/' },
-];
-
-const papers = [
-  { title: 'From Conversations to Insights: A Multimodal Approach to Discussion Summarization', venue: 'ICDAR 2025, pp. 373-391', venueShort: 'ICDAR', year: 2025, badge: 'Core A', href: 'https://link.springer.com/chapter/10.1007/978-3-032-04614-7_21', authors: 'P.K. Singh, N. Kumar, H. Mehta, S. Saha' },
-  { title: 'Zero-Knowledge Enhanced Adaptation Learning (ZEAL): A Framework for Verifiable Model Adaptation', venue: 'IEEE ICICCT 2025', venueShort: 'IEEE ICICCT', year: 2025, badge: 'IEEE', href: 'https://link.springer.com/chapter/10.1007/978-3-032-04312-2_31', authors: 'D. Panchal, H. Mehta, P. Shetty, P. Kanani, D. Sankhe, R. Kumar' },
-  { title: 'Smart Bins, Smarter Cities: IoT-Driven Waste Collection with Real-Time Sensing and Methane Mapping', venue: 'Mathematical Modelling of Engineering Problems, Vol. 12(6)', venueShort: 'MMEP', year: 2025, badge: '', href: 'https://www.iieta.org/journals/mmep/paper/10.18280/mmep.120626', authors: 'H. Mehta et al.' },
-  { title: 'BotLand: Tailoring LLaMA Language Model for Customised Chat', venue: 'Grenze International Journal of Engineering & Technology, Vol. 11', venueShort: 'GIJET', year: 2025, badge: '', href: 'https://search.ebscohost.com/login.aspx?direct=true&profile=ehost&scope=site&authtype=crawler&jrnl=23955287&AN=186855820&h=E0%2Fl%2Fj5jFm0jWaE1uFN1fse9oTKVCjPFxSoG45lwcE2N2%2F2uifeR1VyEP4fXzHvcDpMcpsXj7ZFPb7syViqTng%3D%3D&crl=c', authors: 'A. Shah, Y. Shah, H. Mehta, D. Panchal et al.' },
-  { title: 'Benchmarking Large Language Models: A Comprehensive Comparison of Architectures and Their Implications', venue: 'Congress on Smart Computing Technologies, pp. 615-634', venueShort: 'CSCT', year: 2024, badge: '', href: 'https://link.springer.com/chapter/10.1007/978-981-96-6250-0_42', authors: 'A. Shah, Y. Shah, H. Mehta, D. Panchal et al.' },
-];
-
-const awards = [
-  { icon: '🏆', title: 'Best Proposal · Qualcomm Snapdragon Multiverse Hackathon', year: 'Aug 2026', note: 'LabMate' },
-  { icon: '🥇', title: '1st Place · AWS x Cal Poly AI Hackathon', year: 'Oct 2025', note: 'PrepPal' },
-  { icon: '💡', title: 'Most Innovative · Big Data Hackathon San Diego', year: 'Nov 2025', note: '' },
-  { icon: '🎖️', title: 'Top 10 · TSEC HACKS', year: '2024', note: '' },
-  { icon: '🚀', title: "Local People's Choice · NASA SpaceApps", year: 'Oct 2023', note: 'Thane' },
-];
 ---
 <Base title="Hrushik Mehta · ML Engineer & Researcher">
 
@@ -66,10 +36,7 @@ const awards = [
         </p>
         <div class="hero-chips">
           <span class="avail-chip">Open to 2027 full-time</span>
-          <span class="domain-chip chip--signal">RF &amp; Signal</span>
-          <span class="domain-chip chip--vision">Computer Vision</span>
-          <span class="domain-chip chip--language">LLMs</span>
-          <span class="domain-chip chip--systems">Systems</span>
+          {heroChips.map(c => <span class={c.className}>{c.label}</span>)}
         </div>
         <div class="hero-actions">
           <a href="#projects" class="btn btn--primary">View work</a>
@@ -86,13 +53,12 @@ const awards = [
   <!-- PROOF STRIP -->
   <div class="proof-strip">
     <div class="container proof-inner">
-      <div class="proof-stat"><span class="proof-num">5</span><span class="proof-label">Publications</span></div>
-      <div class="proof-sep"></div>
-      <div class="proof-stat"><span class="proof-num">5</span><span class="proof-label">Hackathon Awards</span></div>
-      <div class="proof-sep"></div>
-      <div class="proof-stat"><span class="proof-num">7</span><span class="proof-label">Internships</span></div>
-      <div class="proof-sep"></div>
-      <div class="proof-stat"><span class="proof-num">5</span><span class="proof-label">Research Labs</span></div>
+      {proofStats.map((st, i) => (
+        <>
+          {i > 0 && <div class="proof-sep"></div>}
+          <div class="proof-stat"><span class="proof-num">{st.num}</span><span class="proof-label">{st.label}</span></div>
+        </>
+      ))}
     </div>
   </div>
 
@@ -101,33 +67,16 @@ const awards = [
     <div class="container">
       <div class="section-label">What I do</div>
       <div class="pillars">
-        <div class="pillar">
-          <div class="pillar-icon">Model</div>
-          <h3>Train models with a hard target</h3>
-          <p>Neural RF behavioral models checked against ADS waveforms. CV pipelines evaluated on annotated field data. LLMs fine-tuned with verifiable rewards. If there is no ground truth, I build one before training starts.</p>
-          <div class="pillar-proofs">
-            <a href={`${base}/projects/qualcomm-rf-model/`}>Qualcomm TCN · −42.69 dB NMSE</a>
-            <a href={`${base}/projects/casetune/`}>CaseTune · 0.860 grounded F1</a>
+        {pillars.map(pl => (
+          <div class="pillar">
+            <div class="pillar-icon">{pl.icon}</div>
+            <h3>{pl.heading}</h3>
+            <p>{pl.text}</p>
+            <div class="pillar-proofs">
+              {pl.proofs.map(pr => <a href={`${base}${pr.path}`}>{pr.label}</a>)}
+            </div>
           </div>
-        </div>
-        <div class="pillar">
-          <div class="pillar-icon">Ship</div>
-          <h3>Build retrieval-to-serving pipelines</h3>
-          <p>Two-tower retrieval + FAISS HNSW + DCN-v2 ranker. ONNX Runtime Web for in-browser inference. vLLM throughput benchmarking. FastAPI services, Docker, AWS, a robot arm on a bench.</p>
-          <div class="pillar-proofs">
-            <a href={`${base}/projects/nextplay/`}>nextplay · ONNX in-browser, FAISS 1.6M items</a>
-            <a href={`${base}/projects/clearcase/`}>ClearCase · MCP server, Ed25519 signed links</a>
-          </div>
-        </div>
-        <div class="pillar">
-          <div class="pillar-icon">Prove</div>
-          <h3>Evaluate in a way that holds</h3>
-          <p>Pre-registered three-window protocols. Locked holdout A/B replay. Bootstrap confidence intervals. Verifiable rewards with human-validated scorers. Ablations that isolate what actually worked.</p>
-          <div class="pillar-proofs">
-            <a href={`${base}/projects/nextplay/`}>nextplay · SRM check, CUPED, 3 tests agree</a>
-            <a href={`${base}/projects/casetune/`}>CaseTune · scorer validated on 65 human pairs</a>
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   </section>
@@ -137,9 +86,7 @@ const awards = [
     <div class="container now-inner">
       <div class="section-label" style="margin-bottom:0;min-width:3rem">Now</div>
       <div class="now-items">
-        <div class="now-item"><span class="now-dot"></span>Computer Vision Project Lead, STAR Lab, tracking multimodal road-user interactions from FAA-certified drone video</div>
-        <div class="now-item"><span class="now-dot"></span>Graduate Teaching Assistant, CS559 Machine Learning at SDSU, 60+ graduate students</div>
-        <div class="now-item"><span class="now-dot"></span>MS Big Data Analytics at SDSU, graduating Spring 2027, open to full-time roles in ML engineering and applied AI</div>
+        {nowItems.map(n => <div class="now-item"><span class="now-dot"></span>{n}</div>)}
       </div>
     </div>
   </div>
@@ -253,30 +200,14 @@ const awards = [
     <div class="container">
       <div class="section-label">Teaching</div>
       <div class="teaching-list">
-        <div class="teach-item">
-          <span class="teach-org">SDSU</span>
-          <span class="teach-role">Graduate TA · CS559: Machine Learning</span>
-          <span class="teach-dates">Aug 2026 - present</span>
-          <span class="teach-note">60+ graduate students; supervised/unsupervised learning, model evaluation, neural networks</span>
-        </div>
-        <div class="teach-item">
-          <span class="teach-org">SDSU</span>
-          <span class="teach-role">Graduate TA · CS210: Data Structures &amp; Algorithms</span>
-          <span class="teach-dates">Aug - Jan 2026</span>
-          <span class="teach-note">50+ students; trees, graphs, dynamic programming, Big-O in Python</span>
-        </div>
-        <div class="teach-item">
-          <span class="teach-org">SDSU</span>
-          <span class="teach-role">Graduate TA · CS653: Data Mining</span>
-          <span class="teach-dates">Aug - Dec 2025</span>
-          <span class="teach-note">60+ graduate students; K-means, random forests, neural network capstone projects</span>
-        </div>
-        <div class="teach-item">
-          <span class="teach-org">IIT Patna</span>
-          <span class="teach-role">Research Mentor</span>
-          <span class="teach-dates">2024 - 2025</span>
-          <span class="teach-note">Mentored undergraduate researchers in NLP and multimodal AI</span>
-        </div>
+        {teaching.map(t => (
+          <div class="teach-item">
+            <span class="teach-org">{t.org}</span>
+            <span class="teach-role">{t.role}</span>
+            <span class="teach-dates">{t.dates}</span>
+            <span class="teach-note">{t.note}</span>
+          </div>
+        ))}
       </div>
     </div>
   </section>
@@ -286,16 +217,13 @@ const awards = [
     <div class="container">
       <div class="section-label">Education</div>
       <div class="edu-list">
-        <div class="edu-item">
-          <div class="edu-degree">Master of Science, Big Data Analytics</div>
-          <div class="edu-school">San Diego State University · San Diego, CA</div>
-          <div class="edu-meta">Aug 2025 - May 2027 (Expected) · Advisor: Dr. Ming-Hsiang Tsou</div>
-        </div>
-        <div class="edu-item">
-          <div class="edu-degree">B.Tech, Artificial Intelligence &amp; Data Science</div>
-          <div class="edu-school">University of Mumbai · Mumbai, India</div>
-          <div class="edu-meta">Dec 2021 - May 2025 · Minors: IoT &amp; Industry 4.0 · Advisor: Dr. Pratik Kanani</div>
-        </div>
+        {education.map(e => (
+          <div class="edu-item">
+            <div class="edu-degree">{e.degree}</div>
+            <div class="edu-school">{e.school}</div>
+            <div class="edu-meta">{e.meta}</div>
+          </div>
+        ))}
       </div>
     </div>
   </section>
@@ -307,10 +235,9 @@ const awards = [
       <h2 class="contact-heading">Let's build something great.</h2>
       <p class="contact-sub">Open to full-time roles starting 2027 in ML engineering, deep learning and applied AI, including forward-deployed roles where I build next to the people who use the model.</p>
       <div class="contact-links">
-        <a href="mailto:mehtahrushik1@gmail.com" class="btn btn--primary">mehtahrushik1@gmail.com</a>
-        <a href="https://linkedin.com/in/hrushik-mehta-668a9221b/" class="btn btn--outline" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://github.com/hrushh22" class="btn btn--outline" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://scholar.google.com/citations?user=kSepaYwAAAAJ" class="btn btn--outline" target="_blank" rel="noopener">Scholar</a>
+        {contactLinks.map(l => (
+          <a href={l.href} class={l.primary ? 'btn btn--primary' : 'btn btn--outline'} {...(l.external ? { target: '_blank', rel: 'noopener' } : {})}>{l.label}</a>
+        ))}
       </div>
     </div>
 
