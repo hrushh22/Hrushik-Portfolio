@@ -19,7 +19,7 @@ const projects = defineCollection({
   schema: z.object({
     slug: z.string(),
     title: z.string(),
-    domain: z.enum(['signal', 'vision', 'language', 'systems']),
+    domain: z.enum(['signal', 'vision', 'language', 'systems', 'optimization']),
     eyebrow: z.string(),
     summary: z.string(),
     role: z.string().optional(),

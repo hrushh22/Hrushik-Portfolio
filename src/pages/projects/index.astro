@@ -8,13 +8,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const allProjects = await getCollection('projects');
 
 const featuredSlugs = ['qualcomm-rf-model', 'nextplay', 'casetune', 'clearcase'];
-const compactSlugs  = ['star-lab', 'food2recipe-vlm', 'labmate', 'preppal', 'infercert-agent', 'scholarstack'];
+const compactSlugs  = ['star-lab', 'food2recipe-vlm', 'labmate', 'preppal', 'infercert-agent', 'scholarstack', 'skyroute'];
 
 const featured = featuredSlugs.map(s => allProjects.find(p => p.data.slug === s)).filter(Boolean);
 const compact  = compactSlugs.map(s => allProjects.find(p => p.data.slug === s)).filter(Boolean);
 
 const domainLabels: Record<string, string> = {
-  signal: 'RF & Signal', vision: 'Computer Vision', language: 'LLMs & NLP', systems: 'Systems & ML'
+  signal: 'RF & Signal', vision: 'Computer Vision', language: 'LLMs & NLP', systems: 'Systems & ML', optimization: 'RL & Optimization'
 };
 ---
 <Base title="Projects · Hrushik Mehta" description="Case studies in ML engineering: RF behavioral modeling, two-stage recommenders, grounded legal AI, and drone computer vision.">
