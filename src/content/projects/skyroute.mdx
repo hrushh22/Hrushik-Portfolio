@@ -1,0 +1,93 @@
+---
+slug: skyroute
+title: "SkyRoute: Learned Drone-Fleet Routing"
+domain: systems
+eyebrow: "Reinforcement Learning · Optimization · Robotics"
+summary: "A transformer policy, trained with reinforcement learning, that plans multi-trip drone deliveries under battery, payload, wind, time windows and no-fly zones. It flies 4 to 10% less than PyVRP given 10 s, plans in about 0.2 s, and every plan passes the same exact checker."
+role: "Solo project"
+timeline: "2026"
+stack: "Python · PyTorch · POMO / REINFORCE · ONNX · PyVRP · OR-Tools"
+award: ""
+links:
+  - { label: "Live demo", href: "https://hrushh22.github.io/Drone-Delivery-Routing/" }
+  - { label: "GitHub", href: "https://github.com/hrushh22/Drone-Delivery-Routing" }
+metrics:
+  - value: "-9.6%"
+    label: "Flight time vs PyVRP (clustered, n=50)"
+    sub: "-4.9% on uniform n=50"
+    measured: "10 held-out instances per setting, seeds the policy never trained on. Both solvers' plans are scored by the same exact checker. PyVRP was given 10 s per instance; its plans are repaired afterwards because it cannot model payload-dependent battery drain."
+  - value: "66 / 66"
+    label: "Neural plans feasible"
+    sub: "6 synthetic settings plus 6 real cities"
+    measured: "Every plan from the policy passes the checker for battery with a 20% reserve, payload capacity, time windows and no-fly zones. PyVRP found a plan on only 7 of 10 uniform and 8 of 10 clustered instances at n=100."
+  - value: "0.16 s"
+    label: "Policy planning time at n=50"
+    sub: "vs 10 s given to PyVRP"
+    measured: "Mean wall-clock per uniform n=50 instance on a laptop CPU, greedy decoding with 8-fold symmetry augmentation."
+  - value: "-4.2%"
+    label: "At n=100, never trained on"
+    sub: "uniform; clustered -6.7%"
+    measured: "The policy was trained at n=50 (warm-started from n=20, 14,000 steps, about 2.6 free T4 hours) and run at n=100 without retraining."
+problem: "Drone delivery is routing with a battery. Payload changes how fast a drone drains, wind changes how fast it flies, no-fly zones force detours, customers have time windows, and a drone can fly several sorties after a battery swap. Standard routing solvers ignore most of that, so their plans often cannot be flown."
+built: "One exact checker scores every method: directed fastest-path times around convex no-fly polygons, wind-corrected ground speed, a payload-dependent power model and a 20% battery reserve. On top of it, an attention encoder-decoder with edge-biased attention builds routes one stop at a time. It is trained with POMO multi-start and REINFORCE, with exact feasibility masks and 8-fold symmetry augmentation. It is compared against greedy, PyVRP, OR-Tools and my original GA/PSO/ACO code, and it runs in the browser through ONNX."
+changed: "On 10 held-out instances per setting, the policy gives 4 to 10% shorter flights than PyVRP at 10 s, with every plan feasible and about 0.2 s of planning time. It carries over to n=100 without retraining, and an energy-exact local search on top of it adds another point or so."
+takeaway: "The hard part was the checker, not the network: once every rule was enforced exactly and in one place, the policy and the baselines could be compared fairly, and the original project's unenforced constraints became obvious."
+nextSlug: ""
+nextTitle: ""
+---
+
+<SkyRouteScene />
+
+<ArchGraph
+  caption="One checker scores every solver"
+  note="The same evaluation code scores the policy, PyVRP, OR-Tools, greedy and the original GA/PSO/ACO."
+  nodes={[
+    { id: "inst", label: "Instance", kind: "data", sub: "customers, zones, wind", col: 0, row: 1,
+      detail: "A depot, a fleet, customers with demands and time windows, convex no-fly polygons and a wind vector. Generated, or built from OpenStreetMap for real cities." },
+    { id: "policy", label: "Transformer policy", kind: "model", sub: "POMO + REINFORCE", col: 1, row: 0,
+      detail: "An attention encoder-decoder with edge-biased attention over the travel-time matrix. It starts one rollout from every customer and keeps the best, with 8-fold symmetry augmentation." },
+    { id: "mask", label: "Feasibility masks", kind: "tool", sub: "exact rules", col: 2, row: 0,
+      detail: "Before each choice, any stop that would break battery, capacity, a time window or a no-fly zone is masked out, so the policy cannot write an infeasible sortie." },
+    { id: "base", label: "Baselines", kind: "tool", sub: "PyVRP, OR-Tools, greedy", col: 1, row: 2,
+      detail: "Greedy, PyVRP and OR-Tools, plus the original GA, PSO and ACO code. PyVRP and OR-Tools cannot model payload-dependent battery drain, so their plans are repaired by splitting sorties that run out of battery." },
+    { id: "ls", label: "Local search", kind: "tool", sub: "energy-exact", col: 2, row: 1,
+      detail: "Relocate, swap and 2-opt moves, accepted only when the checker says the plan is feasible and shorter." },
+    { id: "check", label: "Exact checker", kind: "agent", sub: "one evaluate()", col: 3, row: 1,
+      detail: "Simulates every sortie with wind-corrected speed, payload-dependent energy and just-in-time departure, and returns feasibility and total flight minutes. Every method is scored here." },
+    { id: "out", label: "Plan", kind: "out", sub: "browser + .plan", col: 3, row: 0,
+      detail: "Runs in the browser through ONNX and exports QGroundControl .plan files for PX4 multirotors." },
+  ]}
+  edges={[
+    { from: "inst", to: "policy" },
+    { from: "policy", to: "mask" },
+    { from: "mask", to: "check" },
+    { from: "inst", to: "base" },
+    { from: "base", to: "check" },
+    { from: "policy", to: "ls" },
+    { from: "ls", to: "check" },
+    { from: "check", to: "out" },
+  ]}
+/>
+
+My original drone-delivery project was a genetic algorithm, particle swarm and ant colony comparison. It declared battery, time windows and no-fly zones but never enforced them, so its plans were not necessarily flyable. SkyRoute starts from that gap: build one checker that enforces every rule, then see whether a learned solver can beat standard ones under it.
+
+## The hard part
+
+The first problem was fairness. PyVRP and OR-Tools do not model battery that drains with payload, so left alone they produce plans that run out of charge mid-sortie. Raw PyVRP plans were feasible on 1 of 10 instances at n=20 and on none at n=50. I repaired them by splitting sorties that run out of battery, which is a fair way to score them but not an energy-aware optimum, so the comparison says "better than a repaired standard solver", not "better than the best possible".
+
+The second was keeping the policy honest. Exact masks mean the network can only choose moves that keep the plan feasible, so reinforcement learning spends its effort on length, not on rediscovering the rules. A warm start from the n=20 model cut the n=50 run to about 2.6 free T4 hours.
+
+## Result
+
+On 10 held-out instances per setting, the n=50 policy flies 4.9% to 9.6% less than PyVRP at 10 s on n=50 and 4.2% to 6.7% less at n=100, which it never trained on. All 66 of its plans across the synthetic sets and six real cities are feasible, in about 0.2 s at n=50. The live demo runs the exported model in the browser and exports flight plans for QGroundControl.
+
+<details>
+<summary>Full methodology and honest limits</summary>
+
+**Setup.** Held-out seeds start at 10000, ten per setting, for uniform and clustered instances at n=20, 50 and 100, plus six real-city instances built from OpenStreetMap. Fleet size is the larger of 3 and one drone per 10 customers. Gaps are mean total flight time against PyVRP at 10 s on the instances PyVRP solved.
+
+**Table.** Neural gap vs PyVRP: uniform n=20 -6.7%, clustered n=20 -9.1%, uniform n=50 -4.9%, clustered n=50 -9.6%, uniform n=100 -4.2%, clustered n=100 -6.7%, six cities -4.2%. With the local search added: -7.4%, -10.4%, -5.7%, -10.2%, -5.0%, -7.7% and -4.6%.
+
+**Limits.** The baseline is a repaired PyVRP, not an energy-aware optimum. The energy and wind models are simplified and have not been flight-tested. Ten instances per setting is a small sample, so differences of about a point are noise. The n=100 results are zero-shot. The policy has not been compared with other learned solvers.
+
+</details>

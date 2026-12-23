@@ -1,0 +1,106 @@
+---
+/* SkyRoute narrative scene. Schematic illustration, not model output. */
+import StoryScene from './StoryScene.astro';
+
+const steps = [
+  { name: 'State the problem', text: 'A depot, a fleet, customers with time windows, no-fly zones and a wind. Battery drains with payload, so a heavy sortie costs more than a light one.' },
+  { name: 'Policy builds sorties', text: 'A transformer policy picks the next stop one at a time, starting a fresh rollout from every customer and keeping the best. A sortie ends when it returns to the depot.' },
+  { name: 'Checker says no', text: 'Before each choice, exact rules mask anything that would break battery, capacity, a time window or a no-fly zone, so a plan the policy writes cannot be infeasible.' },
+  { name: 'Shorter and feasible', text: 'Against PyVRP given 10 s, the policy flies 9.6% less on clustered 50-customer instances, in about 0.2 s, and every plan passes the same checker.' },
+];
+
+const customers = [
+  [52, 30], [70, 22], [130, 30], [60, 42], [52, 68], [76, 76], [104, 80], [130, 66],
+];
+const zone = '88,38 112,34 116,56 96,62';
+---
+<StoryScene
+  caption="How SkyRoute plans a fleet"
+  note="Schematic illustration. Positions and routes are drawn for clarity; the percentage is the measured result."
+  label="Schematic of a depot, customers and a no-fly zone, routes built by a policy, masks that block infeasible moves, and a comparison of flight time against PyVRP"
+  steps={steps}
+  states={['problem', 'policy', 'checker', 'result']}
+  colors={['#22D3EE', '#FB7185', '#F59E0B', '#84CC16']}
+>
+  <text class="ss-lbl" x="76" y="13">service area</text>
+  <text class="ss-lbl" x="174" y="13">budget</text>
+
+  <rect class="sk-area" x="6" y="16" width="140" height="74" rx="1.6"/>
+  <polygon class="sk-zone" points={zone}/>
+  <text class="sk-zt" x="102" y="50">no-fly</text>
+  <g class="sk-wind"><path d="M12,24 h14 m-3,-2 l3,2 l-3,2"/><text x="12" y="31">wind</text></g>
+
+  {customers.map(([x, y]) => <circle class="sk-c" cx={x} cy={y} r="1.8"/>)}
+  <rect class="sk-depot" x="21.5" y="49.5" width="5" height="5" rx="1"/>
+  <text class="sk-dt" x="24" y="61">depot</text>
+
+  <g class="sk-routes">
+    <path class="sk-r sk-r1" d="M24,52 L52,30 L70,22 L100,17 L130,30 L112,24 L84,26 L60,36 Z"/>
+    <path class="sk-r sk-r2" d="M24,52 L52,68 L76,76 L104,80 L130,66 L108,70 L84,70 L58,58 Z"/>
+    <path class="sk-r sk-r3" d="M24,52 L60,42 L40,48 Z"/>
+  </g>
+
+  <g class="sk-mask">
+    <path d="M91,44 l6,6 m0,-6 l-6,6"/>
+    <text x="94" y="70">blocked</text>
+  </g>
+
+  <g class="sk-bat">
+    {[0, 1, 2].map(i => (
+      <g>
+        <rect class="sk-bt" x="154" y={24 + i * 14} width="38" height="7" rx="1.2"/>
+        <rect class={`sk-bf sk-bf${i + 1}`} x="154" y={24 + i * 14} width="38" height="7" rx="1.2"/>
+        <line class="sk-res" x1="184.4" y1={22 + i * 14} x2="184.4" y2={33 + i * 14}/>
+      </g>
+    ))}
+    <text class="sk-bl" x="173" y="68">20% reserve kept</text>
+  </g>
+
+  <g class="sk-cmp">
+    <text class="sk-cl" x="154" y="28">PyVRP, 10 s</text>
+    <rect class="sk-cb sk-cb--ref" x="154" y="31" width="38" height="7" rx="1.2"/>
+    <text class="sk-cl" x="154" y="49">SkyRoute policy</text>
+    <rect class="sk-cb sk-cb--win" x="154" y="52" width="34.4" height="7" rx="1.2"/>
+    <text class="sk-cd" x="173" y="68">-9.6% flight time</text>
+  </g>
+
+  <text class="ss-read" data-for="0" x="100" y="99">fleet · battery by payload · wind · time windows · no-fly zones</text>
+  <text class="ss-read" data-for="1" x="100" y="99">a transformer policy, trained by reinforcement learning, picks each next stop</text>
+  <text class="ss-read" data-for="2" x="100" y="99">exact masks: battery, capacity, time windows, no-fly geometry</text>
+  <text class="ss-read ss-read--win" data-for="3" x="100" y="99">-9.6% vs PyVRP (clustered, n=50) · 66 of 66 plans feasible</text>
+</StoryScene>
+
+<style>
+.sk-area { fill:#0E141C; stroke:#334155; stroke-width:.5; }
+.sk-zone { fill:rgba(248,113,113,.18); stroke:#F87171; stroke-width:.5; stroke-dasharray:1.6 1.2; }
+.sk-zt { font-family:var(--font-mono); font-size:2.8px; fill:#F87171; text-anchor:middle; }
+.sk-wind path { fill:none; stroke:#22D3EE; stroke-width:.6; stroke-linecap:round; }
+.sk-wind text { font-family:var(--font-mono); font-size:2.6px; fill:#22D3EE; }
+.sk-c { fill:#94A3B8; }
+.sk-depot { fill:#22D3EE; }
+.sk-dt { font-family:var(--font-mono); font-size:2.8px; fill:#67E8F9; text-anchor:middle; }
+.sk-r { fill:none; stroke-width:.8; stroke-linejoin:round; stroke-dasharray:2.4 1.6; opacity:0; transition:opacity .4s; }
+.sk-r1 { stroke:#FB7185; } .sk-r2 { stroke:#F59E0B; } .sk-r3 { stroke:#A78BFA; }
+.sk-mask { opacity:0; transition:opacity .35s; }
+.sk-mask path { fill:none; stroke:#F87171; stroke-width:.9; stroke-linecap:round; }
+.sk-mask text { font-family:var(--font-mono); font-size:2.6px; fill:#F87171; text-anchor:middle; }
+.sk-bat, .sk-cmp { opacity:0; transition:opacity .35s; pointer-events:none; }
+.sk-bt { fill:#1E293B; }
+.sk-bf1 { fill:#FB7185; width:20px; } .sk-bf2 { fill:#F59E0B; width:29px; } .sk-bf3 { fill:#A78BFA; width:9px; }
+.sk-res { stroke:#F87171; stroke-width:.5; stroke-dasharray:1 1; }
+.sk-bl, .sk-cd { font-family:var(--font-mono); font-size:2.8px; fill:#94A3B8; text-anchor:middle; }
+.sk-cd { fill:#BEF264; }
+.sk-cl { font-family:var(--font-mono); font-size:2.8px; fill:#94A3B8; }
+.sk-cb--ref { fill:#475569; } .sk-cb--win { fill:#84CC16; }
+
+:global(.ss[data-step="1"]) .sk-r,
+:global(.ss[data-step="2"]) .sk-r,
+:global(.ss[data-step="3"]) .sk-r { opacity:.95; animation:sk-dash 1.2s linear infinite; }
+:global(.ss[data-step="1"]) .sk-r2 { animation-delay:-.3s; }
+:global(.ss[data-step="2"]) .sk-mask,
+:global(.ss[data-step="2"]) .sk-bat { opacity:1; }
+:global(.ss[data-step="3"]) .sk-cmp { opacity:1; }
+:global(.ss[data-step="3"]) .sk-c { fill:#BEF264; }
+
+@keyframes sk-dash { to { stroke-dashoffset:-8 } }
+</style>

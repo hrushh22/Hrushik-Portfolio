@@ -32,8 +32,8 @@ problem: "Writing a targeted resume for each job application requires manually m
 built: "The browser embeds the posting title plus extracted skills with MiniLM. That vector searches 27,207 chunks of 2,480 resumes in Postgres with pgvector and finds the closest O*NET occupation. gpt-oss-120b on Groq writes the reference resume from that evidence only and must cite chunk ids; citations to chunks that were never retrieved are thrown out. If you paste your own resume, it flags what is missing."
 changed: "On 24 held-out postings, 84.6% of generated lines are backed by real resumes, against 55.6% for the same LLM with no retrieval. On 240 held-out postings, dense retrieval roughly doubles right-category precision over TF-IDF (61.6% vs 32.3%)."
 takeaway: "Groundedness (can you trace every claim to a source?) is a better metric for a resume generator than fluency alone, because an uncited claim that sounds good is still a liability."
-nextSlug: ""
-nextTitle: ""
+nextSlug: "skyroute"
+nextTitle: "SkyRoute: Learned Drone-Fleet Routing"
 ---
 
 <ScholarScene />
