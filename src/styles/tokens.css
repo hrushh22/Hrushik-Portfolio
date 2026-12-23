@@ -117,23 +117,6 @@
   color-scheme: light;
 }
 
-/* Optimization: RL, routing — light rose */
-[data-domain="optimization"] {
-  --metric-border: #E4E4E7;
-  --accent:    #E11D48;
-  --accent-2:  #BE123C;
-  --accent-bg: #FFF1F2;
-  --metric-accent: #FB7185;
-  --bg:        #FAFAFA;
-  --bg-alt:    #F4F4F5;
-  --surface:   #FFFFFF;
-  --border:    #E4E4E7;
-  --text:      #18181B;
-  --text-muted:#71717A;
-  --mono:      #4C0519;
-  color-scheme: light;
-}
-
 /* ---- EXPLICIT THEME OVERRIDES — always win over domain defaults ---- */
 /* These come LAST so they override domain bg/text regardless of domain  */
 
@@ -175,12 +158,10 @@
   --domain-vision:   #4D7C0F;
   --domain-language: #B4532A;
   --domain-systems:  #4F46E5;
-  --domain-optimization: #BE123C;
 }
 [data-theme="dark"] {
   --domain-signal:   #22D3EE;
   --domain-vision:   #84CC16;
   --domain-language: #F97316;
   --domain-systems:  #818CF8;
-  --domain-optimization: #FB7185;
 }
