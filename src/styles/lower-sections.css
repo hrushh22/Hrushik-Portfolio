@@ -76,3 +76,8 @@
   .lab-card, .award-item, .teach-item, .edu-item { transition: none; }
   .lab-card:hover, .award-item:hover { transform: none; }
 }
+
+@media (max-width: 560px) {
+  .teach-item { grid-template-columns: minmax(0, 1fr); padding: var(--space-5); }
+  .teach-dates { white-space: normal; }
+}

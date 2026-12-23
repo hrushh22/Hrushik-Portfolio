@@ -134,6 +134,7 @@ const steps = [
 @keyframes think { 0%,100%{opacity:.2} 50%{opacity:1} }
 
 .jam-badge { position:absolute; top:.6rem; left:.75rem; display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:.58rem; letter-spacing:.1em; text-transform:uppercase; color:#8FA3B5; }
+@media (max-width:640px){ .jam-stage{ display:flex; flex-direction:column } .jam-badge{ position:static; order:-1; padding:.5rem .75rem .1rem } }
 .jam-dot { width:6px; height:6px; border-radius:50%; background:#22D3EE; }
 .jam[data-step="1"] .jam-dot, .jam[data-step="2"] .jam-dot { background:#EF4444; }
 .jam[data-step="3"] .jam-dot { background:#84CC16; }

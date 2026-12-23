@@ -226,6 +226,7 @@ const hitY = +(SLOT_Y(HIT) + 2.2).toFixed(1);
 .np-user-halo { transform-box:fill-box; transform-origin:center; }
 
 .np-badge { position:absolute; top:.6rem; left:.75rem; display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:.58rem; letter-spacing:.1em; text-transform:uppercase; color:#8FA3B5; }
+@media (max-width:640px){ .np-stage{ display:flex; flex-direction:column } .np-badge{ position:static; order:-1; padding:.5rem .75rem .1rem } }
 .np-dot { width:6px; height:6px; border-radius:50%; background:#22D3EE; }
 .np[data-step="1"] .np-dot { background:#E879F9; }
 .np[data-step="2"] .np-dot { background:#F59E0B; }

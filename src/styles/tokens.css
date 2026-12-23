@@ -128,6 +128,7 @@
   --text:      #F1F5F9;
   --text-muted:#94A3B8;
   --mono:      #CBD5E1;
+  --accent-bg: color-mix(in srgb, var(--accent) 14%, transparent);
   --metric-bg:     #0B1120;
   --metric-text:   #F9FAFB;
   --metric-muted:  #94A3B8;

@@ -64,6 +64,7 @@ const vars = colors.map((c, i) => `--c${i}:${c}`).join(';');
 .ss :global(.ss-fb) { transform-box:fill-box; transform-origin:center; }
 
 .ss-badge { position:absolute; top:.6rem; left:.75rem; display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:.58rem; letter-spacing:.1em; text-transform:uppercase; color:#8FA3B5; }
+@media (max-width:640px){ .ss-stage{ display:flex; flex-direction:column } .ss-badge{ position:static; order:-1; padding:.5rem .75rem .1rem } }
 .ss-dot { width:6px; height:6px; border-radius:50%; background:var(--c0); transition:background .3s; }
 .ss[data-step="1"] .ss-dot { background:var(--c1); }
 .ss[data-step="2"] .ss-dot { background:var(--c2); }
