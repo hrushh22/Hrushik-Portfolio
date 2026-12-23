@@ -135,13 +135,13 @@ const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
   <!-- PROOF STRIP -->
   <div class="proof-strip">
     <div class="container proof-inner">
-      <div class="proof-stat"><span class="proof-num">5</span><span class="proof-label">Publications</span></div>
+      <div class="proof-stat"><span class="proof-num" data-count="5">5</span><span class="proof-label">Publications</span></div>
       <div class="proof-sep"></div>
-      <div class="proof-stat"><span class="proof-num">5</span><span class="proof-label">Hackathon Awards</span></div>
+      <div class="proof-stat"><span class="proof-num" data-count="5">5</span><span class="proof-label">Hackathon Awards</span></div>
       <div class="proof-sep"></div>
-      <div class="proof-stat"><span class="proof-num">7</span><span class="proof-label">Internships</span></div>
+      <div class="proof-stat"><span class="proof-num" data-count="7">7</span><span class="proof-label">Internships</span></div>
       <div class="proof-sep"></div>
-      <div class="proof-stat"><span class="proof-num">5</span><span class="proof-label">Research Labs</span></div>
+      <div class="proof-stat"><span class="proof-num" data-count="5">5</span><span class="proof-label">Research Labs</span></div>
     </div>
   </div>
 
@@ -359,6 +359,7 @@ const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
       <p class="contact-sub reveal" data-delay="2">Open to full-time roles starting 2027 in ML engineering, deep learning and applied AI, including forward-deployed roles where I build next to the people who use the model.</p>
       <div class="contact-links reveal" data-delay="3">
         <a href="mailto:mehtahrushik1@gmail.com" class="btn btn--primary">mehtahrushik1@gmail.com</a>
+        <button type="button" class="btn btn--outline copy-btn" data-copy aria-label="Copy email address" hidden><span class="copy-label" aria-live="polite">Copy</span></button>
         <a href="https://linkedin.com/in/hrushik-mehta-668a9221b/" class="btn btn--outline" target="_blank" rel="noopener">LinkedIn</a>
         <a href="https://github.com/hrushh22" class="btn btn--outline" target="_blank" rel="noopener">GitHub</a>
         <a href="https://scholar.google.com/citations?user=kSepaYwAAAAJ" class="btn btn--outline" target="_blank" rel="noopener">Scholar</a>
@@ -445,4 +446,5 @@ const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
   color: var(--text-muted);
   margin-bottom: var(--space-3);
 }
+.copy-btn.is-copied { color: var(--accent); border-color: var(--accent); }
 </style>
