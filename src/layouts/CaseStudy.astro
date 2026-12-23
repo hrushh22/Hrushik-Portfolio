@@ -41,7 +41,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <div class="cs-page domain-bg-pattern">
     <!-- Hero header -->
     <header class="cs-header">
-      <div class="container">
+      <div class="container cs-header-inner">
         <nav class="cs-breadcrumb" aria-label="Breadcrumb">
           <a href={`${base}/`}>Home</a>
           <span aria-hidden="true">/</span>
@@ -51,15 +51,15 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         </nav>
         <div class="cs-eyebrow eyebrow">{eyebrow}</div>
         {award && <div class="cs-award">🏆 {award}</div>}
-        <h1 class="cs-title">{title}</h1>
-        <p class="cs-summary">{summary}</p>
-        <div class="cs-meta">
+        <h1 class="cs-title reveal">{title}</h1>
+        <p class="cs-summary reveal" data-delay="1">{summary}</p>
+        <div class="cs-meta reveal" data-delay="2">
           {role && <div class="cs-meta-item"><span class="cs-meta-label">Role</span><span>{role}</span></div>}
           {timeline && <div class="cs-meta-item"><span class="cs-meta-label">Timeline</span><span>{timeline}</span></div>}
           {stack && <div class="cs-meta-item"><span class="cs-meta-label">Stack</span><span class="cs-stack">{stack}</span></div>}
         </div>
         {links.length > 0 && (
-          <div class="cs-links">
+          <div class="cs-links reveal" data-delay="3">
             {links.map(l => (
               l.href ? (
                 <a href={l.href} class="btn btn--outline btn--sm" target={l.href.startsWith('http') ? '_blank' : undefined} rel={l.href.startsWith('http') ? 'noopener' : undefined}>
@@ -79,7 +79,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <AtAGlance problem={problem} built={built} changed={changed} />
 
       <!-- Metrics -->
-      <section class="cs-metrics-section" aria-label="Results">
+      <section class="cs-metrics-section reveal" aria-label="Results">
         <div class="section-label">Headline results</div>
         <div class="metrics-grid">
           {metrics.map(m => <MetricCard {...m} />)}
@@ -149,8 +149,20 @@ btns.forEach(btn => {
 .cs-page { min-height: 100vh; }
 
 .cs-header {
-  padding: var(--space-16) 0 var(--space-12);
+  position: relative;
+  padding: calc(var(--space-24) + var(--space-8)) 0 var(--space-16);
   border-bottom: 1px solid var(--border);
+  min-height: 62vh;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background:
+    radial-gradient(900px circle at 85% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%),
+    linear-gradient(180deg, var(--bg-alt), var(--bg));
+}
+.cs-header-inner { position: relative; }
+.cs-header::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--accent);
 }
 .cs-breadcrumb {
   display: flex;
@@ -171,24 +183,27 @@ btns.forEach(btn => {
   margin-bottom: var(--space-3);
 }
 .cs-title {
-  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-size: clamp(2.25rem, 6.5vw, 5rem);
   font-weight: 700;
-  letter-spacing: -0.025em;
-  margin-bottom: var(--space-4);
-  max-width: 20ch;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  margin-bottom: var(--space-6);
+  max-width: 18ch;
 }
 .cs-summary {
-  font-size: 1.125rem;
+  font-size: clamp(1.05rem, 1.6vw, 1.35rem);
   color: var(--text-muted);
   line-height: 1.65;
-  max-width: 60ch;
-  margin-bottom: var(--space-6);
+  max-width: 64ch;
+  margin-bottom: var(--space-8);
 }
 .cs-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-6);
-  margin-bottom: var(--space-6);
+  gap: var(--space-8) var(--space-12);
+  margin-bottom: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
 }
 .cs-meta-item { display: flex; flex-direction: column; gap: 2px; }
 .cs-meta-label {
@@ -198,18 +213,23 @@ btns.forEach(btn => {
   text-transform: uppercase;
   color: var(--text-muted);
 }
-.cs-meta-item > span:last-child { font-size: 0.875rem; color: var(--text); }
+.cs-meta-item > span:last-child { font-size: 1rem; color: var(--text); }
 .cs-stack { font-family: var(--font-mono); font-size: 0.8rem !important; }
 .cs-links { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
 .cs-link-note { font-size: 0.85rem; color: var(--text-dim); font-style: italic; }
 
-.cs-body { padding-top: var(--space-12); padding-bottom: var(--space-24); }
+.cs-body { padding-top: var(--space-16); padding-bottom: var(--space-24); }
+/* wide column: scenes and glance use full width, prose reads comfortably */
+.cs-content { max-width: 100%; }
+.cs-content > :global(:is(h2, h3, p, ul, ol, blockquote, table, pre, hr)) { max-width: 52rem; margin-left: auto; margin-right: auto; }
+.cs-brief { max-width: 52rem; margin: 0 auto; }
+.cs-takeaway, .cs-next { max-width: 52rem; margin-left: auto; margin-right: auto; }
 
 .cs-metrics-section { margin-bottom: var(--space-12); }
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-6);
 }
 
 .reading-mode-bar {
@@ -232,38 +252,38 @@ btns.forEach(btn => {
 .rm-btn.is-active, .rm-btn:hover { background: var(--accent); color: white; }
 
 /* Case study prose */
-.cs-content h2 {
-  font-size: 1.25rem;
-  margin-top: var(--space-12);
+.cs-content > :global(h2) {
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  margin-top: var(--space-16);
   margin-bottom: var(--space-4);
   padding-top: var(--space-4);
   border-top: 1px solid var(--border);
   color: var(--text);
 }
-.cs-content h3 { font-size: 1.05rem; margin-top: var(--space-8); margin-bottom: var(--space-3); }
-.cs-content p { font-size: 0.9375rem; line-height: 1.75; color: var(--text-muted); margin-bottom: var(--space-4); }
-.cs-content ul, .cs-content ol {
+.cs-content > :global(h3) { font-size: 1.05rem; margin-top: var(--space-8); margin-bottom: var(--space-3); }
+.cs-content > :global(p) { font-size: 1.0625rem; line-height: 1.8; color: var(--text-muted); margin-bottom: var(--space-4); }
+.cs-content > :global(ul), .cs-content > :global(ol) {
   padding-left: 1.5em;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   margin-bottom: var(--space-6);
 }
-.cs-content li { font-size: 0.9rem; color: var(--text-muted); line-height: 1.65; }
-.cs-content strong { color: var(--text); font-weight: 600; }
-.cs-content code { font-size: 0.85em; }
-.cs-content table {
+.cs-content > :global(ul) :global(li), .cs-content > :global(ol) :global(li) { font-size: 1rem; color: var(--text-muted); line-height: 1.65; }
+.cs-content > :global(p) :global(strong) { color: var(--text); font-weight: 600; }
+.cs-content > :global(code) { font-size: 0.85em; }
+.cs-content > :global(table) {
   width: 100%;
   border-collapse: collapse;
   margin: var(--space-6) 0;
   font-size: 0.85rem;
 }
-.cs-content th, .cs-content td {
+.cs-content :global(th), .cs-content :global(td) {
   text-align: left;
   padding: var(--space-2) var(--space-4);
   border-bottom: 1px solid var(--border);
 }
-.cs-content th {
+.cs-content :global(th) {
   font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.08em;
@@ -293,4 +313,8 @@ btns.forEach(btn => {
 .next-label { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
 .next-title { font-size: 1.125rem; font-weight: 600; color: var(--accent); }
 .next-title:hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  .cs-header { min-height: 0; padding: var(--space-12) 0 var(--space-10); }
+  .cs-body { padding-top: var(--space-10); }
+}
 </style>

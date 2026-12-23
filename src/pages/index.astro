@@ -225,9 +225,10 @@ const awards = [
   <section id="projects" class="section">
     <div class="container">
       <div class="section-label">Selected work</div>
-      <div class="featured-grid">
-        {featured.map((p) => p && (
+      <div class="work-grid">
+        {featured.map((p, i) => p && (
           <ProjectCard
+            delay={(i % 2) + 1}
             slug={p.data.slug}
             title={p.data.title}
             domain={p.data.domain}
@@ -241,11 +242,12 @@ const awards = [
           />
         ))}
       </div>
-      <div style="margin-top:3rem">
+      <div style="margin-top:var(--space-24)">
         <div class="section-label">More projects</div>
-        <div class="compact-list">
-          {compact.map((p) => p && (
+        <div class="more-grid">
+          {compact.map((p, i) => p && (
             <ProjectCard
+              delay={(i % 3) + 1}
               slug={p.data.slug}
               title={p.data.title}
               domain={p.data.domain}
@@ -257,7 +259,7 @@ const awards = [
             />
           ))}
         </div>
-        <div style="margin-top:2rem;display:flex;gap:0.75rem;flex-wrap:wrap">
+        <div style="margin-top:var(--space-10);display:flex;gap:var(--space-3);flex-wrap:wrap">
           <a href="https://github.com/hrushh22" class="btn btn--outline" target="_blank" rel="noopener">All projects on GitHub ↗</a>
           <a href={`${base}/projects/`} class="btn btn--outline">All case studies →</a>
         </div>
