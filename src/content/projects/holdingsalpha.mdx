@@ -1,0 +1,94 @@
+---
+slug: holdingsalpha
+title: "HoldingsAlpha: Agentic Crypto Trading Desk and Quant Research"
+domain: systems
+eyebrow: "Quant Research · Deep Learning · LLM Agents"
+summary: "A preregistered quant research stack on free public crypto data: deep volatility models that beat HAR, order-flow signals tested for tradability after fees, a deep hedging policy, an audit of LLM look-ahead bias and an agentic paper desk whose hard risk limits live in code."
+role: "Solo project"
+timeline: "2026"
+stack: "Python · PyTorch · Polars · Ollama (Qwen2.5 7B) · DuckDB · GitHub Actions"
+award: ""
+links:
+  - { label: "Live demo", href: "https://hrushh22.github.io/HoldingsAlpha/" }
+  - { label: "GitHub", href: "https://github.com/hrushh22/HoldingsAlpha" }
+metrics:
+  - value: "-15.5%"
+    label: "24h volatility forecast loss vs HAR"
+    sub: "TCN, Diebold-Mariano t = -5.15"
+    measured: "QLIKE on realized variance from 1-minute Binance klines for 8 perpetuals, 2020 to 2026, out-of-sample on a time split. HAR scores 0.3147 and the TCN 0.2659. Newey-West Diebold-Mariano test and a Hansen model confidence set, both fixed in the preregistration before any data was pulled."
+  - value: "78.7%"
+    label: "1-second direction accuracy from order flow"
+    sub: "BTC; 74.7% on ETH"
+    measured: "Order flow imbalance and queue imbalance from Binance bookTicker and aggTrades, December 2023 to February 2024, split by day. The signal is real but it does not survive taker fees and a maker test, which is reported as a negative result."
+  - value: "-19%"
+    label: "Hedging tail loss vs Black-Scholes delta"
+    sub: "expected shortfall 11.47 to 9.30"
+    measured: "Deep hedging with a CVaR objective on Heston paths calibrated to the Deribit option surface, at 0 bps cost (11.91 to 9.59 at 10 bps). Most of the gain comes from Black-Scholes being the wrong model for those paths, which the write-up says plainly."
+  - value: "7.7x"
+    label: "LLM price recall error after its cutoff"
+    sub: "why the desk never trusts LLM memory"
+    measured: "A local Qwen2.5 7B was asked for past BTC closes by date. Median absolute log error is 0.102 before its training cutoff and 0.783 after, so any LLM backtest before the cutoff leaks the future."
+problem: "Most retail quant projects backtest one strategy and report the best run. Results like that do not survive fees or the next year of data. LLM trading agents add a newer problem: the model may simply remember prices from the backtest window."
+built: "A point-in-time data warehouse over free public sources, then three preregistered studies with fixed hypotheses and tests: deep volatility forecasting (LSTM, TCN, PatchTST and S4D against HAR, EWMA and GARCH), order-flow prediction (DeepLOB-style CNN-LSTM and gradient boosting) and deep hedging. On top sits an agentic desk where research, risk and execution agents call point-in-time tools through a local LLM. Position caps, a volatility target and drawdown breakers are enforced in code, so agents can only reduce risk. A paper broker charges fees, square-root impact and funding."
+changed: "Deep models cut 24h volatility forecast loss by 15.5% against HAR, the hedging policy cut tail loss by 19% and the order-flow signal was shown to be untradable after costs. The risk layer held desk drawdown to 20% where unconstrained runs fell 65 to 76%. Every result, positive or null, is in the repo next to the preregistration that fixed it."
+takeaway: "The guardrails were the most valuable part: preregistered tests kept me from shopping for a good backtest, and the look-ahead audit showed that an LLM's memory has to be treated as a data leak."
+nextSlug: ""
+nextTitle: ""
+---
+
+<HoldingsAlphaScene />
+
+<ArchGraph
+  caption="How the desk turns data into a paper trade"
+  note="Agents propose. Code decides how much risk is allowed. The broker charges real costs."
+  nodes={[
+    { id: "data", label: "Point-in-time data", kind: "data", sub: "Binance, OKX, Deribit", col: 0, row: 1,
+      detail: "Free public data only: Binance Vision klines, bookTicker and aggTrades, OKX public endpoints and Deribit options. Every tool returns only what was known at the decision time." },
+    { id: "models", label: "Forecasters", kind: "model", sub: "TCN, S4D, GRU", col: 1, row: 0,
+      detail: "Deep volatility models trained on free Kaggle T4 GPUs and a walk-forward return forecaster. Their outputs are tools the agents can call." },
+    { id: "research", label: "Research agent", kind: "agent", sub: "local Qwen2.5 7B", col: 1, row: 2,
+      detail: "Reads signals and volatility forecasts through tool calls and proposes target weights. It runs locally through Ollama, with a deterministic policy as the fallback." },
+    { id: "risk", label: "Risk agent", kind: "agent", sub: "can only cut risk", col: 2, row: 1,
+      detail: "Reviews the proposal and can shrink it. It cannot raise exposure above what the hard limits allow." },
+    { id: "limits", label: "Hard limits", kind: "tool", sub: "enforced in code", col: 2, row: 0,
+      detail: "Name cap 25%, gross 150%, 20% volatility target, exposure halved at 10% drawdown and flat at 20%." },
+    { id: "exec", label: "Execution agent", kind: "agent", sub: "TWAP slices", col: 3, row: 1,
+      detail: "Splits the order into slices and sends it to the paper broker." },
+    { id: "broker", label: "Paper broker", kind: "out", sub: "fees, impact, funding", col: 3, row: 0,
+      detail: "Charges 4 bps fees, square-root impact and perpetual funding at the end of each holding window, and writes a hashed ledger." },
+  ]}
+  edges={[
+    { from: "data", to: "models" },
+    { from: "data", to: "research" },
+    { from: "models", to: "research" },
+    { from: "research", to: "risk" },
+    { from: "limits", to: "risk" },
+    { from: "risk", to: "exec" },
+    { from: "exec", to: "broker" },
+  ]}
+/>
+
+HoldingsAlpha started as a holdings and factor research warehouse. Its first strategy results were weak, so I rebuilt it around one rule: write down the hypothesis and the test before pulling the data, then report whatever comes out.
+
+## The hard part
+
+The hard part was honesty at every layer. Volatility models were compared with QLIKE, Diebold-Mariano tests with Newey-West errors and a Hansen model confidence set instead of a single chart. The order-flow signal was scored for taker and maker tradability, not just accuracy, and it failed after fees. The LLM agents were audited for look-ahead: the model recalls past prices far better before its training cutoff than after, so the desk treats LLM memory as a leak and feeds it only point-in-time tools.
+
+## Result
+
+At 24 hours the TCN, S4D and LSTM all beat HAR with Diebold-Mariano t statistics between -4.6 and -7.0. At 1 hour the model confidence set keeps only the three deep models. Deep hedging cut expected shortfall by about 19% at both 0 and 10 bps costs. The risk layer kept desk drawdown at 20%. The live demo replays the desk decision by decision, runs the trained hedging policy in the browser and shows every study with its test.
+
+<details>
+<summary>Full methodology and honest limits</summary>
+
+**Preregistration.** Hypotheses, metrics, splits and tests were committed before the data was downloaded, with one dated amendment, also committed before data.
+
+**Volatility (V1).** Realized variance from 1-minute klines for 8 perpetuals, January 2020 to November 2026. Baselines HAR, EWMA and GARCH against LSTM, TCN, PatchTST and S4D trained with a QLIKE loss. At 24h QLIKE is 0.3147 for HAR, 0.2659 for the TCN and 0.2709 for S4D. At 1h HAR is 0.468 against about 0.25 for the deep models, but the deep models also see time of day and HAR does not.
+
+**Order flow (M1).** Accuracy is 78.7% on BTC and 74.7% on ETH at 1 second. The DeepLOB-style model did not beat gradient boosting on ETH. Neither signal is tradable after fees.
+
+**Hedging (D1).** Heston calibrated to the Deribit surface, CVaR deep hedging against Black-Scholes delta and a no-trade band. The gain is mostly misspecification of Black-Scholes, not a market edge.
+
+**Limits.** The desk targeting test (V1-c) was not supported: the drawdown breaker kept realized volatility near 8%. The Kronos foundation model scored an IC of -0.006 zero-shot. The GRU return forecaster had a small positive IC that was negative after costs. The LLM desk ran on a short window and finished slightly behind the deterministic policy. Everything is paper trading on public data; live mode is opt-in.
+
+</details>

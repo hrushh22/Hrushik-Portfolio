@@ -1,0 +1,112 @@
+---
+/* HoldingsAlpha narrative scene. Schematic illustration, not model output. */
+import StoryScene from './StoryScene.astro';
+
+const steps = [
+  { name: 'Preregister', text: 'Hypotheses, metrics, splits and tests are committed before any data is pulled, so a good backtest cannot be shopped for afterwards.' },
+  { name: 'Forecast', text: 'Deep volatility models (TCN, S4D, LSTM) forecast realized variance from 1-minute bars and are tested against HAR with Diebold-Mariano and a model confidence set.' },
+  { name: 'Agents propose', text: 'Research, risk and execution agents call point-in-time tools through a local LLM. Hard limits in code cap names, gross exposure and drawdown, so agents can only cut risk.' },
+  { name: 'Report honestly', text: 'Deep models cut 24h forecast loss by 15.5%, deep hedging cut tail loss by 19% and the order-flow signal was shown to fail after fees.' },
+];
+
+const har = 'M8,74 L24,60 L40,66 L56,44 L72,52 L88,38 L104,58 L120,48 L136,62';
+const real = 'M8,70 L24,58 L40,62 L56,40 L72,54 L88,34 L104,54 L120,44 L136,60';
+const deep = 'M8,71 L24,57 L40,63 L56,41 L72,53 L88,35 L104,55 L120,45 L136,60';
+---
+<StoryScene
+  caption="How HoldingsAlpha runs a study"
+  note="Schematic illustration. Lines and bars are drawn for clarity; the percentages are the measured results."
+  label="Schematic of a preregistration, volatility forecasts against realized volatility, agents passing a proposal through hard risk limits, and the measured results"
+  steps={steps}
+  states={['prereg', 'forecast', 'agents', 'result']}
+  colors={['#22D3EE', '#FB7185', '#F59E0B', '#84CC16']}
+>
+  <text class="ss-lbl" x="72" y="13">realized volatility</text>
+  <text class="ss-lbl" x="174" y="13">desk</text>
+
+  <rect class="ha-area" x="4" y="16" width="138" height="74" rx="1.6"/>
+  {[30, 50, 70].map(y => <line class="ha-grid" x1="6" y1={y} x2="140" y2={y}/>)}
+
+  <g class="ha-pre">
+    <rect class="ha-doc" x="52" y="30" width="42" height="46" rx="1.4"/>
+    <text class="ha-dt" x="73" y="38">preregistration</text>
+    {[0, 1, 2, 3].map(i => <line class="ha-dl" x1="58" y1={46 + i * 7} x2="88" y2={46 + i * 7}/>)}
+    {[0, 1, 2, 3].map(i => <path class="ha-tick" d={`M56,${45 + i * 7} l1.2,1.4 l2,-2.6`}/>)}
+  </g>
+
+  <g class="ha-lines">
+    <path class="ha-real" d={real}/>
+    <path class="ha-har" d={har}/>
+    <path class="ha-deep" d={deep}/>
+    <text class="ha-key ha-key--real" x="10" y="86">realized</text>
+    <text class="ha-key ha-key--har" x="40" y="86">HAR</text>
+    <text class="ha-key ha-key--deep" x="60" y="86">TCN</text>
+  </g>
+
+  <g class="ha-desk">
+    {['research', 'risk', 'execution'].map((n, i) => (
+      <g>
+        <rect class={`ha-ag ha-ag${i + 1}`} x="152" y={20 + i * 16} width="42" height="10" rx="1.6"/>
+        <text class="ha-at" x="173" y={26.6 + i * 16}>{n} agent</text>
+      </g>
+    ))}
+    <path class="ha-arrow" d="M173,30.5 v4.5 M173,46.5 v4.5"/>
+    <rect class="ha-lim" x="149" y="34" width="48" height="1.6" rx=".8"/>
+    <text class="ha-lt" x="173" y="72">caps · vol target · drawdown</text>
+    <text class="ha-lt" x="173" y="77">limits enforced in code</text>
+  </g>
+
+  <g class="ha-res">
+    <text class="ha-cl" x="152" y="24">24h forecast loss</text>
+    <rect class="ha-cb ha-cb--ref" x="152" y="27" width="40" height="5" rx="1"/>
+    <rect class="ha-cb ha-cb--win" x="152" y="34" width="33.8" height="5" rx="1"/>
+    <text class="ha-cl" x="152" y="48">hedging tail loss</text>
+    <rect class="ha-cb ha-cb--ref" x="152" y="51" width="40" height="5" rx="1"/>
+    <rect class="ha-cb ha-cb--win" x="152" y="58" width="32.4" height="5" rx="1"/>
+    <text class="ha-cd" x="173" y="72">HAR / delta vs deep</text>
+  </g>
+
+  <text class="ss-read" data-for="0" x="100" y="99">hypotheses · metrics · splits · tests fixed before data</text>
+  <text class="ss-read" data-for="1" x="100" y="99">QLIKE · Diebold-Mariano · model confidence set</text>
+  <text class="ss-read" data-for="2" x="100" y="99">agents propose, code limits risk, paper broker charges fees and funding</text>
+  <text class="ss-read ss-read--win" data-for="3" x="100" y="99">-15.5% forecast loss vs HAR · -19% hedging tail loss</text>
+</StoryScene>
+
+<style>
+.ha-area { fill:#0E141C; stroke:#334155; stroke-width:.5; }
+.ha-grid { stroke:#1E293B; stroke-width:.4; }
+.ha-pre { transition:opacity .35s; }
+.ha-doc { fill:#111827; stroke:#22D3EE; stroke-width:.5; }
+.ha-dt { font-family:var(--font-mono); font-size:2.8px; fill:#67E8F9; text-anchor:middle; }
+.ha-dl { stroke:#475569; stroke-width:.8; stroke-linecap:round; }
+.ha-tick { fill:none; stroke:#22D3EE; stroke-width:.6; stroke-linecap:round; }
+.ha-lines { opacity:0; transition:opacity .4s; }
+.ha-real, .ha-har, .ha-deep { fill:none; stroke-width:.8; stroke-linejoin:round; }
+.ha-real { stroke:#94A3B8; }
+.ha-har { stroke:#FB7185; stroke-dasharray:2 1.4; }
+.ha-deep { stroke:#22D3EE; stroke-dasharray:2.4 1.6; }
+.ha-key { font-family:var(--font-mono); font-size:2.6px; }
+.ha-key--real { fill:#94A3B8; } .ha-key--har { fill:#FB7185; } .ha-key--deep { fill:#22D3EE; }
+.ha-desk, .ha-res { opacity:0; transition:opacity .35s; pointer-events:none; }
+.ha-ag { fill:#1E293B; stroke-width:.5; }
+.ha-ag1 { stroke:#FB7185; } .ha-ag2 { stroke:#F59E0B; } .ha-ag3 { stroke:#A78BFA; }
+.ha-at { font-family:var(--font-mono); font-size:2.6px; fill:#CBD5E1; text-anchor:middle; }
+.ha-arrow { fill:none; stroke:#64748B; stroke-width:.5; }
+.ha-lim { fill:#F59E0B; opacity:.8; }
+.ha-lt, .ha-cd { font-family:var(--font-mono); font-size:2.6px; fill:#94A3B8; text-anchor:middle; }
+.ha-cd { fill:#BEF264; }
+.ha-cl { font-family:var(--font-mono); font-size:2.6px; fill:#94A3B8; }
+.ha-cb--ref { fill:#475569; } .ha-cb--win { fill:#84CC16; }
+
+:global(.ss[data-step="1"]) .ha-pre,
+:global(.ss[data-step="2"]) .ha-pre,
+:global(.ss[data-step="3"]) .ha-pre { opacity:0; }
+:global(.ss[data-step="1"]) .ha-lines,
+:global(.ss[data-step="2"]) .ha-lines,
+:global(.ss[data-step="3"]) .ha-lines { opacity:1; }
+:global(.ss[data-step="1"]) .ha-deep { animation:ha-dash 1.2s linear infinite; }
+:global(.ss[data-step="2"]) .ha-desk { opacity:1; }
+:global(.ss[data-step="3"]) .ha-res { opacity:1; }
+
+@keyframes ha-dash { to { stroke-dashoffset:-8 } }
+</style>

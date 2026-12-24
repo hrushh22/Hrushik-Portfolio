@@ -21,6 +21,7 @@ import ScholarScene from '../../components/ScholarScene.astro';
 import PrepScene from '../../components/PrepScene.astro';
 import LabScene from '../../components/LabScene.astro';
 import SkyRouteScene from '../../components/SkyRouteScene.astro';
+import HoldingsAlphaScene from '../../components/HoldingsAlphaScene.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -52,5 +53,5 @@ const d = project.data;
   nextTitle={d.nextTitle}
   award={d.award}
 >
-  <Content components={{ BarChart, CompareBar, SystemMap, SignalTrace, FunnelStack, CoverageGrid, DetectionFrame, CitationFlow, JamScene, AgentFlow, ArchGraph, ConflictScene, ModelBench, PlayScene, CaseScene, TuneScene, LabScene, ScholarScene, PrepScene, SkyRouteScene }} />
+  <Content components={{ BarChart, CompareBar, SystemMap, SignalTrace, FunnelStack, CoverageGrid, DetectionFrame, CitationFlow, JamScene, AgentFlow, ArchGraph, ConflictScene, ModelBench, PlayScene, CaseScene, TuneScene, LabScene, ScholarScene, PrepScene, SkyRouteScene, HoldingsAlphaScene }} />
 </CaseStudy>
