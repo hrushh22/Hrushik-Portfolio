@@ -4,7 +4,7 @@ title: "LabMate: Autonomous Lab Incident Commander"
 domain: systems
 eyebrow: "LLM Agents · IoT · Hackathon · Qualcomm Snapdragon 2026"
 summary: "Correlates physical lab bench telemetry (temperature, humidity, motion) with digital test/CI failures into incidents, then responds with real notifications, physical actuation and self-learning autonomous recovery."
-role: "Solo project"
+role: "Team project (hackathon)"
 timeline: "2026"
 stack: "Python · LLM Agents · RAG · IoT Simulation · FastAPI · Voice"
 award: "Best Proposal · Qualcomm Snapdragon Multiverse Hackathon 2026"
@@ -62,7 +62,7 @@ The core difficulty is joining two streams that do not share a clock or a vocabu
 
 The second decision was making the system learn. Resolved incidents are stored with their root causes in a vector store, and the recovery agent retrieves similar past incidents for new failures. The chat interface works the same way: an LLM answers root-cause questions, and every answer is grounded in retrieved historical incidents rather than free-form guessing.
 
-I built the whole thing simulation-first, with one config flag separating the simulated environment from production. That is also why the demo ran offline at the hackathon.
+We built the whole thing simulation-first, with one config flag separating the simulated environment from production. That is also why the demo ran offline at the hackathon.
 
 ## Result
 

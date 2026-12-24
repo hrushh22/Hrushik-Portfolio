@@ -3,23 +3,24 @@ slug: infercert-agent
 title: "InferCert Agent: Jamming-Resilient Comms"
 domain: signal
 eyebrow: "LLM Agent · RF · Edge AI"
-summary: "A local LLM agent (Qwen3.5-4B, 4-bit, no API) that reads wireless link status and jammer type as JSON and decides which packets to re-request, matching a hand-coded rule across 8 transmission schemes and 9 jammer types with 0% invalid responses."
+summary: "A local LLM agent (Qwen3.5-4B, 4-bit, no API) that reads wireless link status and jammer type as JSON and decides which packets to re-request. It gave a valid answer every time and matched a hand-coded rule within 2 points in 7 of 8 tested settings."
 role: "Solo project"
-timeline: "2025"
+timeline: "2026"
 stack: "Qwen3.5-4B · LoRA · mlx-lm · mlx-vlm · MCP · Python"
 award: ""
 links: []
 metrics:
-  - value: "0%"
-    label: "Invalid responses across all test cases"
-    measured: "8 transmission schemes x 9 jammer types = 72 test cases. The local LLM agent's packet re-request decisions matched the hand-coded rule with 0% invalid JSON responses."
+  - value: "7 of 8"
+    label: "Settings where the agent matched the rule"
+    sub: "0% invalid responses"
+    measured: "2 transmission schemes x 4 jammer types, 24 real drone frames each, jammers at 5 dB SJR, up to 3 re-request rounds. Matched means drone packets delivered within 2 points of the hand-coded rule and within 2 kbit per frame. Under barrage jamming the agent was about 2 points lower."
   - value: "82.3%"
     label: "Hit rate on held-out drone frames"
     measured: "A LoRA-fine-tuned VLM reads frames rebuilt by a generative packet-fill model. Hit rate on held-out frames, matching a CenterNet baseline."
 problem: "Wireless communication under jamming loses packets. Rule-based packet recovery does not adapt to jammer type. Running a large model for real-time decisions is not feasible at the edge."
 built: "A local 4-bit Qwen3.5-4B LLM agent reads link status and jammer type as JSON and decides which packets to re-request. Part of a broader pipeline: lost packets are filled by a generative model, and a LoRA-fine-tuned VLM reads the rebuilt frames to recover drone position."
-changed: "Matched the hand-coded rule at 0% invalid responses across all 72 test cases (8 schemes x 9 jammer types). 82.3% hit rate on held-out frames, matching the CenterNet baseline."
-takeaway: "A 4-bit local model with structured JSON output is a practical alternative to a hand-coded rule at the edge, and it generalizes to jammer types the rule was not written for."
+changed: "Gave a valid answer every time and matched the hand-coded rule within 2 points in 7 of 8 settings (2 schemes x 4 jammer types). 82.3% hit rate on held-out frames, matching the CenterNet baseline."
+takeaway: "A 4-bit local model with structured JSON output can reproduce a hand-coded rule closely. Whether it handles jammer types the rule was not written for is untested."
 nextSlug: "scholarstack"
 nextTitle: "ScholarStack"
 ---
@@ -30,11 +31,11 @@ nextTitle: "ScholarStack"
 />
 
 <CoverageGrid
-  caption="Every scheme against every jammer"
-  rows={["Scheme 1", "Scheme 2", "Scheme 3", "Scheme 4", "Scheme 5", "Scheme 6", "Scheme 7", "Scheme 8"]}
-  cols={["Jammer 1", "Jammer 2", "Jammer 3", "Jammer 4", "Jammer 5", "Jammer 6", "Jammer 7", "Jammer 8", "Jammer 9"]}
-  legend="72 of 72 valid responses"
-  note="Labels are generalized. 8 transmission schemes by 9 jammer types, 0% invalid responses."
+  caption="The settings the agent was tested on"
+  rows={["Scheme A", "Scheme B"]}
+  cols={["Jammer 1", "Jammer 2", "Jammer 3", "Jammer 4"]}
+  legend="settings with only valid responses"
+  note="Labels are generalized. 24 real drone frames per setting. The simulator supports 8 schemes and 9 jammer types; the agent was tested on 2 and 4 of them."
 />
 
 <ArchGraph
@@ -64,13 +65,13 @@ Wireless links under jamming lose packets, and the right recovery depends on wha
 
 ## The hard part
 
-The hard requirement was reliability, not cleverness. A downstream radio cannot parse a half-formed answer, so an agent that is usually right but sometimes returns malformed output is useless. I required structured JSON output from a 4-bit Qwen3.5-4B and tested it against every combination: 8 transmission schemes by 9 jammer types, 72 cases in total.
+The hard requirement was reliability, not cleverness. A downstream radio cannot parse a half-formed answer, so an agent that is usually right but sometimes returns malformed output is useless. I required structured JSON output from a 4-bit Qwen3.5-4B and tested it on 8 settings: 2 transmission schemes by 4 jammer types, with 24 real drone frames in each.
 
-Its re-request decisions were compared against a hand-coded rule written by domain experts for those same cases. The result was 0% invalid responses and decisions matching the rule across all 72. The point of the exercise is that a quantized model small enough for the edge can stand in for a rule, and could in principle handle jammer types the rule was never written for.
+Its re-request decisions were compared against a hand-coded rule on the same frames. Every response was valid, and the results matched the rule within 2 points in 7 of the 8 settings. Under barrage jamming the agent was about 2 points lower. The point of the exercise is that a quantized model small enough to run locally can stand in for a rule.
 
 ## Result
 
-**0% invalid responses across 72 test cases**, with decisions matching the hand-coded rule. In the wider pipeline, the VLM reached an **82.3% hit rate** on held-out drone frames, matching a CenterNet baseline.
+**0% invalid responses, and a match with the hand-coded rule within 2 points in 7 of 8 settings.** In the wider pipeline, the VLM reached an **82.3% hit rate** on held-out drone frames, matching a CenterNet baseline.
 
 <details>
 <summary>Full methodology and honest limits</summary>
@@ -85,7 +86,7 @@ Its re-request decisions were compared against a hand-coded rule written by doma
 
 **What "matching" means.** The rule is the reference, so the agent is scored on agreeing with it, not on beating it. Agreeing with a hand-coded rule shows the agent can reproduce expert logic. It does not show it is better.
 
-**Generalization is untested here.** The claim that it extends to unseen jammer types is a hypothesis. The 72 cases are exactly the ones the rule covers, so they cannot test that.
+**Generalization is untested here.** The claim that it extends to unseen jammer types is a hypothesis. The agent was tested on 2 of the simulator's 8 schemes and 4 of its 9 jammer types, all covered by the rule, so the results cannot show that.
 
 **Simulated setting.** This is a research prototype run locally, not a field-tested radio system. The 82.3% figure ties to a CenterNet baseline, not an improvement over it.
 
