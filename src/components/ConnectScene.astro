@@ -1,0 +1,128 @@
+---
+/* Connect narrative scene. Schematic illustration, not app output. */
+import StoryScene from './StoryScene.astro';
+
+const steps = [
+  { name: 'Number every change', text: 'Each new message, edit, delete or reaction takes the next number in its chat, inside the same database transaction. The numbers have no gaps.' },
+  { name: 'Lose the signal', text: 'Ana goes into a tunnel. What she writes waits on her phone, and every message already carries an id her phone chose.' },
+  { name: 'Catch up', text: 'Back online, her phone says "I have everything up to 43". The server sends only what came after, and her waiting messages go out with their original ids.' },
+  { name: 'Same everywhere', text: 'If the server already stored a message and only its answer was lost, the id gives it away and nothing is doubled. Both phones match the database.' },
+];
+
+/* Message rows: revision, text, sent by Ana. Rows 44 and 45 are Ben's while Ana is away; 46 is Ana's. */
+const rows = [
+  { rev: 41, text: 'free at six?', ana: true },
+  { rev: 42, text: 'yes, station', ana: false },
+  { rev: 43, text: 'on my way', ana: true },
+  { rev: 44, text: 'platform 2', ana: false },
+  { rev: 45, text: 'got coffee', ana: false },
+  { rev: 46, text: 'almost there', ana: true },
+];
+const y = (i: number) => 26 + i * 9.4;
+const phones = [
+  { x: 8, name: 'Ana', own: true, cls: 'cn-a' },
+  { x: 146, name: 'Ben', own: false, cls: 'cn-b' },
+];
+---
+<StoryScene
+  caption="How Connect keeps every phone in step"
+  note="Schematic illustration. The figures in the last step are measured with the real server and client code."
+  label="Schematic of two phones and a numbered log of changes between them: a message is numbered, one phone loses its connection, asks for everything after the last number it has, and both end up identical"
+  steps={steps}
+  states={['online', 'ana offline', 'syncing', 'in step']}
+  colors={['#22D3EE', '#FB7185', '#F59E0B', '#84CC16']}
+>
+  {phones.map(p => (
+    <g class={p.cls}>
+      <rect class="cn-phone" x={p.x} y="15" width="46" height="76" rx="4"/>
+      <text class="cn-name" x={p.x + 23} y="21.5">{p.name}</text>
+      {rows.map((r, i) => {
+        const mine = r.ana === p.own;
+        const w = r.text.length * 1.62 + 5;
+        const x = mine ? p.x + 43 - w : p.x + 3;
+        return (
+          <g class={`cn-msg cn-r${r.rev}`}>
+            <rect class={mine ? 'cn-bub cn-bub--me' : 'cn-bub'} x={x} y={y(i)} width={w} height="7" rx="2"/>
+            <text class="cn-txt" x={x + 2.5} y={y(i) + 4.6}>{r.text}</text>
+          </g>
+        );
+      })}
+    </g>
+  ))}
+
+  <g class="cn-log">
+    <rect class="cn-db" x="78" y="15" width="44" height="76" rx="2"/>
+    <text class="cn-name" x="100" y="21.5">chat log</text>
+    {rows.map((r, i) => (
+      <g class={`cn-row cn-r${r.rev}`}>
+        <rect class="cn-cell" x="82" y={y(i)} width="36" height="7" rx="1.2"/>
+        <text class="cn-rev" x="85" y={y(i) + 4.7}>{r.rev}</text>
+        <text class="cn-id" x="115" y={y(i) + 4.7}>id {r.ana ? 'a' : 'b'}{r.rev % 7}f</text>
+      </g>
+    ))}
+  </g>
+
+  <path class="cn-wire cn-wire--a" d="M55,48 H77"/>
+  <path class="cn-wire cn-wire--b" d="M123,48 H145"/>
+  <g class="cn-cut"><path d="M62.5,44.5 l7,7 M69.5,44.5 l-7,7"/></g>
+  <text class="cn-ask" x="66" y="58">after 43?</text>
+  <text class="cn-wait" x="31" y="88">waiting to send</text>
+  <g class="cn-ok"><path d="M27,86.6 l1.4,1.5 l2.8,-3.2 M30.6,88 l2.8,-3.2"/><path d="M165,86.6 l1.4,1.5 l2.8,-3.2 M168.6,88 l2.8,-3.2"/></g>
+
+  <text class="ss-read" data-for="0" x="100" y="99">one transaction: take the next number, store, then tell everyone</text>
+  <text class="ss-read" data-for="1" x="100" y="99">the log moves on to 45 while Ana still has 43</text>
+  <text class="ss-read" data-for="2" x="100" y="99">she gets 44 and 45, her own message becomes 46</text>
+  <text class="ss-read ss-read--win" data-for="3" x="100" y="99">3,000 messages · 366 cut connections · 0 lost · 0 doubled</text>
+</StoryScene>
+
+<style>
+.cn-phone { fill:#0E141C; stroke:#334155; stroke-width:.6; }
+.cn-db { fill:#0B1220; stroke:#334155; stroke-width:.5; stroke-dasharray:1.6 1.2; }
+.cn-name { font-family:var(--font-mono); font-size:3px; fill:#94A3B8; text-anchor:middle; }
+.cn-bub { fill:#1E293B; } .cn-bub--me { fill:#3B2F8F; }
+.cn-txt { font-family:var(--font-mono); font-size:2.7px; fill:#E2E8F0; }
+.cn-cell { fill:#111827; stroke:#1F2B3D; stroke-width:.4; }
+.cn-rev { font-family:var(--font-mono); font-size:3px; fill:#67E8F9; font-weight:700; }
+.cn-id { font-family:var(--font-mono); font-size:2.4px; fill:#64748B; text-anchor:end; }
+.cn-msg, .cn-row { transition:opacity .4s; }
+.cn-wire { fill:none; stroke:#22D3EE; stroke-width:.8; stroke-dasharray:2 1.6; animation:cn-run 1s linear infinite; }
+.cn-cut, .cn-ask, .cn-wait, .cn-ok { opacity:0; transition:opacity .35s; }
+.cn-cut path { stroke:#FB7185; stroke-width:1.1; stroke-linecap:round; fill:none; }
+.cn-ask { font-family:var(--font-mono); font-size:2.8px; fill:#FCD34D; text-anchor:middle; }
+.cn-wait { font-family:var(--font-mono); font-size:2.6px; fill:#FB7185; text-anchor:middle; }
+.cn-ok path { fill:none; stroke:#84CC16; stroke-width:.8; stroke-linecap:round; stroke-linejoin:round; }
+
+/* step 1: only 41 to 43 exist */
+:global(.ss[data-step="0"]) .cn-r44,
+:global(.ss[data-step="0"]) .cn-r45,
+:global(.ss[data-step="0"]) .cn-r46 { opacity:0; }
+:global(.ss[data-step="0"]) .cn-row.cn-r43 .cn-cell { stroke:#22D3EE; stroke-width:.7; }
+
+/* step 2: the log moves on without Ana; her message waits on her phone */
+:global(.ss[data-step="1"]) .cn-a .cn-r44,
+:global(.ss[data-step="1"]) .cn-a .cn-r45,
+:global(.ss[data-step="1"]) .cn-b .cn-r46,
+:global(.ss[data-step="1"]) .cn-row.cn-r46 { opacity:0; }
+:global(.ss[data-step="1"]) .cn-a .cn-r46 { opacity:.55; }
+:global(.ss[data-step="1"]) .cn-a .cn-phone { stroke:#FB7185; }
+:global(.ss[data-step="1"]) .cn-wire--a { stroke:#475569; animation:none; }
+:global(.ss[data-step="1"]) .cn-cut,
+:global(.ss[data-step="1"]) .cn-wait { opacity:1; }
+
+/* step 3: only the missing rows travel */
+:global(.ss[data-step="2"]) .cn-row.cn-r44 .cn-cell,
+:global(.ss[data-step="2"]) .cn-row.cn-r45 .cn-cell,
+:global(.ss[data-step="2"]) .cn-row.cn-r46 .cn-cell { stroke:#F59E0B; stroke-width:.7; }
+:global(.ss[data-step="2"]) .cn-row.cn-r41,
+:global(.ss[data-step="2"]) .cn-row.cn-r42,
+:global(.ss[data-step="2"]) .cn-row.cn-r43 { opacity:.4; }
+:global(.ss[data-step="2"]) .cn-wire--a { stroke:#F59E0B; }
+:global(.ss[data-step="2"]) .cn-ask { opacity:1; }
+
+/* step 4 */
+:global(.ss[data-step="3"]) .cn-phone { stroke:#84CC16; }
+:global(.ss[data-step="3"]) .cn-ok { opacity:1; }
+
+@keyframes cn-run { to { stroke-dashoffset:-7.2 } }
+@media (prefers-reduced-motion:reduce) { .cn-wire { animation:none; } }
+</style>

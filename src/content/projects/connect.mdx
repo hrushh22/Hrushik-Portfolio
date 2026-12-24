@@ -1,0 +1,96 @@
+---
+slug: connect
+title: "Connect: Real-Time Chat & Calls"
+domain: systems
+eyebrow: "Real-Time Systems · WebRTC · On-Device AI"
+summary: "A WhatsApp-style messenger with groups, video calls and an AI assistant that runs on your own device. 3,000 messages through 366 cut connections: none lost, none doubled. The demo runs its whole backend in a browser tab."
+role: "Solo project"
+timeline: "2024, rebuilt 2026"
+stack: "TypeScript · React · Postgres · WebRTC · Socket.IO · Fastify · WebGPU"
+award: ""
+links:
+  - { label: "Live demo", href: "https://hrushh22.github.io/Connect-Real-time-Communication-Platform/" }
+  - { label: "GitHub", href: "https://github.com/hrushh22/Connect-Real-time-Communication-Platform" }
+metrics:
+  - value: "0 / 3,000"
+    label: "Messages lost or doubled"
+    sub: "366 cut connections, 295 lost replies"
+    measured: "Three runs of ten people sending 100 messages each into one group, using the real server and the app's own sync code over real sockets. Connections were cut throughout, and about one send in ten was stored by the server while its reply was dropped. Afterwards all ten devices matched the database, in order, in every run."
+  - value: "< 9 ms"
+    label: "Send to receive, 95th percentile"
+    sub: "median 4 to 6 ms"
+    measured: "200 messages per run from one person to another, timed from pressing send to arrival on the other device, including the database write. Server and both clients ran on one laptop, so internet delay is not included."
+  - value: "2.6 s"
+    label: "First open of the live demo"
+    sub: "about 1 s on return visits"
+    measured: "Median of three first visits to the public site in Chrome on a home connection, until the chat list is on screen. That includes downloading Postgres, starting it in the tab and loading the sample chats."
+  - value: "219"
+    label: "Automated tests"
+    sub: "12 drive real browsers"
+    measured: "207 unit tests and 12 browser tests, all passing. The browser tests cover two-person chat, going offline, private photos, connected video calls and closing the window that hosts the database. The core tests also run against a real Postgres server on every push."
+problem: "A chat app looks simple until the train enters a tunnel. Phones drop off mid-send, replies get lost, and people edit or delete messages while someone is away. If the app guesses, messages vanish or appear twice. AI assistants add a second problem: most of them send private chats to someone else's server."
+built: "One backend core in TypeScript that knows nothing about where it runs. On a server it uses Postgres behind Fastify and Socket.IO. In the demo the same code runs in a Web Worker on Postgres compiled to WebAssembly. Around it: groups with roles, ticks, replies, reactions, files, voice notes, one-to-one voice and video calls with screen sharing over WebRTC, and an assistant pinned at the top of the chat list."
+changed: "My 2024 version checked permissions in the wrong place, so any signed-in user could read any chat. Every request is now checked on the server. Messages survive dropped connections, and anyone can try the full app without an account, with nothing leaving their device."
+takeaway: "Reliability came from one small idea, numbering every change, and not from more infrastructure. The same discipline helped with the AI: letting ordinary code decide and quote made a very small model safe to use."
+nextSlug: "food2recipe-vlm"
+nextTitle: "Food2Recipe - VLM Benchmark"
+---
+
+<ConnectScene />
+
+<ArchGraph
+  caption="One backend, two places to run it"
+  note="Every rule and every query lives in the core. The server and the browser demo are thin layers around it."
+  nodes={[
+    { id: "ui", label: "React app", kind: "user", sub: "chats, calls, assistant", col: 0, row: 1,
+      detail: "Keeps an outbox of unsent messages and the last change number it has for each chat. The same interface talks to the server or to the worker without knowing which." },
+    { id: "server", label: "Server", kind: "tool", sub: "Fastify + Socket.IO", col: 1, row: 0,
+      detail: "Sign-in, sessions, uploads and rate limits. Passwords are hashed with scrypt and session tokens are stored only as hashes." },
+    { id: "worker", label: "Browser worker", kind: "tool", sub: "live demo", col: 1, row: 2,
+      detail: "Every open window can host the backend. One holds a lock and does the work, and if it is closed another takes over with nothing lost." },
+    { id: "core", label: "Backend core", kind: "tool", sub: "rules + SQL", col: 2, row: 1,
+      detail: "Checks membership and role on every request, gives each change the next number in its chat, and announces it only after the transaction commits." },
+    { id: "pg", label: "Postgres", kind: "data", sub: "hosted", col: 3, row: 0,
+      detail: "The production database. The core tests run against it on every push." },
+    { id: "pglite", label: "Postgres in the tab", kind: "data", sub: "WebAssembly", col: 3, row: 2,
+      detail: "PGlite runs the same SQL inside the browser and keeps its files in the browser's own storage." },
+    { id: "ai", label: "Assistant", kind: "model", sub: "Qwen3 0.6B, WebGPU", col: 0, row: 2,
+      detail: "Ordinary tested code picks the action: search, catch up, summarise or draft. The model is an optional download that runs on the device, and it can never send a message." },
+  ]}
+  edges={[
+    { from: "ui", to: "server" },
+    { from: "ui", to: "worker" },
+    { from: "server", to: "core" },
+    { from: "worker", to: "core" },
+    { from: "core", to: "pg" },
+    { from: "core", to: "pglite" },
+    { from: "ui", to: "ai" },
+  ]}
+/>
+
+People forgive a chat app for being slow. They do not forgive it for losing a message. Connect began as a tutorial-style app I wrote in 2024, and I rebuilt it around one question: after any mess of dropped connections, does every phone end up showing the same thing?
+
+## The hard part
+
+The difficult case is a message that arrived when its reply did not. The server has stored it, but the sender's phone saw only silence. Send it again and it may appear twice. Give up and the sender believes it was lost.
+
+Two decisions settle it. The phone gives each message an id before sending, and the database refuses to store the same id twice. Every change in a chat, including edits, deletes and reactions, also takes the next number in that chat. A phone coming back asks for everything after its last number and gets exactly what it missed. If it ever sees a gap, it asks again.
+
+The assistant needed a different kind of care. The on-device model is small, and in testing it invented a detail in a family chat summary. I took that job away from it. Summaries and catch-ups now quote real messages, picked by plain code. The model only handles open questions and short answers shown next to the messages they came from, and nothing is sent until the user presses Send.
+
+## Result
+
+Across three runs with 366 cut connections and 295 lost replies, all 3,000 messages were stored once, in order, and every device matched the database. Messages reach the other person in under 9 ms at the 95th percentile, before internet delay. The public demo opens in about 2.6 seconds with no account and no server, and two windows can hold a real video call.
+
+<details>
+<summary>Full methodology and honest limits</summary>
+
+**Fault test.** `scripts/fault-test.ts` in the repository starts the real server, connects ten clients that use the app's own store, and keeps cutting every connection, seconds apart, while everyone writes. For about one send in ten, the client goes deaf before the reply and is then disconnected. At the end each client's message list is compared with the database.
+
+**Ticks.** Each member has two numbers per chat, delivered up to and read up to. Reading 500 messages is one small update, not 500.
+
+**Security.** Uploads that could run code are only ever downloaded. Sign-in, uploads and messages are rate limited. Text inside a chat can never trigger an assistant action, and the tests include hostile messages that try.
+
+**Limits.** Messages are not end-to-end encrypted. There is no TURN server, so calls can fail on some strict company or mobile networks. The server runs as a single process. In the free demo, windows of the same browser can talk to each other but different devices cannot, because that needs the hosted server. The browser tests run in Chrome only. The model needs WebGPU and a one-time download of about 570 MB, and its answers are basic.
+
+</details>
