@@ -85,6 +85,7 @@ export interface TeachingItem {
   role: string;
   dates: string;
   note: string;
+  logo?: string;
 }
 
 export interface EducationItem {
@@ -196,10 +197,10 @@ export const nowItems: string[] = [
 ];
 
 export const teaching: TeachingItem[] = [
-  { org: 'SDSU', role: 'Graduate TA · CS559: Machine Learning', dates: 'Aug 2026 - present', note: '60+ graduate students; supervised/unsupervised learning, model evaluation, neural networks' },
-  { org: 'SDSU', role: 'Graduate TA · CS210: Data Structures & Algorithms', dates: 'Aug - Jan 2026', note: '50+ students; trees, graphs, dynamic programming, Big-O in Python' },
-  { org: 'SDSU', role: 'Graduate TA · CS653: Data Mining', dates: 'Aug - Dec 2025', note: '60+ graduate students; K-means, random forests, neural network capstone projects' },
-  { org: 'IIT Patna', role: 'Research Mentor', dates: '2024 - 2025', note: 'Mentored undergraduate researchers in NLP and multimodal AI' },
+  { org: 'SDSU', role: 'Graduate TA · CS559: Machine Learning', dates: 'Aug 2026 - present', note: '60+ graduate students; supervised/unsupervised learning, model evaluation, neural networks', logo: 'sdsu' },
+  { org: 'SDSU', role: 'Graduate TA · CS210: Data Structures & Algorithms', dates: 'Aug - Jan 2026', note: '50+ students; trees, graphs, dynamic programming, Big-O in Python', logo: 'sdsu' },
+  { org: 'SDSU', role: 'Graduate TA · CS653: Data Mining', dates: 'Aug - Dec 2025', note: '60+ graduate students; K-means, random forests, neural network capstone projects', logo: 'sdsu' },
+  { org: 'IIT Patna', role: 'Research Mentor', dates: '2024 - 2025', note: 'Mentored undergraduate researchers in NLP and multimodal AI', logo: 'iitp' },
 ];
 
 export const education: EducationItem[] = [

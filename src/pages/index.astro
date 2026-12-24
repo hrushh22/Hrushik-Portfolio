@@ -286,10 +286,13 @@ const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
       <div class="teaching-list sx-split">
         {teaching.map(t => (
           <div class="teach-item reveal">
-            <span class="teach-org">{t.org}</span>
-            <span class="teach-role">{t.role}</span>
-            <span class="teach-dates">{t.dates}</span>
-            <span class="teach-note">{t.note}</span>
+            {t.logo && <img class="org-logo" src={`${base}/img/logos/${t.logo}.svg`} alt={`${t.org} logo`} width="56" height="56" loading="lazy" decoding="async" />}
+            <div class="teach-text">
+              <span class="teach-org">{t.org}</span>
+              <span class="teach-role">{t.role}</span>
+              <span class="teach-dates">{t.dates}</span>
+              <span class="teach-note">{t.note}</span>
+            </div>
           </div>
         ))}
       </div>
