@@ -1,0 +1,44 @@
+---
+slug: offerlane
+title: "OfferLane: Private Job-Hunt Portal"
+domain: systems
+eyebrow: "Applied AI · On-Device ML · Personal Project"
+summary: "A free, open-source job-hunt portal. Find fresh openings, see which ones fit your resume, tailor it for a role, practise interviews and track applications. Your resumes and profile stay in your own browser."
+role: "Solo project"
+timeline: "2026 - present"
+stack: "React · TypeScript · ONNX Runtime Web · WebLLM · MediaPipe · Three.js"
+award: ""
+links:
+  - { label: "Live demo", href: "https://hrushh22.github.io/OfferLane/" }
+  - { label: "GitHub", href: "https://github.com/hrushh22/OfferLane" }
+metrics:
+  - value: "1.000"
+    label: "Resume parsing F1, synthetic resumes"
+    sub: "a regression check, not real-world accuracy"
+    measured: "200 synthetic resumes with known answers in ten layout styles, each as a real PDF and a real Word file. The layouts are single-column and were written alongside the parser, so this does not estimate accuracy on real resumes."
+  - value: "0"
+    label: "Servers that store user data"
+    sub: "no accounts, cookies or analytics"
+    measured: "By design: resumes, profile, tracker and past interviews are stored only in the user's browser, and matching runs there too. If interview questions are answered by voice, the browser's speech service may send audio to the browser's maker."
+problem: "A job hunt is spread over job boards, resume versions and spreadsheets, and most tools that join them up ask you to upload your resume to their servers."
+built: "One web app that lists openings from public company job boards, matches them to your resumes, helps tailor a one-page resume, tracks applications and runs mock interviews with a 3D interviewer. Matching and camera feedback run in the browser."
+changed: "The whole job hunt can sit in one place without an account, and an encrypted backup moves it between computers."
+nextSlug: "connect"
+nextTitle: "Connect: Real-Time Chat & Calls"
+---
+
+OfferLane is early and still changing. This page describes what it does today.
+
+## What you can do today
+
+- **Profile:** upload resumes as PDF, Word or text, and add your links and details once.
+- **Jobs:** browse openings from public company job boards. Filter by date, kind of role, level, remote and visa sponsorship, or see the best matches for one of your resumes.
+- **Tailor:** paste a job description, see which keywords you cover, review each suggested rewrite, and download a one-page resume.
+- **Tracker:** keep each application, its stage and the resume you sent in one list.
+- **Interview:** practise with a 3D interviewer by voice or typing, finish with a coding round, and get feedback.
+- **Insights:** see what current openings ask for.
+
+## Honest limits
+
+- Job matching has only been checked on 305 pairs judged by an AI model, not by people. That is too few to say which matching method is best.
+- Resume parsing has not been tested on two-column layouts or scanned pages.
