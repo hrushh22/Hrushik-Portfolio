@@ -7,18 +7,22 @@ interface Role {
   headline: string;         // one metric or achievement
   bullets: string[];
   domain?: string;
+  logo?: string;
 }
 interface Props {
   roles: Role[];
 }
 const { roles } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <div class="timeline" data-timeline>
   <div class="timeline-rail" aria-hidden="true"><div class="timeline-fill"></div></div>
   {roles.map((role, i) => (
     <div class="timeline-item reveal" id={`role-${i}`}>
       <div class="timeline-connector">
-        <div class="timeline-dot"></div>
+        {role.logo
+          ? <div class="timeline-dot timeline-dot--logo"><img src={`${base}/img/logos/${role.logo}.svg`} alt={`${role.org.split(' · ')[0]} logo`} width="64" height="64" loading="lazy" decoding="async" /></div>
+          : <div class="timeline-dot"></div>}
       </div>
       <div class="timeline-content">
         <div class="timeline-dates">{role.dates}</div>
@@ -103,6 +107,10 @@ if (tl) {
 }
 .timeline:not(.is-live) .timeline-dot, .is-passed .timeline-dot { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 6px var(--accent-bg); }
 .is-passed .timeline-dot { transform: scale(1.1); }
+.timeline-dot--logo { width: 64px; height: 64px; margin-top: -1.4rem; padding: 0; overflow: hidden; background: #fff; border-width: 3px; }
+.timeline-dot--logo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.timeline:not(.is-live) .timeline-dot--logo, .is-passed .timeline-dot--logo { background: #fff; }
+.is-passed .timeline-dot--logo { transform: scale(1.06); }
 .timeline-content { grid-row: 1; display: flex; flex-direction: column; gap: var(--space-3); }
 .timeline-item:nth-child(odd) .timeline-content { grid-column: 1; align-items: flex-end; text-align: right; }
 .timeline-item:nth-child(even) .timeline-content { grid-column: 3; align-items: flex-start; text-align: left; }
@@ -134,8 +142,9 @@ if (tl) {
 .timeline-bullets li::before { content: '·'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
 
 @media (max-width: 860px) {
-  .timeline-rail { left: 11px; margin-left: 0; }
-  .timeline-item { grid-template-columns: 24px 1fr; column-gap: var(--space-4); }
+  .timeline-rail { left: 21px; margin-left: 0; }
+  .timeline-item { grid-template-columns: 44px 1fr; column-gap: var(--space-4); }
+  .timeline-dot--logo { width: 44px; height: 44px; margin-top: 0; }
   .timeline-connector { grid-column: 1; padding-top: 0.55rem; }
   .timeline-item:nth-child(n) .timeline-content { grid-column: 2; align-items: flex-start; text-align: left; }
   .timeline-card { padding: var(--space-5); }

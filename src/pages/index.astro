@@ -231,7 +231,9 @@ const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
         {labs.map(l => (
           <div class="lab-card reveal">
             <div class="lab-top">
-              <span class="lab-badge" aria-hidden="true">{l.abbr}</span>
+              {l.logo
+                ? <img class="org-logo" src={`${base}/img/logos/${l.logo}.svg`} alt={`${l.lab} logo`} width="56" height="56" loading="lazy" decoding="async" />
+                : <span class="lab-badge" aria-hidden="true">{l.abbr}</span>}
               <div class="lab-heads">
                 <div class="lab-name">{l.full ?? l.lab}</div>
                 <div class="lab-inst">{l.full ? `${l.lab} · ${l.inst}` : l.inst}</div>
@@ -264,7 +266,9 @@ const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
       <div class="awards-list sx-grid">
         {awards.map(a => (
           <div class="award-item reveal">
-            <span class="award-icon">{a.icon}</span>
+            {a.logo
+              ? <img class="org-logo" src={`${base}/img/logos/${a.logo}.svg`} alt="" width="56" height="56" loading="lazy" decoding="async" />
+              : <span class="award-icon">{a.icon}</span>}
             <div class="award-body">
               <div class="award-title">{a.title}</div>
               <div class="award-meta">{a.year}{a.note && ` · ${a.note}`}</div>
@@ -299,9 +303,12 @@ const heroPhotos = [1, 2, 3, 4, 5].map(n => `${base}/img/photo-${n}.jpg`);
       <div class="edu-list sx-split">
         {education.map(e => (
           <div class="edu-item reveal">
-            <div class="edu-degree">{e.degree}</div>
-            <div class="edu-school">{e.school}</div>
-            <div class="edu-meta">{e.meta}</div>
+            {e.logo && <img class="org-logo org-logo--lg" src={`${base}/img/logos/${e.logo}.svg`} alt={`${e.school.split(' · ')[0]} logo`} width="72" height="72" loading="lazy" decoding="async" />}
+            <div class="edu-text">
+              <div class="edu-degree">{e.degree}</div>
+              <div class="edu-school">{e.school}</div>
+              <div class="edu-meta">{e.meta}</div>
+            </div>
           </div>
         ))}
       </div>

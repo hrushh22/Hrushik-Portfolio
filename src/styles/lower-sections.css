@@ -55,7 +55,8 @@
 .teach-dates { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; }
 .teach-note { grid-column: 1 / -1; font-size: 0.9rem; line-height: 1.6; color: var(--text-muted); }
 
-.edu-item { padding: var(--space-8); display: flex; flex-direction: column; gap: var(--space-2); }
+.edu-item { padding: var(--space-8); display: flex; align-items: flex-start; gap: var(--space-6); }
+.edu-text { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .edu-degree { font-size: 1.25rem; font-weight: 700; line-height: 1.35; }
 .edu-school { font-size: 0.95rem; color: var(--text-muted); }
 .edu-meta { font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: var(--space-2); line-height: 1.6; }
@@ -101,4 +102,17 @@
 @media (max-width: 640px) {
   .section:not(.sx) { padding: var(--space-12) 0; }
   .contact.band { padding-top: var(--space-12); }
+}
+
+/* organisation logos in lab, award and education cards */
+.org-logo {
+  flex: 0 0 auto; width: 4rem; height: 4rem; border-radius: 50%; object-fit: cover;
+  background: #fff; border: 1px solid var(--border);
+  box-shadow: 0 6px 18px -10px rgba(0,0,0,0.45);
+}
+.org-logo--lg { width: 4.5rem; height: 4.5rem; }
+@media (max-width: 600px) {
+  .org-logo { width: 3rem; height: 3rem; }
+  .org-logo--lg { width: 3.5rem; height: 3.5rem; }
+  .edu-item { gap: var(--space-4); }
 }
