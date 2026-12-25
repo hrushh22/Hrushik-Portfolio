@@ -8,7 +8,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const allProjects = await getCollection('projects');
 
 const featuredSlugs = ['qualcomm-rf-model', 'nextplay', 'casetune', 'clearcase'];
-const compactSlugs  = ['holdingsalpha', 'skyroute', 'infercert-agent', 'preppal', 'labmate', 'scholarstack', 'star-lab', 'connect', 'food2recipe-vlm'];
+const compactSlugs  = ['holdingsalpha', 'skyroute', 'infercert-agent', 'preppal', 'labmate', 'scholarstack', 'offerlane', 'star-lab', 'connect', 'food2recipe-vlm'];
 
 const ordered = [...featuredSlugs, ...compactSlugs].map(s => allProjects.find(p => p.data.slug === s)).filter(Boolean);
 

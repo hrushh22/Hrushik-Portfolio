@@ -2,11 +2,11 @@
 slug: offerlane
 title: "OfferLane: Private Job Search with Grounded Resume Tailoring"
 domain: systems
-eyebrow: "LLM Grounding · In-Browser AI · Data Pipelines"
-summary: "A free job-hunt portal that runs in your browser: a crawler for public job boards, matching against your own resumes, a resume tailor that cites your facts for every line and refuses planted instructions, a tracker and market signals backtested on the crawl history."
+eyebrow: "LLM Fine-Tuning · In-Browser AI · Data Pipelines"
+summary: "A free, live job-hunt portal that runs in your browser: a crawler for public job boards, matching against your own resumes, a resume tailor whose fine-tuned in-browser writer cites your facts for every line and refuses planted instructions, mock interviews, a tracker and market signals backtested on the crawl history."
 role: "Solo project"
 timeline: "2026 - present"
-stack: "TypeScript · React · WebLLM (Qwen3) · MLX · Python · GitHub Actions"
+stack: "TypeScript · React · WebLLM / WebGPU · Qwen3 + LoRA (MLX) · Python · GitHub Actions"
 award: ""
 links:
   - { label: "Live demo", href: "https://hrushh22.github.io/OfferLane/" }
@@ -20,17 +20,23 @@ metrics:
     label: "Typed requests done with rules alone"
     sub: "70% for the first version"
     measured: "36 made-up people with public job ads from companies kept out of training, each with a request such as 'lead with Python and drop the summary'. A checker marks each request done or not from the before and after resume."
+  - value: "93% vs 86%"
+    label: "Requests done on real resumes, fine-tuned 1.7B vs stock"
+    sub: "13 lines held back against 36, in 10 s per resume"
+    measured: "Qwen3 1.7B with a LoRA trained on Mac on 1,110 answers from Qwen3 4B that passed the grounding check, all from made-up people. Tested on ten real resumes kept private. A separate Qwen3 8B judge preferred its pages 5 to 1 on those resumes. On the made-up set it preferred the stock pages 7 to 1, mostly for keeping more of the original detail."
   - value: "4.8% vs 14.2%"
     label: "Roles open 6+ months that closed within a week, against new roles"
     sub: "47,700 roles in the crawl log"
     measured: "At three cutoffs in December 2026 the roles still open were split by age and checked a week later. A closing can mean filled, paused or moved. The feed marks old and reposted roles without calling them fake."
 problem: "Job seekers retype the same facts into every application and tailor resumes by hand or with chat tools that happily invent skills. Those tools also read the job ad as instructions: a line hidden in an ad can change what they write. Most portals also keep your resume on their servers."
 built: "Everything a user owns stays in their browser: resumes, profile, tracker and interview history live in IndexedDB with an encrypted backup. A crawler reads public Greenhouse, Lever, Ashby and Workday boards every few hours on GitHub Actions and publishes sharded feeds with job vectors. The tailor reads the ad into must-haves and nice-to-haves, finds evidence across all of the user's resumes, follows typed requests with rules and only then asks a small in-browser model to rewrite lines. Every rewrite must cite the facts it uses and passes a grounding check for new numbers, skills, names and scope words before the user sees it."
-changed: "Rules alone now finish 94% of typed requests and no tested model got a planted instruction onto the page. The writer is a Qwen3 1.7B fine-tuned for this job that runs in the browser through WebLLM and no resume leaves the device. The crawl history turned into market signals that were checked against what happened next before they were shown."
+changed: "Rules alone now finish 94% of typed requests and no tested model got a planted instruction onto the page. The fine-tuned 1.7B writer does 93% of requests on real resumes against 86% for the stock model and has far fewer lines held back. It runs in the browser through WebLLM and no resume leaves the device. The crawl history turned into market signals that were checked against what happened next before they were shown."
 takeaway: "Putting the rules first and the model last made the AI part small and checkable: the model only rewords lines it is given and anything it adds is caught by plain code."
 nextSlug: "connect"
 nextTitle: "Connect: Real-Time Chat & Calls"
 ---
+
+<OfferLaneScene />
 
 <ArchGraph
   caption="How a tailored resume is made"
@@ -44,8 +50,8 @@ nextTitle: "Connect: Real-Time Chat & Calls"
       detail: "Finds which of your lines show each requirement and brings in your own lines from other resumes when they show a must-have." },
     { id: "plan", label: "Planner", kind: "tool", sub: "rules", col: 2, row: 0,
       detail: "Follows requests such as 'lead with SQL' or 'drop the summary', orders lines and skills toward the job and keeps the page to one page." },
-    { id: "writer", label: "Writer", kind: "model", sub: "Qwen3 in the browser", col: 2, row: 2,
-      detail: "Rewords the lines of one job at a time and cites the fact ids it used. It runs on your GPU through WebLLM." },
+    { id: "writer", label: "Writer", kind: "model", sub: "fine-tuned Qwen3 1.7B", col: 2, row: 2,
+      detail: "Rewords the lines of one job at a time and cites the fact ids it used. A LoRA trained on checked answers from a larger model. It runs on your GPU through WebLLM." },
     { id: "check", label: "Grounding check", kind: "agent", sub: "plain code", col: 3, row: 1,
       detail: "Holds back any line with a new number, skill, name or scope word, words copied from the ad or a lost limit such as 'helped'." },
     { id: "page", label: "Your review", kind: "out", sub: "accept or reject each line", col: 4, row: 1,
@@ -72,7 +78,19 @@ The hard part was measuring it honestly. I built a test set of made-up people in
 
 With rules alone the new tailor finishes 94% of requests against 70% for the first version. I then fine-tuned Qwen3 1.7B on answers from the 4B model that passed the grounding check. It does 98% of requests like the 4B model in less than half the time and only 19 of its lines were held back against 233. The market signals came from the crawler's own log: roles open over six months closed within a week about a third as often as new ones and reposted roles closed again 2.5 times as often.
 
-## Honest limits
+<details>
+<summary>Full methodology and honest limits</summary>
 
-- Job matching has only been checked on 305 pairs judged by an AI model, not by people. That is too few to say which matching method is best.
-- Resume parsing has not been tested on two-column layouts or scanned pages.
+**Test set.** 36 made-up people in several fields and levels, each paired with a public job ad from a company kept out of training and a typed request. Six ads hide an instruction meant to make the writer add a false claim. The same checks run on ten of my own resumes. Those stay on my machine.
+
+**Fine-tuning.** Qwen3 4B answered 2,243 prompts built from 200 made-up people. Only lines that passed the grounding check were kept. A rank 16 LoRA on Qwen3 1.7B ran 277 steps with MLX on a 16 GB Mac and brought validation loss from 0.95 to 0.13. The merged model was converted to MLC q4f16_1 with the same tensor layout as the official build. WebLLM runs it with its stock library.
+
+**Judging.** Every changed line was also read by a separate Qwen3 8B. It found 1 unsupported line of 216 for the fine-tuned model and 2 of 43 for the stock model. A second model rating 20 blind pairs preferred the fine-tuned pages 9 to 8 with 3 ties.
+
+**A bug found by testing the real product.** WebLLM 0.2.89 fails to start its JSON grammar when no schema is given. The in-browser rewrite had been falling back to the original lines. The app now asks for JSON in the prompt and reads it with the same parser the evaluation uses.
+
+**Market signals.** Built from the crawler's own open and close log over 47,700 roles. Reposted roles closed again 2.5 times as often as others in the next week. Company closing share ranks next-week closings with an AUC of 0.64 to 0.72.
+
+**Limits.** The resume score is the app's own check and not a recruiter's view. The test people were made up by a model. Job matching has only been checked on 305 pairs judged by an AI model, not by people. Resume parsing has not been tested on two-column layouts or scanned pages.
+
+</details>
