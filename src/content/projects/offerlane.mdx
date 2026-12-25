@@ -69,4 +69,4 @@ The hard part was measuring it honestly. I built a test set of made-up people in
 
 ## Result
 
-With rules alone the new tailor finishes 94% of requests against 70% for the first version. The Qwen3 4B writer changes about five times as many lines as the 1.7B model while every line is still checked. The market signals came from the crawler's own log: roles open over six months closed within a week about a third as often as new ones and reposted roles closed again 2.5 times as often.
+With rules alone the new tailor finishes 94% of requests against 70% for the first version. I then fine-tuned Qwen3 1.7B on answers from the 4B model that passed the grounding check. It does 98% of requests like the 4B model in less than half the time and only 19 of its lines were held back against 233. The market signals came from the crawler's own log: roles open over six months closed within a week about a third as often as new ones and reposted roles closed again 2.5 times as often.
