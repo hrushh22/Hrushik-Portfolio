@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { getCollection } from 'astro:content';
+import { categories, categoryOf } from '../../data/categories';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -11,15 +12,6 @@ const order = [
   'casetune', 'nextplay', 'hotpath', 'skyroute', 'clearcase', 'holdingsalpha', 'star-lab', 'offerlane',
   'qualcomm-rf-model', 'labmate', 'connect', 'preppal', 'scholarstack', 'infercert-agent', 'food2recipe-vlm',
 ];
-
-// Filter groups. Separate from each project's `domain`, which sets its colours.
-const categories: Record<string, { label: string; slugs: string[] }> = {
-  llm: { label: 'LLMs & Agents', slugs: ['casetune', 'clearcase', 'offerlane', 'labmate', 'preppal', 'scholarstack', 'infercert-agent'] },
-  ml: { label: 'ML & Deep Learning', slugs: ['nextplay', 'skyroute', 'holdingsalpha', 'qualcomm-rf-model'] },
-  vision: { label: 'Computer Vision', slugs: ['star-lab', 'food2recipe-vlm'] },
-  systems: { label: 'Systems', slugs: ['hotpath', 'connect'] },
-};
-const categoryOf = (slug: string) => Object.keys(categories).find(k => categories[k].slugs.includes(slug));
 
 for (const p of allProjects) {
   if (!order.includes(p.data.slug) || !categoryOf(p.data.slug)) throw new Error(`Project "${p.data.slug}" needs a place in the order and a category`);
