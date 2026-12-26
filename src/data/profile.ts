@@ -167,7 +167,7 @@ export const pillars: Pillar[] = [
     text: 'Neural RF behavioral models checked against ADS waveforms. CV pipelines evaluated on annotated field data. LLMs fine-tuned with verifiable rewards. If there is no ground truth, I build one before training starts.',
     proofs: [
       { label: 'Qualcomm TCN · −42.69 dB NMSE', path: '/projects/qualcomm-rf-model/' },
-      { label: 'CaseTune · 0.860 grounded F1', path: '/projects/casetune/' },
+      { label: 'CaseTune · 0.847 grounded F1', path: '/projects/casetune/' },
     ],
   },
   {

@@ -7,14 +7,25 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const allProjects = await getCollection('projects');
 
-const featuredSlugs = ['qualcomm-rf-model', 'nextplay', 'casetune', 'clearcase'];
-const compactSlugs  = ['holdingsalpha', 'skyroute', 'infercert-agent', 'preppal', 'labmate', 'scholarstack', 'offerlane', 'star-lab', 'connect', 'hotpath', 'food2recipe-vlm'];
+const order = [
+  'casetune', 'nextplay', 'hotpath', 'skyroute', 'clearcase', 'holdingsalpha', 'star-lab', 'offerlane',
+  'qualcomm-rf-model', 'labmate', 'connect', 'preppal', 'scholarstack', 'infercert-agent', 'food2recipe-vlm',
+];
 
-const ordered = [...featuredSlugs, ...compactSlugs].map(s => allProjects.find(p => p.data.slug === s)).filter(Boolean);
-
-const domainLabels: Record<string, string> = {
-  signal: 'RF & Signal', vision: 'Computer Vision', language: 'LLMs & NLP', systems: 'Applied ML & Systems'
+// Filter groups. Separate from each project's `domain`, which sets its colours.
+const categories: Record<string, { label: string; slugs: string[] }> = {
+  llm: { label: 'LLMs & Agents', slugs: ['casetune', 'clearcase', 'offerlane', 'labmate', 'preppal', 'scholarstack', 'infercert-agent'] },
+  ml: { label: 'ML & Deep Learning', slugs: ['nextplay', 'skyroute', 'holdingsalpha', 'qualcomm-rf-model'] },
+  vision: { label: 'Computer Vision', slugs: ['star-lab', 'food2recipe-vlm'] },
+  systems: { label: 'Systems', slugs: ['hotpath', 'connect'] },
 };
+const categoryOf = (slug: string) => Object.keys(categories).find(k => categories[k].slugs.includes(slug));
+
+for (const p of allProjects) {
+  if (!order.includes(p.data.slug) || !categoryOf(p.data.slug)) throw new Error(`Project "${p.data.slug}" needs a place in the order and a category`);
+}
+
+const ordered = order.map(s => allProjects.find(p => p.data.slug === s)).filter(p => p !== undefined);
 ---
 <Base title="Projects · Hrushik Mehta" description="Case studies in ML engineering: RF behavioral modeling, two-stage recommenders, grounded legal AI, and drone computer vision.">
   <div class="container" style="padding-top:var(--space-24);padding-bottom:var(--space-24)">
@@ -31,18 +42,18 @@ const domainLabels: Record<string, string> = {
       Every metric on these pages carries a "how measured" note.
     </p>
 
-    <!-- Domain filter chips -->
-    <div class="domain-filters" role="group" aria-label="Filter by domain">
+    <!-- Category filter chips -->
+    <div class="domain-filters" role="group" aria-label="Filter by category">
       <button class="filter-btn is-active" data-filter="all">All</button>
-      {Object.entries(domainLabels).map(([k, v]) => (
-        <button class="filter-btn" data-filter={k}>{v}</button>
+      {Object.entries(categories).map(([k, c]) => (
+        <button class="filter-btn" data-filter={k}>{c.label}</button>
       ))}
     </div>
 
     <section aria-label="All projects">
       <div class="more-grid" id="compactList">
-        {ordered.map((p, i) => p && (
-          <div class="filter-card" data-pdomain={p.data.domain}>
+        {ordered.map((p, i) => (
+          <div class="filter-card" data-category={categoryOf(p.data.slug)}>
             <ProjectCard
               delay={(i % 3) + 1}
               slug={p.data.slug}
@@ -74,8 +85,8 @@ btns.forEach(btn => {
     const filter = btn.getAttribute('data-filter');
     btns.forEach(b => b.classList.toggle('is-active', b === btn));
     cards.forEach(card => {
-      const domain = card.getAttribute('data-pdomain');
-      (card as HTMLElement).style.display = (filter === 'all' || domain === filter) ? '' : 'none';
+      const category = card.getAttribute('data-category');
+      (card as HTMLElement).style.display = (filter === 'all' || category === filter) ? '' : 'none';
     });
   });
 });
