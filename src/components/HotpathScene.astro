@@ -1,0 +1,84 @@
+---
+/* Hotpath narrative scene. Schematic drawing; bars and labels use the measured results. */
+import StoryScene from './StoryScene.astro';
+
+const steps = [
+  { name: 'Fuse the steps', text: 'A GPU spends much of its time moving numbers in and out of memory. PyTorch runs small steps one by one, and each is a separate trip. A fused Triton kernel does them in one.' },
+  { name: 'Win alone', text: 'The 4-bit kernel multiplies one token without unpacking the weights to memory first. On a T4 it runs 1.5x to 1.6x as fast as bitsandbytes.' },
+  { name: 'Lose in the model', text: 'Inside Qwen3-1.7B the gain disappears. Python needs about 35 ms per token just to start the GPU work, while the GPU is busy for only 22 ms of it.' },
+  { name: 'Tune the machine', text: 'The tuner builds llama.cpp in several ways, searches the settings and measures its pick again on fresh runs. It helps on CPUs. On the T4 the defaults were already good.' },
+];
+const trips = ['add', 'square', 'average', 'scale'];
+const launches = Array.from({ length: 24 }, (_, i) => 40 + i * 6);
+const tuned = [
+  { name: 'Xeon 6142', low: 1.07, high: 1.24, text: '1.07x to 1.24x' },
+  { name: 'EPYC 7B12', low: 1.17, high: 1.18, text: '1.17x to 1.18x' },
+  { name: 'Xeon 2.2 GHz', low: 1.18, high: 1.18, text: '1.18x' },
+  { name: 'Tesla T4', low: 1.01, high: 1.01, text: '1.01x, no clear gain' },
+];
+const at = (x: number) => 50 + (x - 1) * 340;
+---
+<StoryScene
+  caption="Where the time goes"
+  note="Schematic illustration. The bars and labels in steps 2 to 4 are measured results; the trips in step 1 and the block positions in step 3 are drawn for clarity. Step 4 bars show each machine's best result."
+  label="Four views: separate trips to memory against one fused trip, the 4-bit kernel against bitsandbytes, Python starting GPU work more slowly than the GPU finishes it, and tuning gains on four machines"
+  steps={steps}
+  states={['fuse', 'alone', 'in the model', 'tune']}
+  colors={['#22D3EE', '#84CC16', '#FB7185', '#F59E0B']}
+>
+  <g class="hp hp0">
+    <text class="ss-lbl" x="55" y="15">step by step</text>
+    <text class="ss-lbl" x="150" y="15">one fused kernel</text>
+    {[18, 113].map(x => <g><rect class="hp-box" x={x} y="22" width="74" height="13" rx="1.6"/><text class="hp-t" x={x + 37} y="30">GPU</text><rect class="hp-box" x={x} y="74" width="74" height="13" rx="1.6"/><text class="hp-t" x={x + 37} y="82">memory</text></g>)}
+    {trips.map((t, i) => <g><path class="hp-slow" d={`M${25 + i * 17},74 V35 M${31 + i * 17},35 V74`}/><text class="hp-s" x={28 + i * 17} y="56">{t}</text></g>)}
+    <path class="hp-fast" d="M144,74 V35 M156,35 V74"/><text class="hp-s hp-hi" x="150" y="56">all at once</text>
+  </g>
+
+  <g class="hp hp1">
+    <text class="ss-lbl" x="100" y="20">time to multiply one token</text>
+    <text class="hp-r" x="46" y="44">bitsandbytes</text><rect class="hp-bar" x="50" y="37" width="120" height="11" rx="1"/>
+    <text class="hp-r" x="46" y="66">Hotpath</text><rect class="hp-bar hp-win" x="50" y="59" width={120 / 1.58} height="11" rx="1"/>
+    <text class="hp-l hp-hi" x={54 + 120 / 1.58} y="66">1.51x, 1.58x, 1.61x in three runs</text>
+  </g>
+
+  <g class="hp hp2">
+    <text class="ss-lbl" x="100" y="20">one token inside the model, 35 ms</text>
+    <text class="hp-r" x="36" y="42">Python</text><text class="hp-r" x="36" y="68">GPU</text>
+    {launches.map(x => <g><rect class="hp-py" x={x} y="33" width="5.4" height="14" rx=".6"/><line class="hp-go" x1={x + 5.4} y1="47" x2={x + 5.4} y2="59"/><rect class="hp-gpu" x={x + 1.6} y="59" width="3.8" height="14" rx=".6"/></g>)}
+    <text class="hp-l" x="40" y="82">the gaps are the GPU waiting for Python</text>
+  </g>
+
+  <g class="hp hp3">
+    <text class="ss-lbl" x="100" y="16">speed against llama.cpp's defaults</text>
+    <line class="hp-one" x1={at(1)} y1="21" x2={at(1)} y2="88"/>
+    {tuned.map((m, i) => <g><text class="hp-r" x="46" y={33 + i * 16}>{m.name}</text><rect class="hp-bar hp-tune" x={at(1)} y={27 + i * 16} width={at(m.high) - at(1)} height="9" rx=".8"/><text class="hp-l" x={at(m.high) + 3} y={33 + i * 16}>{m.text}</text></g>)}
+  </g>
+
+  <text class="ss-read" data-for="0" x="100" y="99">fewer trips to memory, fewer launches</text>
+  <text class="ss-read ss-read--win" data-for="1" x="100" y="99">4-bit weights, never unpacked to memory</text>
+  <text class="ss-read" data-for="2" x="100" y="99">all three kernels: writing is about 10% slower</text>
+  <text class="ss-read" data-for="3" x="100" y="99">measured on fresh runs, after the search</text>
+</StoryScene>
+
+<style>
+.hp { opacity:0; transition:opacity .35s; }
+:global(.ss[data-step="0"]) .hp0, :global(.ss[data-step="1"]) .hp1, :global(.ss[data-step="2"]) .hp2, :global(.ss[data-step="3"]) .hp3 { opacity:1; }
+.hp-box { fill:#111827; stroke:#334155; stroke-width:.5; }
+.hp text { font-family:var(--font-mono); }
+.hp-t { font-size:3.4px; fill:#CBD5E1; text-anchor:middle; }
+.hp-s { font-size:2.9px; fill:#94A3B8; text-anchor:middle; paint-order:stroke; stroke:#07090F; stroke-width:1.6px; }
+.hp-r { font-size:3.3px; fill:#CBD5E1; text-anchor:end; }
+.hp-l { font-size:3.2px; fill:#94A3B8; }
+.hp .hp-hi { fill:#BEF264; }
+.hp-slow, .hp-fast { fill:none; stroke-width:.7; stroke-dasharray:2 1.4; animation:hp-move 1.2s linear infinite; }
+.hp-slow { stroke:#64748B; }
+.hp-fast { stroke:#22D3EE; stroke-width:1.2; }
+.hp-bar { fill:#475569; }
+.hp-win { fill:#84CC16; }
+.hp-tune { fill:#F59E0B; }
+.hp-py { fill:#FB7185; }
+.hp-gpu { fill:#22D3EE; }
+.hp-go { stroke:#334155; stroke-width:.3; }
+.hp-one { stroke:#64748B; stroke-width:.4; }
+@keyframes hp-move { to { stroke-dashoffset:-6.8 } }
+</style>

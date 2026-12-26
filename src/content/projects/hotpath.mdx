@@ -1,0 +1,94 @@
+---
+slug: hotpath
+title: "Hotpath: GPU Kernels and a llama.cpp Tuner"
+domain: systems
+eyebrow: "GPU Kernels · LLM Inference · Performance Engineering"
+summary: "Makes LLM inference faster on ordinary hardware and measures every claim. A Triton kernel multiplies 4-bit weights 1.5x to 1.6x as fast as bitsandbytes for one token, and a tuner runs llama.cpp up to 1.24x as fast as its defaults on CPUs. Losses are published too."
+role: "Solo project"
+timeline: "2026"
+stack: "Triton · PyTorch · llama.cpp · vLLM · Python · GitHub Actions"
+award: ""
+links:
+  - { label: "Live demo", href: "https://hrushh22.github.io/Hotpath/" }
+  - { label: "GitHub", href: "https://github.com/hrushh22/Hotpath" }
+metrics:
+  - value: "1.5x to 1.6x"
+    label: "4-bit kernel against bitsandbytes, one token"
+    sub: "1.51x, 1.58x and 1.61x in three runs"
+    measured: "Tesla T4, one row through a 2048 to 6144 layer of Qwen3-1.7B. 30 rounds in random order in each of three fresh processes, ratio of medians, widest 95% interval 1.50 to 1.75. The two 4-bit formats round weights differently, so this compares speed and not model quality."
+  - value: "1.07x to 1.24x"
+    label: "Tuned llama.cpp against its defaults on CPUs"
+    sub: "no clear difference on the T4 GPU"
+    measured: "Three CPU machines with 4-bit and 8-bit Qwen3-1.7B, and Qwen3-8B on the largest one. The tuner's pick is timed again on 20 fresh rounds after the search, so the search can't flatter itself."
+  - value: "22 of 35 ms"
+    label: "Time the GPU is busy for each token"
+    sub: "Python takes the full 35 ms to start the work"
+    measured: "The original Qwen3-1.7B in PyTorch, writing one token at a time on a T4. Timed first and profiled last, because the profiler slows down what it watches."
+  - value: "0.83x"
+    label: "vLLM's throughput against llama.cpp server"
+    sub: "0.83x and 0.84x in two passes"
+    measured: "One T4, Qwen3-1.7B in fp16 on both servers, 16 requests at a time, 512 prompt and 128 output tokens each. The second pass ran in the opposite order. No request failed. A newer GPU could reverse this."
+problem: "Running a language model costs GPU time, and much of that time goes to moving numbers rather than computing. Faster kernels and better settings both promise to help, but speed claims are easy to get wrong: a weak baseline, a GPU that warms up or a lucky run can all look like a win."
+built: "Three GPU kernels written in Triton: one joins the residual add with RMSNorm, one multiplies directly by 4-bit weights and one joins the steps of the SwiGLU gate. A command-line tuner that builds llama.cpp in several ways, searches the settings and measures its pick again. A serving comparison of llama.cpp server and vLLM. The questions and the rule for calling something faster were written down before the first speed test."
+changed: "The 4-bit kernel beat bitsandbytes for single tokens, the tuner found real gains on every CPU and the profile showed why a faster kernel doesn't always make a faster model. An interactive site shows every result with its raw data."
+takeaway: "A kernel that wins alone can still lose inside the model. Find out what sets the pace before making anything faster."
+nextSlug: "nextplay"
+nextTitle: "nextplay: Two-Stage Recommender"
+---
+
+<HotpathScene />
+
+Every answer from a language model costs hardware time. Making the same model faster on the same machine means lower bills, shorter waits and models that run on computers people already own. Hotpath tries that from two sides, the GPU code and the settings, and uses only free Kaggle machines and one borrowed server.
+
+<ArchGraph
+  caption="How a speed claim gets made"
+  note="Two separate paths, one set of rules for measuring them."
+  nodes={[
+    { id: "kernels", label: "Triton kernels", kind: "tool", sub: "three GPU programs", col: 0, row: 0,
+      detail: "Each kernel does several steps in one launch. The 4-bit one never unpacks its weights to memory when it handles a single token." },
+    { id: "tuner", label: "llama.cpp tuner", kind: "tool", sub: "builds and settings", col: 0, row: 2,
+      detail: "Compiles llama.cpp in several ways, then drops slow setups early so that most of the time goes to the good ones." },
+    { id: "correct", label: "Correctness tests", kind: "tool", sub: "against float64", col: 1, row: 0,
+      detail: "171 tests on the T4 cover odd sizes, strides and number formats. A speedup inside the model only counts if the output is unchanged." },
+    { id: "rounds", label: "Fair timing", kind: "tool", sub: "random order", col: 2, row: 1,
+      detail: "Contenders take turns in random order after warm-up. A result is a ratio of medians with a 95% interval." },
+    { id: "rule", label: "The rule", kind: "tool", sub: "written first", col: 3, row: 1,
+      detail: "Faster means more than 2% faster in every separate run. Anything less is reported as no clear difference." },
+    { id: "site", label: "Results site", kind: "out", sub: "wins and losses", col: 4, row: 1,
+      detail: "The site and the README table are generated from the raw result files. The automatic checks fail if the README table doesn't match them." },
+  ]}
+  edges={[
+    { from: "kernels", to: "correct" },
+    { from: "correct", to: "rounds" },
+    { from: "tuner", to: "rounds" },
+    { from: "rounds", to: "rule" },
+    { from: "rule", to: "site" },
+  ]}
+/>
+
+## The hard part
+
+The hard part was explaining a loss. My 4-bit kernel was 1.5x to 1.6x as fast as bitsandbytes, yet with all three kernels in place Qwen3-1.7B wrote text about 10% slower.
+
+I profiled it. For each token the GPU was busy for 22 ms, but Python needed 35 ms to start all the work. The GPU was already waiting, so finishing sooner changed nothing. My kernel also took 42 µs to start against 21 µs for PyTorch's multiply. With 196 multiplies per token that predicts 4.0 ms of extra time. I measured 3.7 ms.
+
+Getting that answer took three tries. The first two profiles were wrong, because the profiler slowed down a later timing and the GPU changed its clock between versions.
+
+## Result
+
+For one token at a time, the 4-bit kernel beats bitsandbytes in all three runs. The two fused kernels only match `torch.compile`, which can already join the same steps. Tuning made llama.cpp 1.07x to 1.24x as fast as its defaults on three CPU machines, but made no clear difference on the T4. I expected vLLM to win with 16 requests at a time, and it reached 0.83x of llama.cpp's throughput.
+
+<details>
+<summary>Full methodology and honest limits</summary>
+
+**Kernels.** 30 rounds in random order in each of three fresh processes, with 95% bootstrap intervals. With more tokens at once the 4-bit kernel is mixed: 0.55x of bitsandbytes at 32 rows and about 1.1x at 128 and 512. It is slower than plain fp16 weights at all three sizes.
+
+**Inside the model.** The two fused kernels made reading a 512-token prompt about 1.05x as fast and made no clear difference to writing. They should have saved about 0.7 ms per token and cost 1.0 ms instead. I haven't explained that part.
+
+**Tuner.** Most of the CPU gain came from the number of threads, and no thread count was right everywhere. Compiling for the exact CPU paid off only with the 8B model. On the server's 8-bit 1.7B file the gain was 1.24x in one run and 1.07x in the other, because the defaults were unstable. Settings tuned for one request didn't help with 16.
+
+**Serving.** vLLM couldn't use FlashAttention 2 on the T4 and fell back to its Triton attention code. Triton doesn't use this GPU's matrix units, so that is a likely reason for the loss, but I didn't test it directly. Neither server was tuned for the load.
+
+**Limits.** The kernel results cover one GPU type. Kaggle blocks Nsight Compute, so there are no hardware counters. The large CPU server was borrowed, and the 8B model was searched there only once.
+
+</details>
